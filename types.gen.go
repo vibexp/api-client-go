@@ -13516,8 +13516,20 @@ type ListAPIKeysParams struct {
 
 // AuthCallbackParams defines parameters for AuthCallback.
 type AuthCallbackParams struct {
-	// Code Authorization code returned by the identity provider after user authentication
-	Code string `form:"code" json:"code"`
+	// Code Authorization code returned by the identity provider after user
+	// authentication. Present on success; absent when the provider refused
+	// the sign-in and sent `error` instead.
+	Code *string `form:"code,omitempty" json:"code,omitempty"`
+
+	// Error Error code the identity provider redirected back with instead of
+	// `code` (RFC 6749 section 4.1.2.1), e.g. `access_denied`. Takes
+	// precedence over `code` when both are present.
+	Error *string `form:"error,omitempty" json:"error,omitempty"`
+
+	// ErrorDescription Human-readable detail the identity provider may send with `error`.
+	// It is logged and recorded in the audit log, sanitised and capped,
+	// and never shown to the user or echoed into the redirect.
+	ErrorDescription *string `form:"error_description,omitempty" json:"error_description,omitempty"`
 
 	// State CSRF state value that must match the signed `vx_state` cookie
 	State *string `form:"state,omitempty" json:"state,omitempty"`
