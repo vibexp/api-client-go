@@ -2460,6 +2460,27 @@ func (e ResourceWriteSource) Valid() bool {
 	}
 }
 
+// Defines values for SMTPTLSMode.
+const (
+	SMTPTLSModeImplicit      SMTPTLSMode = "implicit"
+	SMTPTLSModeOpportunistic SMTPTLSMode = "opportunistic"
+	SMTPTLSModeStarttls      SMTPTLSMode = "starttls"
+)
+
+// Valid indicates whether the value is a known member of the SMTPTLSMode enum.
+func (e SMTPTLSMode) Valid() bool {
+	switch e {
+	case SMTPTLSModeImplicit:
+		return true
+	case SMTPTLSModeOpportunistic:
+		return true
+	case SMTPTLSModeStarttls:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SearchRequestTypes.
 const (
 	SearchRequestTypesArtifacts  SearchRequestTypes = "artifacts"
@@ -6445,6 +6466,9 @@ type AdminResourceCounts struct {
 type AdminSMTPSettings struct {
 	Host string `json:"host"`
 	Port string `json:"port"`
+
+	// TlsMode How the SMTP connection is secured. `opportunistic` upgrades with STARTTLS when the server offers it and otherwise sends in clear text; `starttls` requires the STARTTLS upgrade and fails the send when the server does not offer it; `implicit` speaks TLS from the first byte (SMTPS, usually port 465). The certificate is verified and TLS 1.2 is the minimum. Absent means `opportunistic`.
+	TlsMode SMTPTLSMode `json:"tls_mode"`
 }
 
 // AdminSavedFilterListName The admin list a set of saved filter presets belongs to.
@@ -11202,9 +11226,15 @@ type SMTPProviderSettings struct {
 	// Port SMTP port, as a string. Must parse to 1-65535.
 	Port string `json:"port"`
 
+	// TlsMode How the SMTP connection is secured. `opportunistic` upgrades with STARTTLS when the server offers it and otherwise sends in clear text; `starttls` requires the STARTTLS upgrade and fails the send when the server does not offer it; `implicit` speaks TLS from the first byte (SMTPS, usually port 465). The certificate is verified and TLS 1.2 is the minimum. Absent means `opportunistic`.
+	TlsMode *SMTPTLSMode `json:"tls_mode,omitempty"`
+
 	// Username SMTP username, when the server requires authentication.
 	Username *string `json:"username,omitempty"`
 }
+
+// SMTPTLSMode How the SMTP connection is secured. `opportunistic` upgrades with STARTTLS when the server offers it and otherwise sends in clear text; `starttls` requires the STARTTLS upgrade and fails the send when the server does not offer it; `implicit` speaks TLS from the first byte (SMTPS, usually port 465). The certificate is verified and TLS 1.2 is the minimum. Absent means `opportunistic`.
+type SMTPTLSMode string
 
 // SearchAISummaryAvailability Whether an AI Summary can be generated for this team's search results. Absent on non-REST surfaces.
 type SearchAISummaryAvailability struct {
