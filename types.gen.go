@@ -2124,6 +2124,45 @@ func (e NotificationTypePreferenceEmail) Valid() bool {
 	}
 }
 
+// Defines values for OrganizationStatus.
+const (
+	OrganizationStatusActive    OrganizationStatus = "active"
+	OrganizationStatusSuspended OrganizationStatus = "suspended"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationStatus enum.
+func (e OrganizationStatus) Valid() bool {
+	switch e {
+	case OrganizationStatusActive:
+		return true
+	case OrganizationStatusSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OrganizationRole.
+const (
+	OrganizationRoleAdmin  OrganizationRole = "admin"
+	OrganizationRoleMember OrganizationRole = "member"
+	OrganizationRoleOwner  OrganizationRole = "owner"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationRole enum.
+func (e OrganizationRole) Valid() bool {
+	switch e {
+	case OrganizationRoleAdmin:
+		return true
+	case OrganizationRoleMember:
+		return true
+	case OrganizationRoleOwner:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PasswordLoginReset.
 const (
 	PasswordResetByAdmin PasswordLoginReset = "admin"
@@ -3173,16 +3212,16 @@ func (e UpdateTeamAISummarySettingsRequestStyle) Valid() bool {
 
 // Defines values for UpdateTeamMemberRoleRequestRole.
 const (
-	UpdateTeamMemberRoleRequestRoleAdmin  UpdateTeamMemberRoleRequestRole = "admin"
-	UpdateTeamMemberRoleRequestRoleMember UpdateTeamMemberRoleRequestRole = "member"
+	Admin  UpdateTeamMemberRoleRequestRole = "admin"
+	Member UpdateTeamMemberRoleRequestRole = "member"
 )
 
 // Valid indicates whether the value is a known member of the UpdateTeamMemberRoleRequestRole enum.
 func (e UpdateTeamMemberRoleRequestRole) Valid() bool {
 	switch e {
-	case UpdateTeamMemberRoleRequestRoleAdmin:
+	case Admin:
 		return true
-	case UpdateTeamMemberRoleRequestRoleMember:
+	case Member:
 		return true
 	default:
 		return false
@@ -3956,19 +3995,19 @@ func (e GetTeamTopAccessedResourcesParamsSource) Valid() bool {
 
 // Defines values for ListAgentsParamsStatus.
 const (
-	Active ListAgentsParamsStatus = "active"
-	Error  ListAgentsParamsStatus = "error"
-	Paused ListAgentsParamsStatus = "paused"
+	ListAgentsParamsStatusActive ListAgentsParamsStatus = "active"
+	ListAgentsParamsStatusError  ListAgentsParamsStatus = "error"
+	ListAgentsParamsStatusPaused ListAgentsParamsStatus = "paused"
 )
 
 // Valid indicates whether the value is a known member of the ListAgentsParamsStatus enum.
 func (e ListAgentsParamsStatus) Valid() bool {
 	switch e {
-	case Active:
+	case ListAgentsParamsStatusActive:
 		return true
-	case Error:
+	case ListAgentsParamsStatusError:
 		return true
-	case Paused:
+	case ListAgentsParamsStatusPaused:
 		return true
 	default:
 		return false
@@ -9054,8 +9093,27 @@ type CurrentUser struct {
 	Name                  string        `json:"name"`
 	OnboardingCompleted   bool          `json:"onboarding_completed"`
 	OnboardingCompletedAt *time.Time    `json:"onboarding_completed_at,omitempty"`
-	UpdatedAt             time.Time     `json:"updated_at"`
-	Version               int64         `json:"version"`
+
+	// Organizations The organizations the user belongs to, the instance's default organization first.
+	Organizations []CurrentUserOrganization `json:"organizations"`
+	UpdatedAt     time.Time                 `json:"updated_at"`
+	Version       int64                     `json:"version"`
+}
+
+// CurrentUserOrganization An organization the authenticated user belongs to, as listed by GET /api/v1/auth/me.
+type CurrentUserOrganization struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+
+	// Permissions What the requesting user may do in the organization. Clients gate their UI
+	// on these strings and never on `role`. Always present; currently always
+	// empty, because no organization permission exists yet.
+	Permissions OrganizationPermissions `json:"permissions"`
+
+	// Role The requesting user's role in the organization. It is separate from the role
+	// the user has in any of the organization's teams.
+	Role OrganizationRole `json:"role"`
+	Slug string           `json:"slug"`
 }
 
 // DeleteStatusResponse The outcome of deleting a custom status
@@ -10394,6 +10452,45 @@ type NotificationTypePreference struct {
 // NotificationTypePreferenceEmail Email delivery mode for this notification type
 type NotificationTypePreferenceEmail string
 
+// Organization An organization, the level above teams: every team belongs to exactly one.
+// `role` and `permissions` describe the requesting user, not the organization.
+type Organization struct {
+	CreatedAt time.Time          `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+	Name      string             `json:"name"`
+
+	// Permissions What the requesting user may do in the organization. Clients gate their UI
+	// on these strings and never on `role`. Always present; currently always
+	// empty, because no organization permission exists yet.
+	Permissions OrganizationPermissions `json:"permissions"`
+
+	// Role The requesting user's role in the organization. It is separate from the role
+	// the user has in any of the organization's teams.
+	Role OrganizationRole `json:"role"`
+	Slug string           `json:"slug"`
+
+	// Status A suspended organization blocks access to all of its teams.
+	Status    OrganizationStatus `json:"status"`
+	UpdatedAt time.Time          `json:"updated_at"`
+}
+
+// OrganizationStatus A suspended organization blocks access to all of its teams.
+type OrganizationStatus string
+
+// OrganizationListResponse defines model for OrganizationListResponse.
+type OrganizationListResponse struct {
+	Organizations []Organization `json:"organizations"`
+}
+
+// OrganizationPermissions What the requesting user may do in the organization. Clients gate their UI
+// on these strings and never on `role`. Always present; currently always
+// empty, because no organization permission exists yet.
+type OrganizationPermissions = []string
+
+// OrganizationRole The requesting user's role in the organization. It is separate from the role
+// the user has in any of the organization's teams.
+type OrganizationRole string
+
 // PasswordLogin Whether this instance offers email and password sign-in, and how a
 // forgotten password is reset. The login screen uses it to decide whether to
 // show the password form and what the "Forgot password?" link leads to.
@@ -11580,6 +11677,9 @@ type Team struct {
 	// MemberCount Number of members in this team. Populated only on list responses; 0 on create and single-team reads.
 	MemberCount *int   `json:"member_count,omitempty"`
 	Name        string `json:"name"`
+
+	// OrganizationId The organization the team belongs to
+	OrganizationId openapi_types.UUID `json:"organization_id"`
 
 	// OwnerId User ID of the team owner
 	OwnerId string `json:"owner_id"`
