@@ -5069,6 +5069,11 @@ type AdminAuditEvent struct {
 	// equals the server's operation vocabulary.
 	Operation AdminAuditOperation `json:"operation"`
 
+	// OrganizationId The organization the event belongs to; null for an instance-level event,
+	// such as a sign-in or a change to an instance setting. An event with a
+	// team has the team's organization.
+	OrganizationId *string `json:"organization_id"`
+
 	// Outcome How an audited operation ended: `denied` is an authorization denial, `failure`
 	// any other failed attempt (e.g. a wrong password).
 	Outcome AdminAuditOutcome `json:"outcome"`
@@ -12783,6 +12788,9 @@ type ListAdminAuditEventsParams struct {
 	// ActorUserId Only events by this user.
 	ActorUserId *openapi_types.UUID `form:"actor_user_id,omitempty" json:"actor_user_id,omitempty"`
 
+	// OrganizationId Only events of this organization. Instance-level events have none.
+	OrganizationId *openapi_types.UUID `form:"organization_id,omitempty" json:"organization_id,omitempty"`
+
 	// TeamId Only events concerning this team.
 	TeamId *openapi_types.UUID `form:"team_id,omitempty" json:"team_id,omitempty"`
 
@@ -12816,6 +12824,9 @@ type ListAdminAuditEventsParams struct {
 type ExportAdminAuditEventsParams struct {
 	// ActorUserId Only events by this user.
 	ActorUserId *openapi_types.UUID `form:"actor_user_id,omitempty" json:"actor_user_id,omitempty"`
+
+	// OrganizationId Only events of this organization. Instance-level events have none.
+	OrganizationId *openapi_types.UUID `form:"organization_id,omitempty" json:"organization_id,omitempty"`
 
 	// TeamId Only events concerning this team.
 	TeamId *openapi_types.UUID `form:"team_id,omitempty" json:"team_id,omitempty"`
