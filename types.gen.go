@@ -90,6 +90,24 @@ func (e AccountResetEmailAcceptedStatus) Valid() bool {
 	}
 }
 
+// Defines values for AddTeamMembersRequestRole.
+const (
+	AddTeamMembersRequestRoleAdmin  AddTeamMembersRequestRole = "admin"
+	AddTeamMembersRequestRoleMember AddTeamMembersRequestRole = "member"
+)
+
+// Valid indicates whether the value is a known member of the AddTeamMembersRequestRole enum.
+func (e AddTeamMembersRequestRole) Valid() bool {
+	switch e {
+	case AddTeamMembersRequestRoleAdmin:
+		return true
+	case AddTeamMembersRequestRoleMember:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdminAISummaryValuesStyle.
 const (
 	AdminAISummaryValuesStyleBalanced AdminAISummaryValuesStyle = "balanced"
@@ -2805,6 +2823,7 @@ func (e StatusResourceType) Valid() bool {
 // Defines values for TeamPermissions.
 const (
 	FeedDeleteAny      TeamPermissions = "feed.delete.any"
+	MemberAdd          TeamPermissions = "member.add"
 	MemberInvite       TeamPermissions = "member.invite"
 	MemberRemove       TeamPermissions = "member.remove"
 	MemberRoleUpdate   TeamPermissions = "member.role.update"
@@ -2826,6 +2845,8 @@ const (
 func (e TeamPermissions) Valid() bool {
 	switch e {
 	case FeedDeleteAny:
+		return true
+	case MemberAdd:
 		return true
 	case MemberInvite:
 		return true
@@ -3317,16 +3338,16 @@ func (e UpdateTeamAISummarySettingsRequestStyle) Valid() bool {
 
 // Defines values for UpdateTeamMemberRoleRequestRole.
 const (
-	Admin  UpdateTeamMemberRoleRequestRole = "admin"
-	Member UpdateTeamMemberRoleRequestRole = "member"
+	UpdateTeamMemberRoleRequestRoleAdmin  UpdateTeamMemberRoleRequestRole = "admin"
+	UpdateTeamMemberRoleRequestRoleMember UpdateTeamMemberRoleRequestRole = "member"
 )
 
 // Valid indicates whether the value is a known member of the UpdateTeamMemberRoleRequestRole enum.
 func (e UpdateTeamMemberRoleRequestRole) Valid() bool {
 	switch e {
-	case Admin:
+	case UpdateTeamMemberRoleRequestRoleAdmin:
 		return true
-	case Member:
+	case UpdateTeamMemberRoleRequestRoleMember:
 		return true
 	default:
 		return false
@@ -5101,6 +5122,25 @@ type ActivityTypesEnvelope struct {
 type ActivityTypesResponse struct {
 	ActivityTypes []string `json:"activity_types"`
 	EntityTypes   []string `json:"entity_types"`
+}
+
+// AddTeamMembersRequest Request body for adding members of the organization to a team. Everyone in one
+// request gets the same role; `owner` is not accepted, because ownership moves
+// solely through the transfer-ownership operation.
+type AddTeamMembersRequest struct {
+	// Role The team role to give them
+	Role AddTeamMembersRequestRole `json:"role"`
+
+	// UserIds User IDs of the organization members to add. Repeated IDs count once.
+	UserIds []openapi_types.UUID `json:"user_ids"`
+}
+
+// AddTeamMembersRequestRole The team role to give them
+type AddTeamMembersRequestRole string
+
+// AddTeamMembersResponse The members that were added
+type AddTeamMembersResponse struct {
+	Members []TeamMemberDetail `json:"members"`
 }
 
 // AdminAISummaryValues A complete AI summary profile.
@@ -11903,7 +11943,7 @@ type Team struct {
 
 	// Permissions Exactly what `role` permits the requesting user to do in this team, expanded server-side from the role matrix (epic #220). Clients MUST gate their UI on these strings rather than re-deriving them from `role` — the matrix lives on the server and may change without a client release.
 	// Computed at read time for the requesting user, alongside `role`, and always present (an empty array means the role grants nothing). The values are stable API surface: renaming one is a breaking change, and they are kept byte-identical to the `internal/authz` constants by a drift test. Meanings:
-	// * `team.update` — change team name, slug or description. * `team.delete` — delete the team (owner and manager only). * `team.transfer` — transfer ownership to another member (owner only). * `team.settings.update` — change team-level configuration, such as search ranking. * `member.invite` — invite new members. * `member.remove` — remove members from the team. * `member.role.update` — change a member's role. * `project.create` — create a project in the team. * `project.update` — update any project in the team. * `project.delete` — delete any project in the team. * `resource.create` — create a prompt, memory, artifact, blueprint or agent. * `resource.update.any` — update any resource, including other members'. * `resource.delete.own` — delete a resource the caller created. * `resource.delete.any` — delete a resource created by someone else. * `resource.unlock.any` — unlock a resource locked by someone else. * `feed.delete.any` — delete another member's feed post or reply (moderation).
+	// * `team.update` — change team name, slug or description. * `team.delete` — delete the team (owner and manager only). * `team.transfer` — transfer ownership to another member (owner only). * `team.settings.update` — change team-level configuration, such as search ranking. * `member.add` — add members of the organization to the team. * `member.invite` — invite new members by email (deprecated in favor of `member.add`). * `member.remove` — remove members from the team. * `member.role.update` — change a member's role. * `project.create` — create a project in the team. * `project.update` — update any project in the team. * `project.delete` — delete any project in the team. * `resource.create` — create a prompt, memory, artifact, blueprint or agent. * `resource.update.any` — update any resource, including other members'. * `resource.delete.own` — delete a resource the caller created. * `resource.delete.any` — delete a resource created by someone else. * `resource.unlock.any` — unlock a resource locked by someone else. * `feed.delete.any` — delete another member's feed post or reply (moderation).
 	Permissions []TeamPermissions `json:"permissions"`
 
 	// Role The requesting user's role in this team: owner, admin, or member; or manager for an organization owner or admin who is not in the team, who may run the team but not see its content. Populated at runtime on every response that carries a team, including create (where the caller is by definition the owner). Not an enum constraint: older responses may still carry an empty string.
@@ -14917,6 +14957,9 @@ type UpdateTeamJSONRequestBody = UpdateTeamRequest
 
 // SendTeamInvitationsJSONRequestBody defines body for SendTeamInvitations for application/json ContentType.
 type SendTeamInvitationsJSONRequestBody = SendInvitationsRequest
+
+// AddTeamMembersJSONRequestBody defines body for AddTeamMembers for application/json ContentType.
+type AddTeamMembersJSONRequestBody = AddTeamMembersRequest
 
 // UpdateTeamMemberRoleJSONRequestBody defines body for UpdateTeamMemberRole for application/json ContentType.
 type UpdateTeamMemberRoleJSONRequestBody = UpdateTeamMemberRoleRequest
