@@ -152,19 +152,19 @@ func (e AdminAuditActorType) Valid() bool {
 
 // Defines values for AdminAuditOperation.
 const (
-	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "organization.invite.sent"
-	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "instance.settings.updated"
-	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "organization.invite.accepted"
-	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "organization.invite.rejected"
-	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "organization.invite.revoked"
+	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "organization.member.removed"
+	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "organization.invite.rejected"
+	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "organization.invite.revoked"
+	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "organization.invite.accepted"
+	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "organization.invite.sent"
 	AdminAuditOperationArtifactCreate                     AdminAuditOperation = "artifact.create"
 	AdminAuditOperationArtifactDelete                     AdminAuditOperation = "artifact.delete"
 	AdminAuditOperationArtifactLock                       AdminAuditOperation = "artifact.lock"
 	AdminAuditOperationArtifactMove                       AdminAuditOperation = "artifact.move"
 	AdminAuditOperationArtifactUnlock                     AdminAuditOperation = "artifact.unlock"
 	AdminAuditOperationArtifactUpdate                     AdminAuditOperation = "artifact.update"
-	AdminAuditOperationAuditExport                        AdminAuditOperation = "admin.user.updated"
-	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "admin.user.suspended"
+	AdminAuditOperationAuditExport                        AdminAuditOperation = "admin.user.created"
+	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "admin.user.updated"
 	AdminAuditOperationAuthAPIAccessRevoked               AdminAuditOperation = "auth.api_access.revoked"
 	AdminAuditOperationAuthAPIKeyCreated                  AdminAuditOperation = "auth.api_key.created"
 	AdminAuditOperationAuthAPIKeyRevoked                  AdminAuditOperation = "auth.api_key.revoked"
@@ -187,7 +187,7 @@ const (
 	AdminAuditOperationAuthSessionEndedByProvider         AdminAuditOperation = "auth.session.ended_by_provider"
 	AdminAuditOperationAuthSessionsRevoked                AdminAuditOperation = "auth.sessions.revoked"
 	AdminAuditOperationAuthSetupSessionStarted            AdminAuditOperation = "auth.setup_session.started"
-	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "admin.user.created"
+	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "instance.settings.updated"
 	AdminAuditOperationBlueprintCreate                    AdminAuditOperation = "blueprint.create"
 	AdminAuditOperationBlueprintDelete                    AdminAuditOperation = "blueprint.delete"
 	AdminAuditOperationBlueprintLock                      AdminAuditOperation = "blueprint.lock"
@@ -229,6 +229,7 @@ const (
 	AdminAuditOperationTeamSettingsUpdated                AdminAuditOperation = "team.settings.updated"
 	AdminAuditOperationTeamUpdated                        AdminAuditOperation = "team.updated"
 	AdminUserDeleted                                      AdminAuditOperation = "admin.user.deleted"
+	AdminUserSuspended                                    AdminAuditOperation = "admin.user.suspended"
 	AdminUserUnsuspended                                  AdminAuditOperation = "admin.user.unsuspended"
 	AuditExport                                           AdminAuditOperation = "audit.export"
 	AuditSettingsUpdated                                  AdminAuditOperation = "audit.settings.updated"
@@ -391,6 +392,8 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationTeamUpdated:
 		return true
 	case AdminUserDeleted:
+		return true
+	case AdminUserSuspended:
 		return true
 	case AdminUserUnsuspended:
 		return true
@@ -14154,6 +14157,12 @@ type ListOrganizationMembersParams struct {
 
 	// Search Case-insensitive substring match on the member's name and email.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// RemoveOrganizationMemberParams defines parameters for RemoveOrganizationMember.
+type RemoveOrganizationMemberParams struct {
+	// NewTeamOwnerId Member who takes over the teams the removed person owns. The caller when left out.
+	NewTeamOwnerId *openapi_types.UUID `form:"new_team_owner_id,omitempty" json:"new_team_owner_id,omitempty"`
 }
 
 // ListOrganizationTeamsParams defines parameters for ListOrganizationTeams.
