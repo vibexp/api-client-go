@@ -153,9 +153,9 @@ func (e AdminAuditActorType) Valid() bool {
 // Defines values for AdminAuditOperation.
 const (
 	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "organization.invite.sent"
-	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "admin.user.updated"
-	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "instance.settings.updated"
-	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "admin.user.created"
+	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "instance.settings.updated"
+	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "organization.invite.accepted"
+	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "organization.invite.rejected"
 	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "organization.invite.revoked"
 	AdminAuditOperationArtifactCreate                     AdminAuditOperation = "artifact.create"
 	AdminAuditOperationArtifactDelete                     AdminAuditOperation = "artifact.delete"
@@ -163,8 +163,8 @@ const (
 	AdminAuditOperationArtifactMove                       AdminAuditOperation = "artifact.move"
 	AdminAuditOperationArtifactUnlock                     AdminAuditOperation = "artifact.unlock"
 	AdminAuditOperationArtifactUpdate                     AdminAuditOperation = "artifact.update"
-	AdminAuditOperationAuditExport                        AdminAuditOperation = "admin.user.unsuspended"
-	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "admin.user.deleted"
+	AdminAuditOperationAuditExport                        AdminAuditOperation = "admin.user.updated"
+	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "admin.user.suspended"
 	AdminAuditOperationAuthAPIAccessRevoked               AdminAuditOperation = "auth.api_access.revoked"
 	AdminAuditOperationAuthAPIKeyCreated                  AdminAuditOperation = "auth.api_key.created"
 	AdminAuditOperationAuthAPIKeyRevoked                  AdminAuditOperation = "auth.api_key.revoked"
@@ -187,7 +187,7 @@ const (
 	AdminAuditOperationAuthSessionEndedByProvider         AdminAuditOperation = "auth.session.ended_by_provider"
 	AdminAuditOperationAuthSessionsRevoked                AdminAuditOperation = "auth.sessions.revoked"
 	AdminAuditOperationAuthSetupSessionStarted            AdminAuditOperation = "auth.setup_session.started"
-	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "admin.user.suspended"
+	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "admin.user.created"
 	AdminAuditOperationBlueprintCreate                    AdminAuditOperation = "blueprint.create"
 	AdminAuditOperationBlueprintDelete                    AdminAuditOperation = "blueprint.delete"
 	AdminAuditOperationBlueprintLock                      AdminAuditOperation = "blueprint.lock"
@@ -228,6 +228,8 @@ const (
 	AdminAuditOperationTeamOwnershipTransferred           AdminAuditOperation = "team.ownership.transferred"
 	AdminAuditOperationTeamSettingsUpdated                AdminAuditOperation = "team.settings.updated"
 	AdminAuditOperationTeamUpdated                        AdminAuditOperation = "team.updated"
+	AdminUserDeleted                                      AdminAuditOperation = "admin.user.deleted"
+	AdminUserUnsuspended                                  AdminAuditOperation = "admin.user.unsuspended"
 	AuditExport                                           AdminAuditOperation = "audit.export"
 	AuditSettingsUpdated                                  AdminAuditOperation = "audit.settings.updated"
 	AuthzDenied                                           AdminAuditOperation = "authz.denied"
@@ -387,6 +389,10 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationTeamSettingsUpdated:
 		return true
 	case AdminAuditOperationTeamUpdated:
+		return true
+	case AdminUserDeleted:
+		return true
+	case AdminUserUnsuspended:
 		return true
 	case AuditExport:
 		return true
@@ -4869,11 +4875,23 @@ type APIKeyListResponse struct {
 	TotalPages int      `json:"total_pages"`
 }
 
-// AcceptInvitationResponse Response after successfully accepting a team invitation
+// AcceptInvitationResponse Response after successfully accepting a team or organization invitation
 type AcceptInvitationResponse struct {
-	Message  string             `json:"message"`
+	Message string `json:"message"`
+
+	// OrganizationId The organization joined. Only set for an organization invitation.
+	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
+
+	// OrganizationName Name of the organization. Only set for an organization invitation.
+	OrganizationName *string `json:"organization_name,omitempty"`
+
+	// TeamId The team to take the person to: the one they were invited to, or for an
+	// organization invitation the first assigned team, else their own default team.
 	TeamId   openapi_types.UUID `json:"team_id"`
 	TeamName string             `json:"team_name"`
+
+	// Teams The teams joined through an organization invitation, in order. Omitted when there are none.
+	Teams *[]InvitationTeam `json:"teams,omitempty"`
 }
 
 // Account The signed-in user's own account and its sign-in methods.
@@ -10058,7 +10076,9 @@ type HealthResponse struct {
 
 // InvitationDetailsResponse Wrapper response for the get-invitation-by-token endpoint
 type InvitationDetailsResponse struct {
-	// Invitation Team invitation enriched with team and inviter details
+	// Invitation An invitation to a team or to an organization, enriched with names and inviter
+	// details. `organization_id` is set only for an organization invitation; its
+	// `role` is then the role in the organization.
 	Invitation InvitationResponse `json:"invitation"`
 }
 
@@ -10090,20 +10110,27 @@ type InvitationPreview struct {
 	// InviterName Display name of the person who sent the invitation. Null when that account no longer exists or has no name.
 	InviterName *string `json:"inviter_name"`
 
+	// OrganizationName Name of the organization. Only set for an organization invitation.
+	OrganizationName *string `json:"organization_name,omitempty"`
+
 	// PasswordRegistration Whether `POST /api/v1/invitations/{token}/register` can create an
 	// account right now: email and password sign-in is switched on, no
 	// account has the invited email, and the address is not a root instance
 	// admin.
 	PasswordRegistration bool `json:"password_registration"`
 
-	// Role The role the invitation grants in the team.
+	// Role The role the invitation grants, in the organization when `organization_name` is set, else in the team.
 	Role InvitationPreviewRole `json:"role"`
 
-	// TeamName Name of the team the invitation is for.
+	// TeamName Name of the team the invitation is for. For an organization invitation,
+	// the first assigned team, or the organization when none is assigned.
 	TeamName string `json:"team_name"`
+
+	// TeamNames Names of the teams the person joins. Empty for an organization invitation without teams.
+	TeamNames []string `json:"team_names"`
 }
 
-// InvitationPreviewRole The role the invitation grants in the team.
+// InvitationPreviewRole The role the invitation grants, in the organization when `organization_name` is set, else in the team.
 type InvitationPreviewRole string
 
 // InvitationRegisterRequest Request body for POST /api/v1/invitations/{token}/register.
@@ -10120,30 +10147,49 @@ type InvitationRegisterRequest struct {
 
 // InvitationRegistration The account created through an invitation link. The session cookie is set on the same response.
 type InvitationRegistration struct {
-	// InvitationAccepted Whether the account joined the team. False in the rare case that the
+	// InvitationAccepted Whether the account joined. False in the rare case that the
 	// account was created but joining failed (for example the invitation was
 	// revoked at that moment): the person is signed in, the invitation is
-	// still pending when it can be, and they accept it in the app.
+	// still pending when it can be, and they accept it by opening the link again.
 	InvitationAccepted bool `json:"invitation_accepted"`
 
-	// TeamId The team the invitation is for.
+	// OrganizationId The organization the invitation is for. Only set for an organization invitation.
+	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
+
+	// TeamId The team to take the person to: the one the invitation is for, or for an
+	// organization invitation the first assigned team, else their private workspace.
 	TeamId openapi_types.UUID `json:"team_id"`
 	User   User               `json:"user"`
 }
 
-// InvitationResponse Team invitation enriched with team and inviter details
+// InvitationResponse An invitation to a team or to an organization, enriched with names and inviter
+// details. `organization_id` is set only for an organization invitation; its
+// `role` is then the role in the organization.
 type InvitationResponse struct {
 	CreatedAt *time.Time `json:"created_at,omitempty"`
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	Id        *string    `json:"id,omitempty"`
 
 	// InvitedBy Information about the user who sent a team invitation
-	InvitedBy    *InviterInfo              `json:"invited_by,omitempty"`
-	InviteeEmail *openapi_types.Email      `json:"invitee_email,omitempty"`
-	Role         *InvitationResponseRole   `json:"role,omitempty"`
-	Status       *InvitationResponseStatus `json:"status,omitempty"`
-	TeamId       *string                   `json:"team_id,omitempty"`
-	TeamName     *string                   `json:"team_name,omitempty"`
+	InvitedBy    *InviterInfo         `json:"invited_by,omitempty"`
+	InviteeEmail *openapi_types.Email `json:"invitee_email,omitempty"`
+
+	// OrganizationId The organization joined. Only set for an organization invitation.
+	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
+
+	// OrganizationName Name of the organization. Only set for an organization invitation.
+	OrganizationName *string                   `json:"organization_name,omitempty"`
+	Role             *InvitationResponseRole   `json:"role,omitempty"`
+	Status           *InvitationResponseStatus `json:"status,omitempty"`
+
+	// TeamId The team. For an organization invitation, the first assigned team, or empty when it assigns none.
+	TeamId *string `json:"team_id,omitempty"`
+
+	// TeamName Name of that team. For an organization invitation without teams, the organization's name.
+	TeamName *string `json:"team_name,omitempty"`
+
+	// Teams The teams an organization invitation assigns, in order. Omitted when there are none.
+	Teams *[]InvitationTeam `json:"teams,omitempty"`
 
 	// Token Opaque invitation token used in invitation URLs
 	Token *string `json:"token,omitempty"`
@@ -10157,6 +10203,12 @@ type InvitationResponseStatus string
 
 // InvitationResponseList Bare list of team invitations returned by the list endpoint.
 type InvitationResponseList = []InvitationResponse
+
+// InvitationTeam A team an organization invitation assigns.
+type InvitationTeam struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+}
 
 // InviterInfo Information about the user who sent a team invitation
 type InviterInfo struct {
@@ -10817,7 +10869,7 @@ type PasswordLoginRequest struct {
 	Password string `json:"password"`
 }
 
-// PendingInvitationsListResponse List of the current user's pending team invitations (page/page_size are fixed at 1/20; all pending invitations are returned)
+// PendingInvitationsListResponse List of the current user's pending team and organization invitations (page/page_size are fixed at 1/20; all pending invitations are returned)
 type PendingInvitationsListResponse struct {
 	Invitations []InvitationResponse `json:"invitations"`
 	Page        int                  `json:"page"`
