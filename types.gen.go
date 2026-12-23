@@ -9195,6 +9195,13 @@ type CreateTeamRequest struct {
 
 	// Name Team name (required, at most 100 characters)
 	Name string `json:"name"`
+
+	// OrganizationId Organization the team belongs to. May be left out by a member of exactly
+	// one organization.
+	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
+
+	// OwnerId Member of the organization who will own the team. Defaults to the caller.
+	OwnerId *openapi_types.UUID `json:"owner_id,omitempty"`
 }
 
 // CreateTypeRequest Request body for creating a team-owned custom type
@@ -10739,6 +10746,19 @@ type OrganizationPermissions = []OrganizationPermission
 // in any of the organization's teams.
 type OrganizationRole string
 
+// OrganizationTeam A team as the organization's team list shows it
+type OrganizationTeam struct {
+	CreatedAt   time.Time          `json:"created_at"`
+	Description string             `json:"description"`
+	Id          openapi_types.UUID `json:"id"`
+
+	// MemberCount Number of people in the team, its owner included
+	MemberCount int                   `json:"member_count"`
+	Name        string                `json:"name"`
+	Owner       OrganizationTeamOwner `json:"owner"`
+	Slug        string                `json:"slug"`
+}
+
 // OrganizationTeamAssignment A team the invitee joins on acceptance, and their role in it.
 type OrganizationTeamAssignment struct {
 	Role   OrganizationTeamAssignmentRole `json:"role"`
@@ -10747,6 +10767,24 @@ type OrganizationTeamAssignment struct {
 
 // OrganizationTeamAssignmentRole defines model for OrganizationTeamAssignment.Role.
 type OrganizationTeamAssignmentRole string
+
+// OrganizationTeamListResponse defines model for OrganizationTeamListResponse.
+type OrganizationTeamListResponse struct {
+	Page    int                `json:"page"`
+	PerPage int                `json:"per_page"`
+	Teams   []OrganizationTeam `json:"teams"`
+
+	// TotalCount Number of teams that match the search
+	TotalCount int `json:"total_count"`
+	TotalPages int `json:"total_pages"`
+}
+
+// OrganizationTeamOwner defines model for OrganizationTeamOwner.
+type OrganizationTeamOwner struct {
+	Email  openapi_types.Email `json:"email"`
+	Name   string              `json:"name"`
+	UserId openapi_types.UUID  `json:"user_id"`
+}
 
 // PasswordLogin Whether this instance offers email and password sign-in, and how a
 // forgotten password is reset. The login screen uses it to decide whether to
@@ -14061,6 +14099,18 @@ type ListOrganizationMembersParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Search Case-insensitive substring match on the member's name and email.
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// ListOrganizationTeamsParams defines parameters for ListOrganizationTeams.
+type ListOrganizationTeamsParams struct {
+	// Page 1-based page number
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit Items per page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Search Case-insensitive substring match on the team's name.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 }
 
