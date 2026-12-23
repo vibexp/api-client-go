@@ -134,19 +134,19 @@ func (e AdminAuditActorType) Valid() bool {
 
 // Defines values for AdminAuditOperation.
 const (
-	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "instance.settings.updated"
-	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "admin.user.unsuspended"
-	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "admin.user.updated"
-	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "admin.user.suspended"
-	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "admin.user.created"
+	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "organization.invite.sent"
+	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "admin.user.updated"
+	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "instance.settings.updated"
+	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "admin.user.created"
+	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "organization.invite.revoked"
 	AdminAuditOperationArtifactCreate                     AdminAuditOperation = "artifact.create"
 	AdminAuditOperationArtifactDelete                     AdminAuditOperation = "artifact.delete"
 	AdminAuditOperationArtifactLock                       AdminAuditOperation = "artifact.lock"
 	AdminAuditOperationArtifactMove                       AdminAuditOperation = "artifact.move"
 	AdminAuditOperationArtifactUnlock                     AdminAuditOperation = "artifact.unlock"
 	AdminAuditOperationArtifactUpdate                     AdminAuditOperation = "artifact.update"
-	AdminAuditOperationAuditExport                        AdminAuditOperation = "authz.denied"
-	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "audit.export"
+	AdminAuditOperationAuditExport                        AdminAuditOperation = "admin.user.unsuspended"
+	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "admin.user.deleted"
 	AdminAuditOperationAuthAPIAccessRevoked               AdminAuditOperation = "auth.api_access.revoked"
 	AdminAuditOperationAuthAPIKeyCreated                  AdminAuditOperation = "auth.api_key.created"
 	AdminAuditOperationAuthAPIKeyRevoked                  AdminAuditOperation = "auth.api_key.revoked"
@@ -169,7 +169,7 @@ const (
 	AdminAuditOperationAuthSessionEndedByProvider         AdminAuditOperation = "auth.session.ended_by_provider"
 	AdminAuditOperationAuthSessionsRevoked                AdminAuditOperation = "auth.sessions.revoked"
 	AdminAuditOperationAuthSetupSessionStarted            AdminAuditOperation = "auth.setup_session.started"
-	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "admin.user.deleted"
+	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "admin.user.suspended"
 	AdminAuditOperationBlueprintCreate                    AdminAuditOperation = "blueprint.create"
 	AdminAuditOperationBlueprintDelete                    AdminAuditOperation = "blueprint.delete"
 	AdminAuditOperationBlueprintLock                      AdminAuditOperation = "blueprint.lock"
@@ -210,7 +210,9 @@ const (
 	AdminAuditOperationTeamOwnershipTransferred           AdminAuditOperation = "team.ownership.transferred"
 	AdminAuditOperationTeamSettingsUpdated                AdminAuditOperation = "team.settings.updated"
 	AdminAuditOperationTeamUpdated                        AdminAuditOperation = "team.updated"
+	AuditExport                                           AdminAuditOperation = "audit.export"
 	AuditSettingsUpdated                                  AdminAuditOperation = "audit.settings.updated"
+	AuthzDenied                                           AdminAuditOperation = "authz.denied"
 )
 
 // Valid indicates whether the value is a known member of the AdminAuditOperation enum.
@@ -368,7 +370,11 @@ func (e AdminAuditOperation) Valid() bool {
 		return true
 	case AdminAuditOperationTeamUpdated:
 		return true
+	case AuditExport:
+		return true
 	case AuditSettingsUpdated:
+		return true
+	case AuthzDenied:
 		return true
 	default:
 		return false
@@ -2142,6 +2148,48 @@ func (e OrganizationStatus) Valid() bool {
 	}
 }
 
+// Defines values for OrganizationInvitationStatus.
+const (
+	OrganizationInvitationStatusAccepted OrganizationInvitationStatus = "accepted"
+	OrganizationInvitationStatusPending  OrganizationInvitationStatus = "pending"
+	OrganizationInvitationStatusRejected OrganizationInvitationStatus = "rejected"
+	OrganizationInvitationStatusRevoked  OrganizationInvitationStatus = "revoked"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationInvitationStatus enum.
+func (e OrganizationInvitationStatus) Valid() bool {
+	switch e {
+	case OrganizationInvitationStatusAccepted:
+		return true
+	case OrganizationInvitationStatusPending:
+		return true
+	case OrganizationInvitationStatusRejected:
+		return true
+	case OrganizationInvitationStatusRevoked:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OrganizationInvitationRole.
+const (
+	OrganizationInvitationRoleAdmin  OrganizationInvitationRole = "admin"
+	OrganizationInvitationRoleMember OrganizationInvitationRole = "member"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationInvitationRole enum.
+func (e OrganizationInvitationRole) Valid() bool {
+	switch e {
+	case OrganizationInvitationRoleAdmin:
+		return true
+	case OrganizationInvitationRoleMember:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OrganizationPermission.
 const (
 	OrgAuditRead        OrganizationPermission = "org.audit.read"
@@ -2196,6 +2244,24 @@ func (e OrganizationRole) Valid() bool {
 	case OrganizationRoleMember:
 		return true
 	case OrganizationRoleOwner:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OrganizationTeamAssignmentRole.
+const (
+	OrganizationTeamAssignmentRoleAdmin  OrganizationTeamAssignmentRole = "admin"
+	OrganizationTeamAssignmentRoleMember OrganizationTeamAssignmentRole = "member"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationTeamAssignmentRole enum.
+func (e OrganizationTeamAssignmentRole) Valid() bool {
+	switch e {
+	case OrganizationTeamAssignmentRoleAdmin:
+		return true
+	case OrganizationTeamAssignmentRoleMember:
 		return true
 	default:
 		return false
@@ -2978,16 +3044,16 @@ func (e TeamFreshnessSettingsSource) Valid() bool {
 
 // Defines values for TeamMemberDetailInvitationStatus.
 const (
-	TeamMemberDetailInvitationStatusAccepted TeamMemberDetailInvitationStatus = "accepted"
-	TeamMemberDetailInvitationStatusPending  TeamMemberDetailInvitationStatus = "pending"
+	Accepted TeamMemberDetailInvitationStatus = "accepted"
+	Pending  TeamMemberDetailInvitationStatus = "pending"
 )
 
 // Valid indicates whether the value is a known member of the TeamMemberDetailInvitationStatus enum.
 func (e TeamMemberDetailInvitationStatus) Valid() bool {
 	switch e {
-	case TeamMemberDetailInvitationStatusAccepted:
+	case Accepted:
 		return true
-	case TeamMemberDetailInvitationStatusPending:
+	case Pending:
 		return true
 	default:
 		return false
@@ -8962,6 +9028,24 @@ type CreateModelProviderRequest struct {
 	ProviderType string `json:"provider_type"`
 }
 
+// CreateOrganizationInvitationsRequest defines model for CreateOrganizationInvitationsRequest.
+type CreateOrganizationInvitationsRequest struct {
+	Emails []openapi_types.Email `json:"emails"`
+
+	// Role The organization role an invitation gives. Nobody is invited as an owner.
+	Role OrganizationInvitationRole `json:"role"`
+
+	// TeamAssignments Teams every invitee joins on acceptance. Each team at most once.
+	TeamAssignments *[]OrganizationTeamAssignment `json:"team_assignments,omitempty"`
+}
+
+// CreateOrganizationInvitationsResponse defines model for CreateOrganizationInvitationsResponse.
+type CreateOrganizationInvitationsResponse struct {
+	// AlreadyInvited Addresses left alone because they already have a pending invitation. Resend or revoke that one instead.
+	AlreadyInvited []openapi_types.Email    `json:"already_invited"`
+	Invitations    []OrganizationInvitation `json:"invitations"`
+}
+
 // CreateProjectRequest defines model for CreateProjectRequest.
 type CreateProjectRequest struct {
 	// Description Optional description of the project
@@ -10521,6 +10605,42 @@ type Organization struct {
 // OrganizationStatus A suspended organization blocks access to all of its teams.
 type OrganizationStatus string
 
+// OrganizationInvitation defines model for OrganizationInvitation.
+type OrganizationInvitation struct {
+	CreatedAt    time.Time           `json:"created_at"`
+	ExpiresAt    time.Time           `json:"expires_at"`
+	Id           openapi_types.UUID  `json:"id"`
+	InviteeEmail openapi_types.Email `json:"invitee_email"`
+
+	// InviterId User ID of the person who sent the invitation
+	InviterId      openapi_types.UUID `json:"inviter_id"`
+	OrganizationId openapi_types.UUID `json:"organization_id"`
+
+	// Role The organization role an invitation gives. Nobody is invited as an owner.
+	Role            OrganizationInvitationRole   `json:"role"`
+	Status          OrganizationInvitationStatus `json:"status"`
+	TeamAssignments []OrganizationTeamAssignment `json:"team_assignments"`
+
+	// Token The secret in the invitation link, `/invitations/accept/{token}`, so the
+	// link can be shared when the instance sends no email.
+	Token string `json:"token"`
+}
+
+// OrganizationInvitationStatus defines model for OrganizationInvitation.Status.
+type OrganizationInvitationStatus string
+
+// OrganizationInvitationListResponse defines model for OrganizationInvitationListResponse.
+type OrganizationInvitationListResponse struct {
+	Invitations []OrganizationInvitation `json:"invitations"`
+	Page        int                      `json:"page"`
+	PerPage     int                      `json:"per_page"`
+	TotalCount  int                      `json:"total_count"`
+	TotalPages  int                      `json:"total_pages"`
+}
+
+// OrganizationInvitationRole The organization role an invitation gives. Nobody is invited as an owner.
+type OrganizationInvitationRole string
+
 // OrganizationListResponse defines model for OrganizationListResponse.
 type OrganizationListResponse struct {
 	Organizations []Organization `json:"organizations"`
@@ -10578,6 +10698,15 @@ type OrganizationPermissions = []OrganizationPermission
 // OrganizationRole A user's role in the organization. It is separate from the role the user has
 // in any of the organization's teams.
 type OrganizationRole string
+
+// OrganizationTeamAssignment A team the invitee joins on acceptance, and their role in it.
+type OrganizationTeamAssignment struct {
+	Role   OrganizationTeamAssignmentRole `json:"role"`
+	TeamId openapi_types.UUID             `json:"team_id"`
+}
+
+// OrganizationTeamAssignmentRole defines model for OrganizationTeamAssignment.Role.
+type OrganizationTeamAssignmentRole string
 
 // PasswordLogin Whether this instance offers email and password sign-in, and how a
 // forgotten password is reset. The login screen uses it to decide whether to
@@ -13874,6 +14003,15 @@ type ListNotificationsParams struct {
 	Unread *bool `form:"unread,omitempty" json:"unread,omitempty"`
 }
 
+// ListOrganizationInvitationsParams defines parameters for ListOrganizationInvitations.
+type ListOrganizationInvitationsParams struct {
+	// Page 1-based page number
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit Items per page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // ListOrganizationMembersParams defines parameters for ListOrganizationMembers.
 type ListOrganizationMembersParams struct {
 	// Page 1-based page number
@@ -14749,6 +14887,9 @@ type PreviewAccountLinkJSONRequestBody = AccountLinkPreviewRequest
 
 // RegisterWithInvitationJSONRequestBody defines body for RegisterWithInvitation for application/json ContentType.
 type RegisterWithInvitationJSONRequestBody = InvitationRegisterRequest
+
+// CreateOrganizationInvitationsJSONRequestBody defines body for CreateOrganizationInvitations for application/json ContentType.
+type CreateOrganizationInvitationsJSONRequestBody = CreateOrganizationInvitationsRequest
 
 // UpdateOrganizationMemberRoleJSONRequestBody defines body for UpdateOrganizationMemberRole for application/json ContentType.
 type UpdateOrganizationMemberRoleJSONRequestBody = UpdateOrganizationMemberRoleRequest
