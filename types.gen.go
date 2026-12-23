@@ -152,19 +152,19 @@ func (e AdminAuditActorType) Valid() bool {
 
 // Defines values for AdminAuditOperation.
 const (
-	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "organization.member.removed"
-	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "organization.invite.rejected"
-	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "organization.invite.revoked"
-	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "organization.invite.accepted"
-	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "organization.invite.sent"
+	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "admin.user.created"
+	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "admin.user.deleted"
+	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "admin.user.suspended"
+	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "admin.user.unsuspended"
+	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "admin.user.updated"
 	AdminAuditOperationArtifactCreate                     AdminAuditOperation = "artifact.create"
 	AdminAuditOperationArtifactDelete                     AdminAuditOperation = "artifact.delete"
 	AdminAuditOperationArtifactLock                       AdminAuditOperation = "artifact.lock"
 	AdminAuditOperationArtifactMove                       AdminAuditOperation = "artifact.move"
 	AdminAuditOperationArtifactUnlock                     AdminAuditOperation = "artifact.unlock"
 	AdminAuditOperationArtifactUpdate                     AdminAuditOperation = "artifact.update"
-	AdminAuditOperationAuditExport                        AdminAuditOperation = "admin.user.created"
-	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "admin.user.updated"
+	AdminAuditOperationAuditExport                        AdminAuditOperation = "audit.export"
+	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "audit.settings.updated"
 	AdminAuditOperationAuthAPIAccessRevoked               AdminAuditOperation = "auth.api_access.revoked"
 	AdminAuditOperationAuthAPIKeyCreated                  AdminAuditOperation = "auth.api_key.created"
 	AdminAuditOperationAuthAPIKeyRevoked                  AdminAuditOperation = "auth.api_key.revoked"
@@ -187,7 +187,7 @@ const (
 	AdminAuditOperationAuthSessionEndedByProvider         AdminAuditOperation = "auth.session.ended_by_provider"
 	AdminAuditOperationAuthSessionsRevoked                AdminAuditOperation = "auth.sessions.revoked"
 	AdminAuditOperationAuthSetupSessionStarted            AdminAuditOperation = "auth.setup_session.started"
-	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "instance.settings.updated"
+	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "authz.denied"
 	AdminAuditOperationBlueprintCreate                    AdminAuditOperation = "blueprint.create"
 	AdminAuditOperationBlueprintDelete                    AdminAuditOperation = "blueprint.delete"
 	AdminAuditOperationBlueprintLock                      AdminAuditOperation = "blueprint.lock"
@@ -201,11 +201,20 @@ const (
 	AdminAuditOperationFeedItemDelete                     AdminAuditOperation = "feed_item.delete"
 	AdminAuditOperationFeedItemUnarchive                  AdminAuditOperation = "feed_item.unarchive"
 	AdminAuditOperationFeedUpdate                         AdminAuditOperation = "feed.update"
-	AdminAuditOperationInstanceSettingsUpdated            AdminAuditOperation = "organization.member.role_changed"
+	AdminAuditOperationInstanceSettingsUpdated            AdminAuditOperation = "instance.settings.updated"
 	AdminAuditOperationMemoryCreate                       AdminAuditOperation = "memory.create"
 	AdminAuditOperationMemoryDelete                       AdminAuditOperation = "memory.delete"
 	AdminAuditOperationMemoryMove                         AdminAuditOperation = "memory.move"
 	AdminAuditOperationMemoryUpdate                       AdminAuditOperation = "memory.update"
+	AdminAuditOperationOrganizationInviteAccepted         AdminAuditOperation = "organization.invite.accepted"
+	AdminAuditOperationOrganizationInviteRejected         AdminAuditOperation = "organization.invite.rejected"
+	AdminAuditOperationOrganizationInviteRevoked          AdminAuditOperation = "organization.invite.revoked"
+	AdminAuditOperationOrganizationInviteSent             AdminAuditOperation = "organization.invite.sent"
+	AdminAuditOperationOrganizationMemberRemoved          AdminAuditOperation = "organization.member.removed"
+	AdminAuditOperationOrganizationMemberRestored         AdminAuditOperation = "organization.member.restored"
+	AdminAuditOperationOrganizationMemberRoleChanged      AdminAuditOperation = "organization.member.role_changed"
+	AdminAuditOperationOrganizationWorkspacePurged        AdminAuditOperation = "organization.workspace.purged"
+	AdminAuditOperationOrganizationWorkspaceTransferred   AdminAuditOperation = "organization.workspace.transferred"
 	AdminAuditOperationProjectCreate                      AdminAuditOperation = "project.create"
 	AdminAuditOperationProjectDelete                      AdminAuditOperation = "project.delete"
 	AdminAuditOperationProjectMigrated                    AdminAuditOperation = "project.migrated"
@@ -228,12 +237,6 @@ const (
 	AdminAuditOperationTeamOwnershipTransferred           AdminAuditOperation = "team.ownership.transferred"
 	AdminAuditOperationTeamSettingsUpdated                AdminAuditOperation = "team.settings.updated"
 	AdminAuditOperationTeamUpdated                        AdminAuditOperation = "team.updated"
-	AdminUserDeleted                                      AdminAuditOperation = "admin.user.deleted"
-	AdminUserSuspended                                    AdminAuditOperation = "admin.user.suspended"
-	AdminUserUnsuspended                                  AdminAuditOperation = "admin.user.unsuspended"
-	AuditExport                                           AdminAuditOperation = "audit.export"
-	AuditSettingsUpdated                                  AdminAuditOperation = "audit.settings.updated"
-	AuthzDenied                                           AdminAuditOperation = "authz.denied"
 )
 
 // Valid indicates whether the value is a known member of the AdminAuditOperation enum.
@@ -347,6 +350,24 @@ func (e AdminAuditOperation) Valid() bool {
 		return true
 	case AdminAuditOperationMemoryUpdate:
 		return true
+	case AdminAuditOperationOrganizationInviteAccepted:
+		return true
+	case AdminAuditOperationOrganizationInviteRejected:
+		return true
+	case AdminAuditOperationOrganizationInviteRevoked:
+		return true
+	case AdminAuditOperationOrganizationInviteSent:
+		return true
+	case AdminAuditOperationOrganizationMemberRemoved:
+		return true
+	case AdminAuditOperationOrganizationMemberRestored:
+		return true
+	case AdminAuditOperationOrganizationMemberRoleChanged:
+		return true
+	case AdminAuditOperationOrganizationWorkspacePurged:
+		return true
+	case AdminAuditOperationOrganizationWorkspaceTransferred:
+		return true
 	case AdminAuditOperationProjectCreate:
 		return true
 	case AdminAuditOperationProjectDelete:
@@ -390,18 +411,6 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationTeamSettingsUpdated:
 		return true
 	case AdminAuditOperationTeamUpdated:
-		return true
-	case AdminUserDeleted:
-		return true
-	case AdminUserSuspended:
-		return true
-	case AdminUserUnsuspended:
-		return true
-	case AuditExport:
-		return true
-	case AuditSettingsUpdated:
-		return true
-	case AuthzDenied:
 		return true
 	default:
 		return false
@@ -2211,6 +2220,24 @@ func (e OrganizationInvitationRole) Valid() bool {
 	case OrganizationInvitationRoleAdmin:
 		return true
 	case OrganizationInvitationRoleMember:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OrganizationMemberStatus.
+const (
+	OrganizationMemberStatusActive  OrganizationMemberStatus = "active"
+	OrganizationMemberStatusRemoved OrganizationMemberStatus = "removed"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationMemberStatus enum.
+func (e OrganizationMemberStatus) Valid() bool {
+	switch e {
+	case OrganizationMemberStatusActive:
+		return true
+	case OrganizationMemberStatusRemoved:
 		return true
 	default:
 		return false
@@ -4130,19 +4157,19 @@ func (e GetTeamTopAccessedResourcesParamsSource) Valid() bool {
 
 // Defines values for ListAgentsParamsStatus.
 const (
-	ListAgentsParamsStatusActive ListAgentsParamsStatus = "active"
-	ListAgentsParamsStatusError  ListAgentsParamsStatus = "error"
-	ListAgentsParamsStatusPaused ListAgentsParamsStatus = "paused"
+	Active ListAgentsParamsStatus = "active"
+	Error  ListAgentsParamsStatus = "error"
+	Paused ListAgentsParamsStatus = "paused"
 )
 
 // Valid indicates whether the value is a known member of the ListAgentsParamsStatus enum.
 func (e ListAgentsParamsStatus) Valid() bool {
 	switch e {
-	case ListAgentsParamsStatusActive:
+	case Active:
 		return true
-	case ListAgentsParamsStatusError:
+	case Error:
 		return true
-	case ListAgentsParamsStatusPaused:
+	case Paused:
 		return true
 	default:
 		return false
@@ -10760,6 +10787,13 @@ type OrganizationMember struct {
 	JoinedAt time.Time `json:"joined_at"`
 	Name     string    `json:"name"`
 
+	// PurgeAfter When the removed member's private workspace is deleted, and can no
+	// longer be restored or transferred. Set only in the list of removed members.
+	PurgeAfter *time.Time `json:"purge_after,omitempty"`
+
+	// RemovedAt When the member was removed. Set only in the list of removed members.
+	RemovedAt *time.Time `json:"removed_at,omitempty"`
+
 	// Role A user's role in the organization. It is separate from the role the user has
 	// in any of the organization's teams.
 	Role OrganizationRole `json:"role"`
@@ -10779,6 +10813,9 @@ type OrganizationMemberListResponse struct {
 	TotalCount int `json:"total_count"`
 	TotalPages int `json:"total_pages"`
 }
+
+// OrganizationMemberStatus Active members, or members removed in the last 30 days.
+type OrganizationMemberStatus string
 
 // OrganizationPermission An action on an organization. The values are stable API surface, and a test
 // keeps them identical to the constants in `internal/authz`:
@@ -12484,6 +12521,15 @@ type TopAccessedResourceItem struct {
 	ResourceType string `json:"resource_type"`
 }
 
+// TransferOrganizationMemberWorkspaceRequest defines model for TransferOrganizationMemberWorkspaceRequest.
+type TransferOrganizationMemberWorkspaceRequest struct {
+	// Name Name of the team the workspace becomes
+	Name string `json:"name"`
+
+	// OwnerUserId Active member who owns the team. The caller when left out.
+	OwnerUserId *openapi_types.UUID `json:"owner_user_id,omitempty"`
+}
+
 // TransferOrganizationOwnershipRequest defines model for TransferOrganizationOwnershipRequest.
 type TransferOrganizationOwnershipRequest struct {
 	// NewOwnerId User ID of the member who becomes an owner
@@ -14157,6 +14203,9 @@ type ListOrganizationMembersParams struct {
 
 	// Search Case-insensitive substring match on the member's name and email.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// Status Active members, or members removed in the last 30 days.
+	Status *OrganizationMemberStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
 // RemoveOrganizationMemberParams defines parameters for RemoveOrganizationMember.
@@ -15046,6 +15095,9 @@ type CreateOrganizationInvitationsJSONRequestBody = CreateOrganizationInvitation
 
 // UpdateOrganizationMemberRoleJSONRequestBody defines body for UpdateOrganizationMemberRole for application/json ContentType.
 type UpdateOrganizationMemberRoleJSONRequestBody = UpdateOrganizationMemberRoleRequest
+
+// TransferOrganizationMemberWorkspaceJSONRequestBody defines body for TransferOrganizationMemberWorkspace for application/json ContentType.
+type TransferOrganizationMemberWorkspaceJSONRequestBody = TransferOrganizationMemberWorkspaceRequest
 
 // TransferOrganizationOwnershipJSONRequestBody defines body for TransferOrganizationOwnership for application/json ContentType.
 type TransferOrganizationOwnershipJSONRequestBody = TransferOrganizationOwnershipRequest
