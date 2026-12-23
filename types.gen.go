@@ -9154,8 +9154,8 @@ type CurrentUserOrganization struct {
 	// empty for a plain member, whose role grants none of them.
 	Permissions OrganizationPermissions `json:"permissions"`
 
-	// Role The requesting user's role in the organization. It is separate from the role
-	// the user has in any of the organization's teams.
+	// Role A user's role in the organization. It is separate from the role the user has
+	// in any of the organization's teams.
 	Role OrganizationRole `json:"role"`
 	Slug string           `json:"slug"`
 }
@@ -10508,8 +10508,8 @@ type Organization struct {
 	// empty for a plain member, whose role grants none of them.
 	Permissions OrganizationPermissions `json:"permissions"`
 
-	// Role The requesting user's role in the organization. It is separate from the role
-	// the user has in any of the organization's teams.
+	// Role A user's role in the organization. It is separate from the role the user has
+	// in any of the organization's teams.
 	Role OrganizationRole `json:"role"`
 	Slug string           `json:"slug"`
 
@@ -10524,6 +10524,36 @@ type OrganizationStatus string
 // OrganizationListResponse defines model for OrganizationListResponse.
 type OrganizationListResponse struct {
 	Organizations []Organization `json:"organizations"`
+}
+
+// OrganizationMember A member of an organization, as the directory lists them.
+type OrganizationMember struct {
+	// AvatarUrl The member's avatar URL, if any
+	AvatarUrl *string             `json:"avatar_url"`
+	Email     openapi_types.Email `json:"email"`
+
+	// JoinedAt When the member joined the organization
+	JoinedAt time.Time `json:"joined_at"`
+	Name     string    `json:"name"`
+
+	// Role A user's role in the organization. It is separate from the role the user has
+	// in any of the organization's teams.
+	Role OrganizationRole `json:"role"`
+
+	// TeamCount How many of the organization's teams the member is in. Private workspaces are not counted.
+	TeamCount int                `json:"team_count"`
+	UserId    openapi_types.UUID `json:"user_id"`
+}
+
+// OrganizationMemberListResponse defines model for OrganizationMemberListResponse.
+type OrganizationMemberListResponse struct {
+	Members []OrganizationMember `json:"members"`
+	Page    int                  `json:"page"`
+	PerPage int                  `json:"per_page"`
+
+	// TotalCount Number of members that match the search
+	TotalCount int `json:"total_count"`
+	TotalPages int `json:"total_pages"`
 }
 
 // OrganizationPermission An action on an organization. The values are stable API surface, and a test
@@ -10545,8 +10575,8 @@ type OrganizationPermission string
 // empty for a plain member, whose role grants none of them.
 type OrganizationPermissions = []OrganizationPermission
 
-// OrganizationRole The requesting user's role in the organization. It is separate from the role
-// the user has in any of the organization's teams.
+// OrganizationRole A user's role in the organization. It is separate from the role the user has
+// in any of the organization's teams.
 type OrganizationRole string
 
 // PasswordLogin Whether this instance offers email and password sign-in, and how a
@@ -12190,6 +12220,12 @@ type TopAccessedResourceItem struct {
 	ResourceType string `json:"resource_type"`
 }
 
+// TransferOrganizationOwnershipRequest defines model for TransferOrganizationOwnershipRequest.
+type TransferOrganizationOwnershipRequest struct {
+	// NewOwnerId User ID of the member who becomes an owner
+	NewOwnerId openapi_types.UUID `json:"new_owner_id"`
+}
+
 // TransferTeamOwnershipRequest Request body for transferring team ownership. The target must already be a
 // member of the team; they become the owner and the current owner becomes an
 // admin, in a single transaction.
@@ -12442,6 +12478,13 @@ type UpdateModelProviderRequest struct {
 	Model         *string                 `json:"model,omitempty"`
 	Name          *string                 `json:"name,omitempty"`
 	ProviderType  *string                 `json:"provider_type,omitempty"`
+}
+
+// UpdateOrganizationMemberRoleRequest defines model for UpdateOrganizationMemberRoleRequest.
+type UpdateOrganizationMemberRoleRequest struct {
+	// Role A user's role in the organization. It is separate from the role the user has
+	// in any of the organization's teams.
+	Role OrganizationRole `json:"role"`
 }
 
 // UpdatePreferencesRequest defines model for UpdatePreferencesRequest.
@@ -13831,6 +13874,18 @@ type ListNotificationsParams struct {
 	Unread *bool `form:"unread,omitempty" json:"unread,omitempty"`
 }
 
+// ListOrganizationMembersParams defines parameters for ListOrganizationMembers.
+type ListOrganizationMembersParams struct {
+	// Page 1-based page number
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit Items per page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Search Case-insensitive substring match on the member's name and email.
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
 // ListPromptGalleryPromptsParams defines parameters for ListPromptGalleryPrompts.
 type ListPromptGalleryPromptsParams struct {
 	// Category Filter by category
@@ -14694,6 +14749,12 @@ type PreviewAccountLinkJSONRequestBody = AccountLinkPreviewRequest
 
 // RegisterWithInvitationJSONRequestBody defines body for RegisterWithInvitation for application/json ContentType.
 type RegisterWithInvitationJSONRequestBody = InvitationRegisterRequest
+
+// UpdateOrganizationMemberRoleJSONRequestBody defines body for UpdateOrganizationMemberRole for application/json ContentType.
+type UpdateOrganizationMemberRoleJSONRequestBody = UpdateOrganizationMemberRoleRequest
+
+// TransferOrganizationOwnershipJSONRequestBody defines body for TransferOrganizationOwnership for application/json ContentType.
+type TransferOrganizationOwnershipJSONRequestBody = TransferOrganizationOwnershipRequest
 
 // UpdatePreferencesJSONRequestBody defines body for UpdatePreferences for application/json ContentType.
 type UpdatePreferencesJSONRequestBody = UpdatePreferencesRequest
