@@ -2457,6 +2457,27 @@ func (e OrganizationMemberStatus) Valid() bool {
 	}
 }
 
+// Defines values for OrganizationMemberTeamRole.
+const (
+	OrganizationMemberTeamRoleAdmin  OrganizationMemberTeamRole = "admin"
+	OrganizationMemberTeamRoleMember OrganizationMemberTeamRole = "member"
+	OrganizationMemberTeamRoleOwner  OrganizationMemberTeamRole = "owner"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationMemberTeamRole enum.
+func (e OrganizationMemberTeamRole) Valid() bool {
+	switch e {
+	case OrganizationMemberTeamRoleAdmin:
+		return true
+	case OrganizationMemberTeamRoleMember:
+		return true
+	case OrganizationMemberTeamRoleOwner:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OrganizationPermission.
 const (
 	OrgAuditRead        OrganizationPermission = "org.audit.read"
@@ -3707,16 +3728,16 @@ func (e UpdateTeamAISummarySettingsRequestStyle) Valid() bool {
 
 // Defines values for UpdateTeamMemberRoleRequestRole.
 const (
-	UpdateTeamMemberRoleRequestRoleAdmin  UpdateTeamMemberRoleRequestRole = "admin"
-	UpdateTeamMemberRoleRequestRoleMember UpdateTeamMemberRoleRequestRole = "member"
+	Admin  UpdateTeamMemberRoleRequestRole = "admin"
+	Member UpdateTeamMemberRoleRequestRole = "member"
 )
 
 // Valid indicates whether the value is a known member of the UpdateTeamMemberRoleRequestRole enum.
 func (e UpdateTeamMemberRoleRequestRole) Valid() bool {
 	switch e {
-	case UpdateTeamMemberRoleRequestRoleAdmin:
+	case Admin:
 		return true
-	case UpdateTeamMemberRoleRequestRoleMember:
+	case Member:
 		return true
 	default:
 		return false
@@ -4341,6 +4362,48 @@ func (e GetAdminUserResourceCreationMetricsParamsGranularity) Valid() bool {
 	case GetAdminUserResourceCreationMetricsParamsGranularityMonth:
 		return true
 	case GetAdminUserResourceCreationMetricsParamsGranularityWeek:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetOrganizationMemberResourceAccessMetricsParamsGranularity.
+const (
+	GetOrganizationMemberResourceAccessMetricsParamsGranularityDay   GetOrganizationMemberResourceAccessMetricsParamsGranularity = "day"
+	GetOrganizationMemberResourceAccessMetricsParamsGranularityMonth GetOrganizationMemberResourceAccessMetricsParamsGranularity = "month"
+	GetOrganizationMemberResourceAccessMetricsParamsGranularityWeek  GetOrganizationMemberResourceAccessMetricsParamsGranularity = "week"
+)
+
+// Valid indicates whether the value is a known member of the GetOrganizationMemberResourceAccessMetricsParamsGranularity enum.
+func (e GetOrganizationMemberResourceAccessMetricsParamsGranularity) Valid() bool {
+	switch e {
+	case GetOrganizationMemberResourceAccessMetricsParamsGranularityDay:
+		return true
+	case GetOrganizationMemberResourceAccessMetricsParamsGranularityMonth:
+		return true
+	case GetOrganizationMemberResourceAccessMetricsParamsGranularityWeek:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetOrganizationMemberResourceCreationMetricsParamsGranularity.
+const (
+	GetOrganizationMemberResourceCreationMetricsParamsGranularityDay   GetOrganizationMemberResourceCreationMetricsParamsGranularity = "day"
+	GetOrganizationMemberResourceCreationMetricsParamsGranularityMonth GetOrganizationMemberResourceCreationMetricsParamsGranularity = "month"
+	GetOrganizationMemberResourceCreationMetricsParamsGranularityWeek  GetOrganizationMemberResourceCreationMetricsParamsGranularity = "week"
+)
+
+// Valid indicates whether the value is a known member of the GetOrganizationMemberResourceCreationMetricsParamsGranularity enum.
+func (e GetOrganizationMemberResourceCreationMetricsParamsGranularity) Valid() bool {
+	switch e {
+	case GetOrganizationMemberResourceCreationMetricsParamsGranularityDay:
+		return true
+	case GetOrganizationMemberResourceCreationMetricsParamsGranularityMonth:
+		return true
+	case GetOrganizationMemberResourceCreationMetricsParamsGranularityWeek:
 		return true
 	default:
 		return false
@@ -7690,9 +7753,10 @@ type AdminTopAccessedResourcesResponse struct {
 	To time.Time `json:"to"`
 }
 
-// AdminUserAccessMetrics Resource accesses by the user per bucket and source, across every team
-// (GET /api/v1/admin/users/{id}/resource-access-metrics). Every bucket in the
-// range is present with an explicit 0 for each source that appears.
+// AdminUserAccessMetrics Resource accesses by the user per bucket and source. Every bucket in the
+// range is present with an explicit 0 for each source that appears. The
+// instance-wide operation counts every team; the organization one only that
+// organization's teams, without private workspaces.
 type AdminUserAccessMetrics struct {
 	// AccessBySource One point per (bucket, source), ascending by bucket then source.
 	AccessBySource []AdminSourcePoint `json:"access_by_source"`
@@ -8034,9 +8098,10 @@ type AdminUserResetLinkRequest struct {
 // here once.
 type AdminUserResetLinkRequestDelivery string
 
-// AdminUserResourceCreationMetrics Resources the user created per bucket, stacked by type
-// (GET /api/v1/admin/users/{id}/resource-creation-metrics). Every bucket in
-// the range is present with an explicit 0 for every type.
+// AdminUserResourceCreationMetrics Resources the user created per bucket, stacked by type. Every bucket in the
+// range is present with an explicit 0 for every type. The instance-wide
+// operation counts every team; the organization one only that organization's
+// teams, without private workspaces.
 type AdminUserResourceCreationMetrics struct {
 	// From Inclusive start of the range actually used, snapped DOWN to the start of
 	// its bucket (same rule as AdminTimeseriesResponse.from).
@@ -11546,6 +11611,28 @@ type OrganizationMember struct {
 	UserId    openapi_types.UUID `json:"user_id"`
 }
 
+// OrganizationMemberInsights How many resources of each type a member created in the organization's
+// teams. The per-team counts add up to `totals`. Private workspaces are left
+// out.
+type OrganizationMemberInsights struct {
+	// Teams The teams the member created resources in, by name.
+	Teams []OrganizationMemberTeamResourceCounts `json:"teams"`
+
+	// Totals How many resources of each type belong to the listed row. On a user row
+	// these are the resources the user authored, counted by the author column of
+	// each table (feeds by creator, feed items by poster); on a team row they are
+	// the resources in the team, counted by team_id. Every row counts regardless
+	// of its status or archive state. `total` is the sum of the nine types.
+	Totals AdminResourceCounts `json:"totals"`
+	UserId openapi_types.UUID  `json:"user_id"`
+}
+
+// OrganizationMemberLink A setup or password reset link that was emailed to a member.
+type OrganizationMemberLink struct {
+	// ExpiresAt When the link stops working
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
 // OrganizationMemberListResponse defines model for OrganizationMemberListResponse.
 type OrganizationMemberListResponse struct {
 	Members []OrganizationMember `json:"members"`
@@ -11557,8 +11644,48 @@ type OrganizationMemberListResponse struct {
 	TotalPages int `json:"total_pages"`
 }
 
+// OrganizationMemberProfile What an organization's administrators see of one member.
+type OrganizationMemberProfile struct {
+	// Member A member of an organization, as the directory lists them.
+	Member OrganizationMember `json:"member"`
+
+	// NeedsSetup Whether the member has no way to sign in yet and needs a setup link
+	NeedsSetup bool `json:"needs_setup"`
+
+	// Teams The organization's teams the member is in, by name. Private workspaces are left out.
+	Teams []OrganizationMemberTeam `json:"teams"`
+}
+
 // OrganizationMemberStatus Active members, or members removed in the last 30 days.
 type OrganizationMemberStatus string
+
+// OrganizationMemberTeam A team of the organization the member is in.
+type OrganizationMemberTeam struct {
+	Id   openapi_types.UUID `json:"id"`
+	Name string             `json:"name"`
+
+	// Role The member's role in the team
+	Role OrganizationMemberTeamRole `json:"role"`
+}
+
+// OrganizationMemberTeamRole The member's role in the team
+type OrganizationMemberTeamRole string
+
+// OrganizationMemberTeamResourceCounts How many resources the member created in one team.
+type OrganizationMemberTeamResourceCounts struct {
+	// Counts How many resources of each type belong to the listed row. On a user row
+	// these are the resources the user authored, counted by the author column of
+	// each table (feeds by creator, feed items by poster); on a team row they are
+	// the resources in the team, counted by team_id. Every row counts regardless
+	// of its status or archive state. `total` is the sum of the nine types.
+	Counts AdminResourceCounts `json:"counts"`
+
+	// IsMember Whether the member is still in the team. What they created there stays
+	// in the team after they leave it, and is still counted.
+	IsMember bool               `json:"is_member"`
+	TeamId   openapi_types.UUID `json:"team_id"`
+	TeamName string             `json:"team_name"`
+}
 
 // OrganizationPermission An action on an organization. The values are stable API surface, and a test
 // keeps them identical to the constants in `internal/authz`:
@@ -15185,6 +15312,36 @@ type RemoveOrganizationMemberParams struct {
 	// NewTeamOwnerId Member who takes over the teams the removed person owns. The caller when left out.
 	NewTeamOwnerId *openapi_types.UUID `form:"new_team_owner_id,omitempty" json:"new_team_owner_id,omitempty"`
 }
+
+// GetOrganizationMemberResourceAccessMetricsParams defines parameters for GetOrganizationMemberResourceAccessMetrics.
+type GetOrganizationMemberResourceAccessMetricsParams struct {
+	// From Inclusive start of the range. Defaults to 30 days before `to`.
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Exclusive end of the range. Defaults to now.
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+
+	// Granularity Bucket size.
+	Granularity *GetOrganizationMemberResourceAccessMetricsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
+}
+
+// GetOrganizationMemberResourceAccessMetricsParamsGranularity defines parameters for GetOrganizationMemberResourceAccessMetrics.
+type GetOrganizationMemberResourceAccessMetricsParamsGranularity string
+
+// GetOrganizationMemberResourceCreationMetricsParams defines parameters for GetOrganizationMemberResourceCreationMetrics.
+type GetOrganizationMemberResourceCreationMetricsParams struct {
+	// From Inclusive start of the range. Defaults to 30 days before `to`.
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Exclusive end of the range. Defaults to now.
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+
+	// Granularity Bucket size.
+	Granularity *GetOrganizationMemberResourceCreationMetricsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
+}
+
+// GetOrganizationMemberResourceCreationMetricsParamsGranularity defines parameters for GetOrganizationMemberResourceCreationMetrics.
+type GetOrganizationMemberResourceCreationMetricsParamsGranularity string
 
 // ListOrganizationStatusesParams defines parameters for ListOrganizationStatuses.
 type ListOrganizationStatusesParams struct {
