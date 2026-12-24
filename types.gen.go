@@ -5568,7 +5568,7 @@ type AdminArtifactType struct {
 // (`anonymous`).
 type AdminAuditActorType string
 
-// AdminAuditEvent One entry of the instance audit log. Ids are kept as recorded and carry no
+// AdminAuditEvent One entry of the instance's or an organization's audit log. Ids are kept as recorded and carry no
 // reference guarantee; the names are snapshots taken when the event was
 // recorded, so an entry stays readable after what it names is deleted.
 type AdminAuditEvent struct {
@@ -14096,9 +14096,6 @@ type ListAdminAuditEventsParams struct {
 	// ActorUserId Only events by this user.
 	ActorUserId *openapi_types.UUID `form:"actor_user_id,omitempty" json:"actor_user_id,omitempty"`
 
-	// OrganizationId Only events of this organization. Instance-level events have none.
-	OrganizationId *openapi_types.UUID `form:"organization_id,omitempty" json:"organization_id,omitempty"`
-
 	// TeamId Only events concerning this team.
 	TeamId *openapi_types.UUID `form:"team_id,omitempty" json:"team_id,omitempty"`
 
@@ -14132,9 +14129,6 @@ type ListAdminAuditEventsParams struct {
 type ExportAdminAuditEventsParams struct {
 	// ActorUserId Only events by this user.
 	ActorUserId *openapi_types.UUID `form:"actor_user_id,omitempty" json:"actor_user_id,omitempty"`
-
-	// OrganizationId Only events of this organization. Instance-level events have none.
-	OrganizationId *openapi_types.UUID `form:"organization_id,omitempty" json:"organization_id,omitempty"`
 
 	// TeamId Only events concerning this team.
 	TeamId *openapi_types.UUID `form:"team_id,omitempty" json:"team_id,omitempty"`
@@ -15086,6 +15080,80 @@ type ListNotificationsParams struct {
 
 	// Unread When true, return only unread notifications
 	Unread *bool `form:"unread,omitempty" json:"unread,omitempty"`
+}
+
+// ListOrganizationAuditEventsParams defines parameters for ListOrganizationAuditEvents.
+type ListOrganizationAuditEventsParams struct {
+	// Limit Page size.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque cursor from a previous page's `next_cursor`.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// ActorUserId Only events by this user.
+	ActorUserId *openapi_types.UUID `form:"actor_user_id,omitempty" json:"actor_user_id,omitempty"`
+
+	// TeamId Only events concerning this team.
+	TeamId *openapi_types.UUID `form:"team_id,omitempty" json:"team_id,omitempty"`
+
+	// ProjectId Only events concerning this project.
+	ProjectId *openapi_types.UUID `form:"project_id,omitempty" json:"project_id,omitempty"`
+
+	// Operation Only these operations; repeat the parameter for several.
+	Operation *[]AdminAuditOperation `form:"operation,omitempty" json:"operation,omitempty"`
+
+	// ResourceType Only events on this kind of resource (e.g. `prompt`).
+	ResourceType *string `form:"resource_type,omitempty" json:"resource_type,omitempty"`
+
+	// From Only events at or after this instant (inclusive).
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only events before this instant (exclusive).
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+
+	// Source Only these sources; repeat the parameter for several.
+	Source *[]AdminAuditSource `form:"source,omitempty" json:"source,omitempty"`
+
+	// Outcome Only these outcomes; repeat the parameter for several.
+	Outcome *[]AdminAuditOutcome `form:"outcome,omitempty" json:"outcome,omitempty"`
+
+	// Q Case-insensitive substring of the resource name, the actor email or the
+	// IP address. `%` and `_` match literally.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+}
+
+// ExportOrganizationAuditEventsParams defines parameters for ExportOrganizationAuditEvents.
+type ExportOrganizationAuditEventsParams struct {
+	// ActorUserId Only events by this user.
+	ActorUserId *openapi_types.UUID `form:"actor_user_id,omitempty" json:"actor_user_id,omitempty"`
+
+	// TeamId Only events concerning this team.
+	TeamId *openapi_types.UUID `form:"team_id,omitempty" json:"team_id,omitempty"`
+
+	// ProjectId Only events concerning this project.
+	ProjectId *openapi_types.UUID `form:"project_id,omitempty" json:"project_id,omitempty"`
+
+	// Operation Only these operations; repeat the parameter for several.
+	Operation *[]AdminAuditOperation `form:"operation,omitempty" json:"operation,omitempty"`
+
+	// ResourceType Only events on this kind of resource (e.g. `prompt`).
+	ResourceType *string `form:"resource_type,omitempty" json:"resource_type,omitempty"`
+
+	// From Only events at or after this instant (inclusive).
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Only events before this instant (exclusive).
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+
+	// Source Only these sources; repeat the parameter for several.
+	Source *[]AdminAuditSource `form:"source,omitempty" json:"source,omitempty"`
+
+	// Outcome Only these outcomes; repeat the parameter for several.
+	Outcome *[]AdminAuditOutcome `form:"outcome,omitempty" json:"outcome,omitempty"`
+
+	// Q Case-insensitive substring of the resource name, the actor email or the
+	// IP address. `%` and `_` match literally.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
 // ListOrganizationInvitationsParams defines parameters for ListOrganizationInvitations.
