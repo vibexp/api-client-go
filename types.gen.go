@@ -3351,6 +3351,33 @@ func (e TeamEmailProviderTestDetailsErrorDetails) Valid() bool {
 	}
 }
 
+// Defines values for TeamEmbeddingSwitchOverStatus.
+const (
+	TeamEmbeddingSwitchOverStatusDone       TeamEmbeddingSwitchOverStatus = "done"
+	TeamEmbeddingSwitchOverStatusFailed     TeamEmbeddingSwitchOverStatus = "failed"
+	TeamEmbeddingSwitchOverStatusNotStarted TeamEmbeddingSwitchOverStatus = "not_started"
+	TeamEmbeddingSwitchOverStatusPending    TeamEmbeddingSwitchOverStatus = "pending"
+	TeamEmbeddingSwitchOverStatusRunning    TeamEmbeddingSwitchOverStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the TeamEmbeddingSwitchOverStatus enum.
+func (e TeamEmbeddingSwitchOverStatus) Valid() bool {
+	switch e {
+	case TeamEmbeddingSwitchOverStatusDone:
+		return true
+	case TeamEmbeddingSwitchOverStatusFailed:
+		return true
+	case TeamEmbeddingSwitchOverStatusNotStarted:
+		return true
+	case TeamEmbeddingSwitchOverStatusPending:
+		return true
+	case TeamEmbeddingSwitchOverStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TeamFeedCreationMetricsDataRange.
 const (
 	TeamFeedCreationMetricsDataRangeN14d  TeamFeedCreationMetricsDataRange = "14d"
@@ -3404,16 +3431,16 @@ func (e TeamFreshnessSettingsSource) Valid() bool {
 
 // Defines values for TeamMemberDetailInvitationStatus.
 const (
-	TeamMemberDetailInvitationStatusAccepted TeamMemberDetailInvitationStatus = "accepted"
-	TeamMemberDetailInvitationStatusPending  TeamMemberDetailInvitationStatus = "pending"
+	Accepted TeamMemberDetailInvitationStatus = "accepted"
+	Pending  TeamMemberDetailInvitationStatus = "pending"
 )
 
 // Valid indicates whether the value is a known member of the TeamMemberDetailInvitationStatus enum.
 func (e TeamMemberDetailInvitationStatus) Valid() bool {
 	switch e {
-	case TeamMemberDetailInvitationStatusAccepted:
+	case Accepted:
 		return true
-	case TeamMemberDetailInvitationStatusPending:
+	case Pending:
 		return true
 	default:
 		return false
@@ -9822,6 +9849,9 @@ type EmbeddingCoverageResponse struct {
 
 	// HasActiveProvider Whether the team has an active embedding provider configured.
 	HasActiveProvider bool `json:"has_active_provider"`
+
+	// SwitchOver The team's move onto its organization's embedding provider, or null when the organization has none.
+	SwitchOver *TeamEmbeddingSwitchOver `json:"switch_over"`
 }
 
 // EmbeddingProvider defines model for EmbeddingProvider.
@@ -13026,6 +13056,24 @@ type TeamEmailProviderTestResponse struct {
 	// Recipient Where the test message was sent. Always the acting user's own account email — this endpoint never accepts a caller-supplied recipient, so it cannot be used to send mail to third parties.
 	Recipient string `json:"recipient"`
 }
+
+// TeamEmbeddingSwitchOver Where a team stands in moving onto its organization's embedding provider. Until it is switched, it searches with the model it had, or by keyword.
+type TeamEmbeddingSwitchOver struct {
+	// EmbeddedCount Documents the last switch has embedded so far
+	EmbeddedCount int `json:"embedded_count"`
+
+	// IsSwitched Whether the team searches with the organization's provider
+	IsSwitched bool `json:"is_switched"`
+
+	// Model The embedding model of the organization's provider
+	Model string `json:"model"`
+
+	// Status The last switch of the team. A team without documents uses the provider from the start, so it can be switched and `not_started`.
+	Status TeamEmbeddingSwitchOverStatus `json:"status"`
+}
+
+// TeamEmbeddingSwitchOverStatus The last switch of the team. A team without documents uses the provider from the start, so it can be switched and `not_started`.
+type TeamEmbeddingSwitchOverStatus string
 
 // TeamFeedCreationDailyCount Per-feed-entity creation counts for a single calendar day (UTC), zero-filled.
 type TeamFeedCreationDailyCount struct {

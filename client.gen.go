@@ -1563,6 +1563,9 @@ type ClientInterface interface {
 
 	UpdateModelProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateModelProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetTeamOverridePolicy request
+	GetTeamOverridePolicy(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ResetTeamSearchSettings request
 	ResetTeamSearchSettings(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -8014,6 +8017,18 @@ func (c *Client) UpdateModelProviderSettingsWithBody(ctx context.Context, teamId
 
 func (c *Client) UpdateModelProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateModelProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateModelProviderSettingsRequest(c.Server, teamId, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetTeamOverridePolicy(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTeamOverridePolicyRequest(c.Server, teamId)
 	if err != nil {
 		return nil, err
 	}
@@ -30653,6 +30668,40 @@ func NewUpdateModelProviderSettingsRequestWithBody(server string, teamId openapi
 	return req, nil
 }
 
+// NewGetTeamOverridePolicyRequest generates requests for GetTeamOverridePolicy
+func NewGetTeamOverridePolicyRequest(server string, teamId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/%s/settings/overrides", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewResetTeamSearchSettingsRequest generates requests for ResetTeamSearchSettings
 func NewResetTeamSearchSettingsRequest(server string, teamId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -32794,6 +32843,9 @@ type ClientWithResponsesInterface interface {
 	UpdateModelProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateModelProviderSettingsHTTPResponse, error)
 
 	UpdateModelProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateModelProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateModelProviderSettingsHTTPResponse, error)
+
+	// GetTeamOverridePolicyWithResponse request
+	GetTeamOverridePolicyWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetTeamOverridePolicyHTTPResponse, error)
 
 	// ResetTeamSearchSettingsWithResponse request
 	ResetTeamSearchSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ResetTeamSearchSettingsHTTPResponse, error)
@@ -46514,6 +46566,40 @@ func (r UpdateModelProviderSettingsHTTPResponse) ContentType() string {
 	return ""
 }
 
+type GetTeamOverridePolicyHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationTeamOverridePolicy
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTeamOverridePolicyHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTeamOverridePolicyHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTeamOverridePolicyHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ResetTeamSearchSettingsHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -51660,6 +51746,15 @@ func (c *ClientWithResponses) UpdateModelProviderSettingsWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseUpdateModelProviderSettingsHTTPResponse(rsp)
+}
+
+// GetTeamOverridePolicyWithResponse request returning *GetTeamOverridePolicyHTTPResponse
+func (c *ClientWithResponses) GetTeamOverridePolicyWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetTeamOverridePolicyHTTPResponse, error) {
+	rsp, err := c.GetTeamOverridePolicy(ctx, teamId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTeamOverridePolicyHTTPResponse(rsp)
 }
 
 // ResetTeamSearchSettingsWithResponse request returning *ResetTeamSearchSettingsHTTPResponse
@@ -72957,6 +73052,60 @@ func ParseUpdateModelProviderSettingsHTTPResponse(rsp *http.Response) (*UpdateMo
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetTeamOverridePolicyHTTPResponse parses an HTTP response from a GetTeamOverridePolicyWithResponse call
+func ParseGetTeamOverridePolicyHTTPResponse(rsp *http.Response) (*GetTeamOverridePolicyHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTeamOverridePolicyHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationTeamOverridePolicy
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
