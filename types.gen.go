@@ -7404,6 +7404,8 @@ type AdminUserCreated struct {
 
 	// PendingSetup The account has no way to sign in yet: no password and no linked
 	// identity. Derived from the account's sign-in methods, not a status.
+	// Always false for a retired account (`status: deleted`), which has
+	// neither but is not waiting to be set up.
 	PendingSetup bool `json:"pending_setup"`
 
 	// Setup How the new account's owner will set a password. `email`: a setup link was
@@ -7483,6 +7485,8 @@ type AdminUserDetail struct {
 
 	// PendingSetup The account has no way to sign in yet: no password and no linked
 	// identity. Derived from the account's sign-in methods, not a status.
+	// Always false for a retired account (`status: deleted`), which has
+	// neither but is not waiting to be set up.
 	PendingSetup bool `json:"pending_setup"`
 
 	// SignInMethods The account's sign-in methods: `password` when it has a password
@@ -7548,6 +7552,8 @@ type AdminUserListItem struct {
 
 	// PendingSetup The account has no way to sign in yet: no password and no linked
 	// identity. Derived from the account's sign-in methods, not a status.
+	// Always false for a retired account (`status: deleted`), which has
+	// neither but is not waiting to be set up.
 	PendingSetup bool `json:"pending_setup"`
 
 	// ProjectCount Number of projects the user created.
@@ -13890,7 +13896,8 @@ type ListAdminUsersParams struct {
 	CreatedTo *time.Time `form:"created_to,omitempty" json:"created_to,omitempty"`
 
 	// PendingSetup Narrow to accounts that have no way to sign in yet (`true`), or to
-	// those that do (`false`).
+	// those that do (`false`). A retired account (`status: deleted`) is
+	// never pending setup, so `false` includes it.
 	PendingSetup *bool `form:"pending_setup,omitempty" json:"pending_setup,omitempty"`
 
 	// Status Narrow to accounts in this lifecycle state.
@@ -14009,7 +14016,8 @@ type ExportAdminUsersParams struct {
 	CreatedTo *time.Time `form:"created_to,omitempty" json:"created_to,omitempty"`
 
 	// PendingSetup Narrow to accounts that have no way to sign in yet (`true`), or to
-	// those that do (`false`).
+	// those that do (`false`). A retired account (`status: deleted`) is
+	// never pending setup, so `false` includes it.
 	PendingSetup *bool `form:"pending_setup,omitempty" json:"pending_setup,omitempty"`
 
 	// Status Narrow to accounts in this lifecycle state.
