@@ -1770,6 +1770,27 @@ func (e CredentialRequestType) Valid() bool {
 	}
 }
 
+// Defines values for DefinitionSource.
+const (
+	DefinitionSourceOrganization DefinitionSource = "organization"
+	DefinitionSourceSystem       DefinitionSource = "system"
+	DefinitionSourceTeam         DefinitionSource = "team"
+)
+
+// Valid indicates whether the value is a known member of the DefinitionSource enum.
+func (e DefinitionSource) Valid() bool {
+	switch e {
+	case DefinitionSourceOrganization:
+		return true
+	case DefinitionSourceSystem:
+		return true
+	case DefinitionSourceTeam:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EmbeddingCoverageItemEntityType.
 const (
 	EmbeddingCoverageItemEntityTypeArtifact  EmbeddingCoverageItemEntityType = "artifact"
@@ -5294,11 +5315,14 @@ type AdminArtifactType struct {
 	CreatedAt time.Time          `json:"created_at"`
 	Id        openapi_types.UUID `json:"id"`
 
-	// IsSystem True for a global system default, false for the team's own custom type.
-	IsSystem  bool      `json:"is_system"`
-	Name      string    `json:"name"`
-	Slug      string    `json:"slug"`
-	UpdatedAt time.Time `json:"updated_at"`
+	// IsSystem True for a global system default, false for a custom type.
+	IsSystem bool   `json:"is_system"`
+	Name     string `json:"name"`
+	Slug     string `json:"slug"`
+
+	// Source Who defined a status or a type a team can use: `system` for the ones built into VibeXP, `organization` for the ones the team's organization defines for all of its teams, `team` for the team's own. A team can only change its own.
+	Source    DefinitionSource `json:"source"`
+	UpdatedAt time.Time        `json:"updated_at"`
 }
 
 // AdminAuditActorType Who performed the operation: a signed-in `user` (including an AI tool acting
@@ -7048,7 +7072,7 @@ type AdminTeamAISummaryConfig struct {
 
 // AdminTeamArtifactTypes The artifact types a team sees (GET /api/v1/admin/teams/{id}/config/artifact-types).
 type AdminTeamArtifactTypes struct {
-	// Types System types first, then custom types, each by name.
+	// Types System types first, then the organization's, then the team's own, each by name.
 	Types []AdminArtifactType `json:"types"`
 }
 
@@ -8905,7 +8929,7 @@ type CopyTypesRequest struct {
 	SourceTeamId openapi_types.UUID `json:"source_team_id"`
 }
 
-// CopyTypesResponse Outcome of copying a team's custom types. The copy is a merge: types whose slug is free in the destination are added, the rest are reported as skipped. System defaults are never part of the source set — every team already has them.
+// CopyTypesResponse Outcome of copying a team's custom types. The copy is a merge: types whose slug is free in the destination are added, the rest are reported as skipped. System defaults and the types of the source team's organization are never part of the source set.
 type CopyTypesResponse struct {
 	// Added Types created in the destination team
 	Added []Type `json:"added"`
@@ -9362,7 +9386,7 @@ type CreateTeamRequest struct {
 	OwnerId *openapi_types.UUID `json:"owner_id,omitempty"`
 }
 
-// CreateTypeRequest Request body for creating a team-owned custom type
+// CreateTypeRequest Request body for creating a custom type
 type CreateTypeRequest struct {
 	// Name Human-readable display name
 	Name string `json:"name"`
@@ -9448,6 +9472,9 @@ type CurrentUserOrganization struct {
 	Role OrganizationRole `json:"role"`
 	Slug string           `json:"slug"`
 }
+
+// DefinitionSource Who defined a status or a type a team can use: `system` for the ones built into VibeXP, `organization` for the ones the team's organization defines for all of its teams, `team` for the team's own. A team can only change its own.
+type DefinitionSource string
 
 // DeleteStatusResponse The outcome of deleting a custom status
 type DeleteStatusResponse struct {
@@ -12147,7 +12174,7 @@ type SkippedType struct {
 	Slug string `json:"slug"`
 }
 
-// StatusDefinition One status a team may give a resource of `resource_type`. A system status (`is_system: true`) is built in, identical for every team and cannot be renamed or deleted; it has no `id` and no timestamps. A custom status belongs to the team.
+// StatusDefinition One status a team may give a resource of `resource_type`. A system status (`is_system: true`) is built in, identical for every team and cannot be renamed or deleted; it has no `id` and no timestamps. A custom status belongs to the team, or to its organization, whose teams all inherit it. `source` says which.
 type StatusDefinition struct {
 	// CreatedAt When the custom status was created. Absent for a system status.
 	CreatedAt *time.Time `json:"created_at,omitempty"`
@@ -12167,19 +12194,22 @@ type StatusDefinition struct {
 	// ResourceType A resource type that carries a status. Singular, as in the comment and relation APIs.
 	ResourceType StatusResourceType `json:"resource_type"`
 
-	// Slug The value stored on the resource. Unique per team and resource type, and immutable once created.
+	// Slug The value stored on the resource. Unique among the statuses a team can use for a resource type, and immutable once created.
 	Slug string `json:"slug"`
+
+	// Source Who defined a status or a type a team can use: `system` for the ones built into VibeXP, `organization` for the ones the team's organization defines for all of its teams, `team` for the team's own. A team can only change its own.
+	Source DefinitionSource `json:"source"`
 
 	// UpdatedAt When the custom status was last renamed. Absent for a system status.
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 
-	// UsageCount How many of the team's resources of this type currently carry the status. For a custom status this is the number of resources a delete would move to the default status.
+	// UsageCount How many resources of this type currently carry the status: the team's, or those of all teams of the organization in an organization's list. For a custom status listed by its owner this is the number of resources a delete would move to the default status.
 	UsageCount int `json:"usage_count"`
 }
 
-// StatusListResponse The system statuses of a resource type followed by the team's custom ones
+// StatusListResponse The system statuses of a resource type followed by the custom ones
 type StatusListResponse struct {
-	// Statuses System statuses first, in their built-in order, then custom statuses by name
+	// Statuses System statuses first, in their built-in order, then the organization's custom statuses by name, then the team's own by name
 	Statuses []StatusDefinition `json:"statuses"`
 }
 
@@ -12703,7 +12733,7 @@ type TransferTeamOwnershipResponse struct {
 	Team Team `json:"team"`
 }
 
-// Type A resource category. System defaults are global and read-only (is_system true, no team_id); custom types belong to a team. Uniqueness is on (team_id, resource_type, slug).
+// Type A resource category. System defaults are global and read-only (is_system true); a custom type belongs to a team, or to an organization, whose teams all inherit it. `source` says which.
 type Type struct {
 	// CreatedAt Timestamp when the type was created
 	CreatedAt time.Time `json:"created_at"`
@@ -12720,19 +12750,22 @@ type Type struct {
 	// ResourceType Resource the type applies to (e.g. "artifacts")
 	ResourceType string `json:"resource_type"`
 
-	// Slug URL-safe identifier, unique per (team, resource_type)
+	// Slug URL-safe identifier, unique among the types a team can use for a resource
 	Slug string `json:"slug"`
 
-	// TeamId Owning team; omitted for global system defaults
+	// Source Who defined a status or a type a team can use: `system` for the ones built into VibeXP, `organization` for the ones the team's organization defines for all of its teams, `team` for the team's own. A team can only change its own.
+	Source DefinitionSource `json:"source"`
+
+	// TeamId Owning team; omitted unless `source` is `team`
 	TeamId *openapi_types.UUID `json:"team_id,omitempty"`
 }
 
-// TypeListResponse System defaults plus the team's custom types for a resource
+// TypeListResponse The system defaults for a resource, followed by the custom types
 type TypeListResponse struct {
 	// TotalCount Number of types in the list
 	TotalCount int `json:"total_count"`
 
-	// Types Types visible to the team, system defaults first
+	// Types System defaults first, then the organization's types, then the team's own
 	Types []Type `json:"types"`
 }
 
@@ -14369,6 +14402,18 @@ type RemoveOrganizationMemberParams struct {
 	NewTeamOwnerId *openapi_types.UUID `form:"new_team_owner_id,omitempty" json:"new_team_owner_id,omitempty"`
 }
 
+// ListOrganizationStatusesParams defines parameters for ListOrganizationStatuses.
+type ListOrganizationStatusesParams struct {
+	// ResourceType Resource type whose statuses to list
+	ResourceType StatusResourceType `form:"resource_type" json:"resource_type"`
+}
+
+// ListOrganizationTypesParams defines parameters for ListOrganizationTypes.
+type ListOrganizationTypesParams struct {
+	// ResourceType Resource whose types to list (currently only "artifacts")
+	ResourceType string `form:"resource_type" json:"resource_type"`
+}
+
 // ListOrganizationTeamsParams defines parameters for ListOrganizationTeams.
 type ListOrganizationTeamsParams struct {
 	// Page 1-based page number
@@ -15268,6 +15313,15 @@ type UpdateOrganizationModelProviderJSONRequestBody = UpdateModelProviderRequest
 
 // UpdateOrganizationTeamOverridePolicyJSONRequestBody defines body for UpdateOrganizationTeamOverridePolicy for application/json ContentType.
 type UpdateOrganizationTeamOverridePolicyJSONRequestBody = OrganizationTeamOverridePolicy
+
+// CreateOrganizationStatusJSONRequestBody defines body for CreateOrganizationStatus for application/json ContentType.
+type CreateOrganizationStatusJSONRequestBody = CreateStatusRequest
+
+// UpdateOrganizationStatusJSONRequestBody defines body for UpdateOrganizationStatus for application/json ContentType.
+type UpdateOrganizationStatusJSONRequestBody = UpdateStatusRequest
+
+// CreateOrganizationTypeJSONRequestBody defines body for CreateOrganizationType for application/json ContentType.
+type CreateOrganizationTypeJSONRequestBody = CreateTypeRequest
 
 // TransferOrganizationOwnershipJSONRequestBody defines body for TransferOrganizationOwnership for application/json ContentType.
 type TransferOrganizationOwnershipJSONRequestBody = TransferOrganizationOwnershipRequest
