@@ -5219,9 +5219,13 @@ type APIKey struct {
 	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
 
 	// MigrationNotes Notes about the migration from legacy system
-	MigrationNotes *string   `json:"migration_notes,omitempty"`
-	Name           string    `json:"name"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	MigrationNotes *string `json:"migration_notes,omitempty"`
+	Name           string  `json:"name"`
+
+	// OrganizationId The only organization the key can reach
+	OrganizationId   openapi_types.UUID `json:"organization_id"`
+	OrganizationName string             `json:"organization_name"`
+	UpdatedAt        time.Time          `json:"updated_at"`
 
 	// UsageType DEPRECATED: Legacy field for backward compatibility. Use 'integrations' instead.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
@@ -9210,6 +9214,10 @@ type CreateAPIKeyRequest struct {
 
 	// Name A descriptive name for the API key
 	Name string `json:"name"`
+
+	// OrganizationId Organization the key is bound to. May be left out by a member of exactly
+	// one organization, and by a caller whose own credential is bound to one.
+	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
 }
 
 // CreateAPIKeyRequestIntegrationCodes defines model for CreateAPIKeyRequest.IntegrationCodes.

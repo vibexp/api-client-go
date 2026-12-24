@@ -35962,6 +35962,7 @@ type CreateAPIKeyHTTPResponse struct {
 	JSON201                   *CreateAPIKeyResponse
 	ApplicationproblemJSON400 *ErrorResponse
 	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -39101,6 +39102,7 @@ type CreateAPIKeySettingsHTTPResponse struct {
 	JSON201                   *CreateAPIKeyResponse
 	ApplicationproblemJSON400 *ErrorResponse
 	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -56238,6 +56240,13 @@ func ParseCreateAPIKeyHTTPResponse(rsp *http.Response) (*CreateAPIKeyHTTPRespons
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
 	}
 
 	return response, nil
@@ -61466,6 +61475,13 @@ func ParseCreateAPIKeySettingsHTTPResponse(rsp *http.Response) (*CreateAPIKeySet
 			return nil, err
 		}
 		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	}
 
