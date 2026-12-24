@@ -10880,6 +10880,48 @@ type Organization struct {
 // OrganizationStatus A suspended organization blocks access to all of its teams.
 type OrganizationStatus string
 
+// OrganizationEmbeddingProvider The embedding provider of an organization, used by its teams.
+type OrganizationEmbeddingProvider struct {
+	// BaseUrl HTTP or HTTPS base URL of the provider's API.
+	BaseUrl string `json:"base_url"`
+
+	// BatchSize Chunks sent in one embeddings request.
+	BatchSize int `json:"batch_size"`
+
+	// ChunkOverlap Characters shared by neighbouring chunks. Must be smaller than `chunk_size`.
+	ChunkOverlap int `json:"chunk_overlap"`
+
+	// ChunkSize Size, in characters, of the chunks a document is split into.
+	ChunkSize int `json:"chunk_size"`
+
+	// Concurrency Most embeddings requests sent to the provider at the same time.
+	Concurrency int       `json:"concurrency"`
+	CreatedAt   time.Time `json:"created_at"`
+
+	// DocumentPrefix Text put before a document chunk when it is embedded. Null or empty for none.
+	DocumentPrefix *string `json:"document_prefix"`
+
+	// HasApiKey Whether an API key is stored. The key itself is never returned.
+	HasApiKey bool               `json:"has_api_key"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// Model Embedding model. It must return vectors of width 1024.
+	Model string `json:"model"`
+
+	// Name Display name.
+	Name string `json:"name"`
+
+	// ProviderType The provider's API. `openai_compatible` is the only supported value.
+	ProviderType string `json:"provider_type"`
+
+	// QueryPrefix Text put before a search query when it is embedded. Null or empty for none.
+	QueryPrefix *string `json:"query_prefix"`
+
+	// RequestTimeoutSeconds Timeout, in seconds, of one embeddings request.
+	RequestTimeoutSeconds int       `json:"request_timeout_seconds"`
+	UpdatedAt             time.Time `json:"updated_at"`
+}
+
 // OrganizationInvitation defines model for OrganizationInvitation.
 type OrganizationInvitation struct {
 	CreatedAt    time.Time           `json:"created_at"`
@@ -12974,6 +13016,45 @@ type UpdateModelProviderRequest struct {
 	Model         *string                 `json:"model,omitempty"`
 	Name          *string                 `json:"name,omitempty"`
 	ProviderType  *string                 `json:"provider_type,omitempty"`
+}
+
+// UpdateOrganizationEmbeddingProviderRequest The whole embedding provider. Every field except `api_key` is required.
+type UpdateOrganizationEmbeddingProviderRequest struct {
+	// ApiKey API key, stored encrypted and never returned. Leave it out, or send null, to keep the stored key while `provider_type` and `base_url` stay the same. Send an empty string to store no key.
+	ApiKey *string `json:"api_key,omitempty"`
+
+	// BaseUrl HTTP or HTTPS base URL of the provider's API.
+	BaseUrl string `json:"base_url"`
+
+	// BatchSize Chunks sent in one embeddings request.
+	BatchSize int `json:"batch_size"`
+
+	// ChunkOverlap Characters shared by neighbouring chunks. Must be smaller than `chunk_size`.
+	ChunkOverlap int `json:"chunk_overlap"`
+
+	// ChunkSize Size, in characters, of the chunks a document is split into.
+	ChunkSize int `json:"chunk_size"`
+
+	// Concurrency Most embeddings requests sent to the provider at the same time.
+	Concurrency int `json:"concurrency"`
+
+	// DocumentPrefix Text put before a document chunk when it is embedded. Null or empty for none.
+	DocumentPrefix *string `json:"document_prefix"`
+
+	// Model Embedding model. It must return vectors of width 1024.
+	Model string `json:"model"`
+
+	// Name Display name.
+	Name string `json:"name"`
+
+	// ProviderType The provider's API. `openai_compatible` is the only supported value.
+	ProviderType string `json:"provider_type"`
+
+	// QueryPrefix Text put before a search query when it is embedded. Null or empty for none.
+	QueryPrefix *string `json:"query_prefix"`
+
+	// RequestTimeoutSeconds Timeout, in seconds, of one embeddings request.
+	RequestTimeoutSeconds int `json:"request_timeout_seconds"`
 }
 
 // UpdateOrganizationMemberRoleRequest defines model for UpdateOrganizationMemberRoleRequest.
@@ -15298,6 +15379,12 @@ type UpdateOrganizationMemberRoleJSONRequestBody = UpdateOrganizationMemberRoleR
 
 // TransferOrganizationMemberWorkspaceJSONRequestBody defines body for TransferOrganizationMemberWorkspace for application/json ContentType.
 type TransferOrganizationMemberWorkspaceJSONRequestBody = TransferOrganizationMemberWorkspaceRequest
+
+// UpdateOrganizationEmbeddingProviderJSONRequestBody defines body for UpdateOrganizationEmbeddingProvider for application/json ContentType.
+type UpdateOrganizationEmbeddingProviderJSONRequestBody = UpdateOrganizationEmbeddingProviderRequest
+
+// ValidateOrganizationEmbeddingProviderJSONRequestBody defines body for ValidateOrganizationEmbeddingProvider for application/json ContentType.
+type ValidateOrganizationEmbeddingProviderJSONRequestBody = ValidateEmbeddingProviderRequest
 
 // CreateOrganizationModelProviderJSONRequestBody defines body for CreateOrganizationModelProvider for application/json ContentType.
 type CreateOrganizationModelProviderJSONRequestBody = CreateModelProviderRequest
