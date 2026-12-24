@@ -2241,6 +2241,24 @@ func (e OrganizationAISummarySettingsSource) Valid() bool {
 	}
 }
 
+// Defines values for OrganizationEmailProviderResponseSource.
+const (
+	OrganizationEmailProviderSourceInstance     OrganizationEmailProviderResponseSource = "instance"
+	OrganizationEmailProviderSourceOrganization OrganizationEmailProviderResponseSource = "organization"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationEmailProviderResponseSource enum.
+func (e OrganizationEmailProviderResponseSource) Valid() bool {
+	switch e {
+	case OrganizationEmailProviderSourceInstance:
+		return true
+	case OrganizationEmailProviderSourceOrganization:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OrganizationInvitationStatus.
 const (
 	OrganizationInvitationStatusAccepted OrganizationInvitationStatus = "accepted"
@@ -3158,14 +3176,17 @@ func (e TeamEmailProviderResponseProviderType) Valid() bool {
 
 // Defines values for TeamEmailProviderResponseSource.
 const (
-	TeamEmailProviderResponseSourceInstance TeamEmailProviderResponseSource = "instance"
-	TeamEmailProviderResponseSourceTeam     TeamEmailProviderResponseSource = "team"
+	TeamEmailProviderResponseSourceInstance     TeamEmailProviderResponseSource = "instance"
+	TeamEmailProviderResponseSourceOrganization TeamEmailProviderResponseSource = "organization"
+	TeamEmailProviderResponseSourceTeam         TeamEmailProviderResponseSource = "team"
 )
 
 // Valid indicates whether the value is a known member of the TeamEmailProviderResponseSource enum.
 func (e TeamEmailProviderResponseSource) Valid() bool {
 	switch e {
 	case TeamEmailProviderResponseSourceInstance:
+		return true
+	case TeamEmailProviderResponseSourceOrganization:
 		return true
 	case TeamEmailProviderResponseSourceTeam:
 		return true
@@ -7197,11 +7218,11 @@ type AdminTeamEmailProviderConfig struct {
 	LastErrorAt   *time.Time `json:"last_error_at"`
 	LastSuccessAt *time.Time `json:"last_success_at"`
 
-	// ProviderType The team provider's type; `null` when inheriting the instance provider.
+	// ProviderType The team provider's type; `null` when the team has no provider of its own.
 	ProviderType *string `json:"provider_type"`
 	ReplyTo      *string `json:"reply_to"`
 
-	// Settings `null` when inheriting the instance provider, or when the stored settings
+	// Settings `null` when the team has no provider of its own, or when the stored settings
 	// could not be decoded.
 	Settings *AdminEmailSettings `json:"settings"`
 
@@ -7210,13 +7231,15 @@ type AdminTeamEmailProviderConfig struct {
 	// organization, `instance` when it inherits the deployment defaults.
 	Source AdminTeamConfigSource `json:"source"`
 
-	// Status Derived from the two timestamps: `unknown` when inheriting or never used,
+	// Status Derived from the two timestamps: `unknown` when the team's own provider is
+	// not in use or never sent,
 	// `healthy` when the last send succeeded (or none failed), `failing` when
 	// the last recorded send failed.
 	Status AdminTeamEmailProviderConfigStatus `json:"status"`
 }
 
-// AdminTeamEmailProviderConfigStatus Derived from the two timestamps: `unknown` when inheriting or never used,
+// AdminTeamEmailProviderConfigStatus Derived from the two timestamps: `unknown` when the team's own provider is
+// not in use or never sent,
 // `healthy` when the last send succeeded (or none failed), `failing` when
 // the last recorded send failed.
 type AdminTeamEmailProviderConfigStatus string
@@ -9565,6 +9588,13 @@ type EmailNotificationPreferences struct {
 	PlatformAnnouncement bool `json:"platform_announcement"`
 }
 
+// EmailSenderIdentity Who mail comes from, as its recipients see it.
+type EmailSenderIdentity struct {
+	FromAddress string  `json:"from_address"`
+	FromName    *string `json:"from_name"`
+	ReplyTo     *string `json:"reply_to"`
+}
+
 // EmbeddingCoverageItem Embedding coverage for a single entity type: how many entities exist, how many have an embedding under the team's active model, how many are still pending, and the embedded percentage.
 type EmbeddingCoverageItem struct {
 	// Embedded Entities of this type that already have an embedding under the team's active model.
@@ -10950,6 +10980,40 @@ type OrganizationAISummarySettings struct {
 
 // OrganizationAISummarySettingsSource Where `values` come from: `organization` when the organization stored a profile, `instance` when it has none and the instance defaults apply.
 type OrganizationAISummarySettingsSource string
+
+// OrganizationEmailProviderResponse The email provider of an organization. When it has none, `configured` is false, the provider's fields are null and the instance's provider sends. The credential is never returned; `has_credential` reports only that one is stored.
+type OrganizationEmailProviderResponse struct {
+	// Configured Whether the organization has its own provider.
+	Configured bool `json:"configured"`
+
+	// EffectiveFromAddress The address the organization's mail comes from. Empty when neither the organization nor the instance has a provider; mail is then not sent.
+	EffectiveFromAddress string  `json:"effective_from_address"`
+	FromAddress          *string `json:"from_address"`
+	FromName             *string `json:"from_name"`
+	HasCredential        bool    `json:"has_credential"`
+
+	// IsHealthy Whether the last observed send succeeded; true before the first one.
+	IsHealthy *bool `json:"is_healthy"`
+
+	// LastError The last delivery error, kept after recovery. Use `is_healthy` for the current state.
+	LastError     *string    `json:"last_error"`
+	LastErrorAt   *time.Time `json:"last_error_at"`
+	LastSuccessAt *time.Time `json:"last_success_at"`
+
+	// ProviderType One of `smtp`, `mailgun`, `postmark` and `sendgrid`.
+	ProviderType *string `json:"provider_type"`
+	ReplyTo      *string `json:"reply_to"`
+
+	// Settings Non-secret settings of the provider type; null for SendGrid, which has none.
+	Settings *TeamEmailProviderSettings `json:"settings"`
+
+	// Source Which provider sends the organization's mail.
+	Source    OrganizationEmailProviderResponseSource `json:"source"`
+	UpdatedAt *time.Time                              `json:"updated_at"`
+}
+
+// OrganizationEmailProviderResponseSource Which provider sends the organization's mail.
+type OrganizationEmailProviderResponseSource string
 
 // OrganizationEmbeddingProvider The embedding provider of an organization, used by its teams.
 type OrganizationEmbeddingProvider struct {
@@ -12482,16 +12546,16 @@ type TeamDeleteConflictErrorCode string
 // TeamDeleteConflictErrorTitle Short, human-readable summary of the problem type
 type TeamDeleteConflictErrorTitle string
 
-// TeamEmailProviderResponse The email configuration in force for a team — its own provider, or the instance provider it inherits. This is never a 404: a team without its own provider is inheriting one, which is a state the caller needs described.
+// TeamEmailProviderResponse The email configuration in force for a team — its own provider, or the one it inherits from its organization or the instance. This is never a 404: a team without its own provider is inheriting one, which is a state the caller needs described.
 // No field here can carry the credential; `has_credential` reports only that one is stored.
 type TeamEmailProviderResponse struct {
-	// Configured Whether the team has its own provider configured.
+	// Configured Whether the team has its own provider configured. It is not the one in use while `team_override_allowed` is false.
 	Configured bool `json:"configured"`
 
-	// EffectiveFromAddress The address mail will actually be sent from — the team's when configured, otherwise the instance's.
+	// EffectiveFromAddress The address mail will actually be sent from: that of the provider `source` names.
 	EffectiveFromAddress string `json:"effective_from_address"`
 
-	// FromAddress The team's configured from address. Absent when inheriting the instance provider.
+	// FromAddress The team's configured from address. Absent when the team has no provider.
 	FromAddress *string `json:"from_address,omitempty"`
 
 	// FromName The team's configured display name.
@@ -12512,7 +12576,10 @@ type TeamEmailProviderResponse struct {
 	// LastSuccessAt When a send through the team's provider last succeeded.
 	LastSuccessAt *time.Time `json:"last_success_at,omitempty"`
 
-	// ProviderType The team's provider type, or null when the team inherits the instance provider.
+	// OrganizationDefaults Who the organization's provider sends as. `null` means that the organization has none; a failed read is an error, never `null`. The rest of its configuration is for the organization's admins.
+	OrganizationDefaults *EmailSenderIdentity `json:"organization_defaults"`
+
+	// ProviderType The team's provider type, or null when the team has no provider.
 	ProviderType *TeamEmailProviderResponseProviderType `json:"provider_type"`
 
 	// ReplyTo The team's configured Reply-To address.
@@ -12521,14 +12588,17 @@ type TeamEmailProviderResponse struct {
 	// Settings Per-type non-secret settings. Exactly the block matching `provider_type` may be present; a block belonging to another type is rejected rather than ignored. SendGrid has no block — its only configuration is its API key, which is the secret.
 	Settings *TeamEmailProviderSettings `json:"settings,omitempty"`
 
-	// Source Which provider will actually send: the team's own, or the instance provider from the deployment configuration.
+	// Source Which provider will actually send: the team's own, the one of its organization, or the instance's.
 	Source TeamEmailProviderResponseSource `json:"source"`
+
+	// TeamOverrideAllowed Whether the organization lets its teams have an email provider of their own. When false, saving or testing one is refused with `TEAM_OVERRIDE_NOT_ALLOWED`; removing one always works.
+	TeamOverrideAllowed bool `json:"team_override_allowed"`
 }
 
-// TeamEmailProviderResponseProviderType The team's provider type, or null when the team inherits the instance provider.
+// TeamEmailProviderResponseProviderType The team's provider type, or null when the team has no provider.
 type TeamEmailProviderResponseProviderType string
 
-// TeamEmailProviderResponseSource Which provider will actually send: the team's own, or the instance provider from the deployment configuration.
+// TeamEmailProviderResponseSource Which provider will actually send: the team's own, the one of its organization, or the instance's.
 type TeamEmailProviderResponseSource string
 
 // TeamEmailProviderSettings Per-type non-secret settings. Exactly the block matching `provider_type` may be present; a block belonging to another type is rejected rather than ignored. SendGrid has no block — its only configuration is its API key, which is the secret.
@@ -13269,7 +13339,7 @@ type UpdateTeamSearchSettingsRequest struct {
 	RecencyRankingEnabled bool    `json:"recency_ranking_enabled"`
 }
 
-// UpsertTeamEmailProviderRequest The team's email provider configuration. This is an upsert, so the same body creates or replaces.
+// UpsertTeamEmailProviderRequest The email provider configuration of a team or an organization. This is an upsert, so the same body creates or replaces.
 type UpsertTeamEmailProviderRequest struct {
 	// FromAddress The address the team's mail is sent from.
 	FromAddress openapi_types.Email `json:"from_address"`
@@ -13284,7 +13354,7 @@ type UpsertTeamEmailProviderRequest struct {
 	ReplyTo *openapi_types.Email `json:"reply_to,omitempty"`
 
 	// Secret The provider's single credential (SMTP password, Mailgun sending key, Postmark server token, or SendGrid API key). Required when configuring a provider for the first time.
-	// On a team that already has a provider, OMIT this field to keep the stored credential — it is never returned, so a client cannot resend it. An explicitly empty string is rejected: a provider with no credential cannot send, so clearing it would silently disable the team's mail.
+	// Where a provider is stored already, OMIT this field to keep the stored credential — it is never returned, so a client cannot resend it. It is kept only for the same destination: send it again when the provider type, the SMTP host, port or username, or the Mailgun domain or base URL changes. An explicitly empty string is rejected: a provider with no credential cannot send, so clearing it would silently disable the team's mail.
 	Secret *string `json:"secret,omitempty"`
 
 	// Settings Per-type non-secret settings. Exactly the block matching `provider_type` may be present; a block belonging to another type is rejected rather than ignored. SendGrid has no block — its only configuration is its API key, which is the secret.
@@ -15480,6 +15550,12 @@ type TransferOrganizationMemberWorkspaceJSONRequestBody = TransferOrganizationMe
 
 // UpdateOrganizationAISummarySettingsJSONRequestBody defines body for UpdateOrganizationAISummarySettings for application/json ContentType.
 type UpdateOrganizationAISummarySettingsJSONRequestBody = UpdateTeamAISummarySettingsRequest
+
+// UpsertOrganizationEmailProviderJSONRequestBody defines body for UpsertOrganizationEmailProvider for application/json ContentType.
+type UpsertOrganizationEmailProviderJSONRequestBody = UpsertTeamEmailProviderRequest
+
+// TestOrganizationEmailProviderJSONRequestBody defines body for TestOrganizationEmailProvider for application/json ContentType.
+type TestOrganizationEmailProviderJSONRequestBody = UpsertTeamEmailProviderRequest
 
 // UpdateOrganizationEmbeddingProviderJSONRequestBody defines body for UpdateOrganizationEmbeddingProvider for application/json ContentType.
 type UpdateOrganizationEmbeddingProviderJSONRequestBody = UpdateOrganizationEmbeddingProviderRequest
