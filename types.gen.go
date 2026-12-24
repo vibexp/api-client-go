@@ -152,93 +152,96 @@ func (e AdminAuditActorType) Valid() bool {
 
 // Defines values for AdminAuditOperation.
 const (
-	AdminAuditOperationAdminUserCreated                   AdminAuditOperation = "admin.user.created"
-	AdminAuditOperationAdminUserDeleted                   AdminAuditOperation = "admin.user.deleted"
-	AdminAuditOperationAdminUserSuspended                 AdminAuditOperation = "admin.user.suspended"
-	AdminAuditOperationAdminUserUnsuspended               AdminAuditOperation = "admin.user.unsuspended"
-	AdminAuditOperationAdminUserUpdated                   AdminAuditOperation = "admin.user.updated"
-	AdminAuditOperationArtifactCreate                     AdminAuditOperation = "artifact.create"
-	AdminAuditOperationArtifactDelete                     AdminAuditOperation = "artifact.delete"
-	AdminAuditOperationArtifactLock                       AdminAuditOperation = "artifact.lock"
-	AdminAuditOperationArtifactMove                       AdminAuditOperation = "artifact.move"
-	AdminAuditOperationArtifactUnlock                     AdminAuditOperation = "artifact.unlock"
-	AdminAuditOperationArtifactUpdate                     AdminAuditOperation = "artifact.update"
-	AdminAuditOperationAuditExport                        AdminAuditOperation = "audit.export"
-	AdminAuditOperationAuditSettingsUpdated               AdminAuditOperation = "audit.settings.updated"
-	AdminAuditOperationAuthAPIAccessRevoked               AdminAuditOperation = "auth.api_access.revoked"
-	AdminAuditOperationAuthAPIKeyCreated                  AdminAuditOperation = "auth.api_key.created"
-	AdminAuditOperationAuthAPIKeyRevoked                  AdminAuditOperation = "auth.api_key.revoked"
-	AdminAuditOperationAuthIdentityLinked                 AdminAuditOperation = "auth.identity.linked"
-	AdminAuditOperationAuthIdentityUnlinked               AdminAuditOperation = "auth.identity.unlinked"
-	AdminAuditOperationAuthInstanceAdminDemoted           AdminAuditOperation = "auth.instance_admin.demoted"
-	AdminAuditOperationAuthInstanceAdminPromoted          AdminAuditOperation = "auth.instance_admin.promoted"
-	AdminAuditOperationAuthLocalCredentialChanged         AdminAuditOperation = "auth.password.changed"
-	AdminAuditOperationAuthLocalCredentialRemoved         AdminAuditOperation = "auth.password.removed"
-	AdminAuditOperationAuthLocalCredentialResetLinkIssued AdminAuditOperation = "auth.password.reset_link_issued"
-	AdminAuditOperationAuthLocalCredentialResetRequested  AdminAuditOperation = "auth.password.reset_requested"
-	AdminAuditOperationAuthLocalCredentialSet             AdminAuditOperation = "auth.password.set"
-	AdminAuditOperationAuthLogin                          AdminAuditOperation = "auth.login"
-	AdminAuditOperationAuthLoginFailed                    AdminAuditOperation = "auth.login_failed"
-	AdminAuditOperationAuthLogout                         AdminAuditOperation = "auth.logout"
-	AdminAuditOperationAuthMCPClientRegistered            AdminAuditOperation = "auth.mcp_client.registered"
-	AdminAuditOperationAuthMCPConsentDenied               AdminAuditOperation = "auth.mcp_consent.denied"
-	AdminAuditOperationAuthMCPConsentGranted              AdminAuditOperation = "auth.mcp_consent.granted"
-	AdminAuditOperationAuthMCPGrantRevoked                AdminAuditOperation = "auth.mcp_grant.revoked"
-	AdminAuditOperationAuthSessionEndedByProvider         AdminAuditOperation = "auth.session.ended_by_provider"
-	AdminAuditOperationAuthSessionsRevoked                AdminAuditOperation = "auth.sessions.revoked"
-	AdminAuditOperationAuthSetupSessionStarted            AdminAuditOperation = "auth.setup_session.started"
-	AdminAuditOperationAuthzDenied                        AdminAuditOperation = "authz.denied"
-	AdminAuditOperationBlueprintCreate                    AdminAuditOperation = "blueprint.create"
-	AdminAuditOperationBlueprintDelete                    AdminAuditOperation = "blueprint.delete"
-	AdminAuditOperationBlueprintLock                      AdminAuditOperation = "blueprint.lock"
-	AdminAuditOperationBlueprintMove                      AdminAuditOperation = "blueprint.move"
-	AdminAuditOperationBlueprintUnlock                    AdminAuditOperation = "blueprint.unlock"
-	AdminAuditOperationBlueprintUpdate                    AdminAuditOperation = "blueprint.update"
-	AdminAuditOperationFeedCreate                         AdminAuditOperation = "feed.create"
-	AdminAuditOperationFeedDelete                         AdminAuditOperation = "feed.delete"
-	AdminAuditOperationFeedItemArchive                    AdminAuditOperation = "feed_item.archive"
-	AdminAuditOperationFeedItemCreate                     AdminAuditOperation = "feed_item.create"
-	AdminAuditOperationFeedItemDelete                     AdminAuditOperation = "feed_item.delete"
-	AdminAuditOperationFeedItemUnarchive                  AdminAuditOperation = "feed_item.unarchive"
-	AdminAuditOperationFeedUpdate                         AdminAuditOperation = "feed.update"
-	AdminAuditOperationInstanceSettingsUpdated            AdminAuditOperation = "instance.settings.updated"
-	AdminAuditOperationInstanceUserPurged                 AdminAuditOperation = "instance.user.purged"
-	AdminAuditOperationMemoryCreate                       AdminAuditOperation = "memory.create"
-	AdminAuditOperationMemoryDelete                       AdminAuditOperation = "memory.delete"
-	AdminAuditOperationMemoryMove                         AdminAuditOperation = "memory.move"
-	AdminAuditOperationMemoryUpdate                       AdminAuditOperation = "memory.update"
-	AdminAuditOperationOrganizationInviteAccepted         AdminAuditOperation = "organization.invite.accepted"
-	AdminAuditOperationOrganizationInviteRejected         AdminAuditOperation = "organization.invite.rejected"
-	AdminAuditOperationOrganizationInviteRevoked          AdminAuditOperation = "organization.invite.revoked"
-	AdminAuditOperationOrganizationInviteSent             AdminAuditOperation = "organization.invite.sent"
-	AdminAuditOperationOrganizationMemberRemoved          AdminAuditOperation = "organization.member.removed"
-	AdminAuditOperationOrganizationMemberRestored         AdminAuditOperation = "organization.member.restored"
-	AdminAuditOperationOrganizationMemberRoleChanged      AdminAuditOperation = "organization.member.role_changed"
-	AdminAuditOperationOrganizationSettingsUpdated        AdminAuditOperation = "organization.settings.updated"
-	AdminAuditOperationOrganizationWorkspacePurged        AdminAuditOperation = "organization.workspace.purged"
-	AdminAuditOperationOrganizationWorkspaceTransferred   AdminAuditOperation = "organization.workspace.transferred"
-	AdminAuditOperationProjectCreate                      AdminAuditOperation = "project.create"
-	AdminAuditOperationProjectDelete                      AdminAuditOperation = "project.delete"
-	AdminAuditOperationProjectMigrated                    AdminAuditOperation = "project.migrated"
-	AdminAuditOperationProjectUpdate                      AdminAuditOperation = "project.update"
-	AdminAuditOperationPromptCreate                       AdminAuditOperation = "prompt.create"
-	AdminAuditOperationPromptDelete                       AdminAuditOperation = "prompt.delete"
-	AdminAuditOperationPromptLock                         AdminAuditOperation = "prompt.lock"
-	AdminAuditOperationPromptMove                         AdminAuditOperation = "prompt.move"
-	AdminAuditOperationPromptUnlock                       AdminAuditOperation = "prompt.unlock"
-	AdminAuditOperationPromptUpdate                       AdminAuditOperation = "prompt.update"
-	AdminAuditOperationTeamCreated                        AdminAuditOperation = "team.created"
-	AdminAuditOperationTeamDeleted                        AdminAuditOperation = "team.deleted"
-	AdminAuditOperationTeamInviteAccepted                 AdminAuditOperation = "team.invite.accepted"
-	AdminAuditOperationTeamInviteRejected                 AdminAuditOperation = "team.invite.rejected"
-	AdminAuditOperationTeamInviteRevoked                  AdminAuditOperation = "team.invite.revoked"
-	AdminAuditOperationTeamInviteSent                     AdminAuditOperation = "team.invite.sent"
-	AdminAuditOperationTeamMemberAdded                    AdminAuditOperation = "team.member.added"
-	AdminAuditOperationTeamMemberRemoved                  AdminAuditOperation = "team.member.removed"
-	AdminAuditOperationTeamMemberRoleChanged              AdminAuditOperation = "team.member.role_changed"
-	AdminAuditOperationTeamOwnershipTransferred           AdminAuditOperation = "team.ownership.transferred"
-	AdminAuditOperationTeamSettingsUpdated                AdminAuditOperation = "team.settings.updated"
-	AdminAuditOperationTeamUpdated                        AdminAuditOperation = "team.updated"
+	AdminAuditOperationAdminUserCreated                     AdminAuditOperation = "admin.user.created"
+	AdminAuditOperationAdminUserDeleted                     AdminAuditOperation = "admin.user.deleted"
+	AdminAuditOperationAdminUserSuspended                   AdminAuditOperation = "admin.user.suspended"
+	AdminAuditOperationAdminUserUnsuspended                 AdminAuditOperation = "admin.user.unsuspended"
+	AdminAuditOperationAdminUserUpdated                     AdminAuditOperation = "admin.user.updated"
+	AdminAuditOperationArtifactCreate                       AdminAuditOperation = "artifact.create"
+	AdminAuditOperationArtifactDelete                       AdminAuditOperation = "artifact.delete"
+	AdminAuditOperationArtifactLock                         AdminAuditOperation = "artifact.lock"
+	AdminAuditOperationArtifactMove                         AdminAuditOperation = "artifact.move"
+	AdminAuditOperationArtifactUnlock                       AdminAuditOperation = "artifact.unlock"
+	AdminAuditOperationArtifactUpdate                       AdminAuditOperation = "artifact.update"
+	AdminAuditOperationAuditExport                          AdminAuditOperation = "audit.export"
+	AdminAuditOperationAuditSettingsUpdated                 AdminAuditOperation = "audit.settings.updated"
+	AdminAuditOperationAuthAPIAccessRevoked                 AdminAuditOperation = "auth.api_access.revoked"
+	AdminAuditOperationAuthAPIKeyCreated                    AdminAuditOperation = "auth.api_key.created"
+	AdminAuditOperationAuthAPIKeyRevoked                    AdminAuditOperation = "auth.api_key.revoked"
+	AdminAuditOperationAuthIdentityLinked                   AdminAuditOperation = "auth.identity.linked"
+	AdminAuditOperationAuthIdentityUnlinked                 AdminAuditOperation = "auth.identity.unlinked"
+	AdminAuditOperationAuthInstanceAdminDemoted             AdminAuditOperation = "auth.instance_admin.demoted"
+	AdminAuditOperationAuthInstanceAdminPromoted            AdminAuditOperation = "auth.instance_admin.promoted"
+	AdminAuditOperationAuthLocalCredentialChanged           AdminAuditOperation = "auth.password.changed"
+	AdminAuditOperationAuthLocalCredentialRemoved           AdminAuditOperation = "auth.password.removed"
+	AdminAuditOperationAuthLocalCredentialResetLinkIssued   AdminAuditOperation = "auth.password.reset_link_issued"
+	AdminAuditOperationAuthLocalCredentialResetRequested    AdminAuditOperation = "auth.password.reset_requested"
+	AdminAuditOperationAuthLocalCredentialSet               AdminAuditOperation = "auth.password.set"
+	AdminAuditOperationAuthLogin                            AdminAuditOperation = "auth.login"
+	AdminAuditOperationAuthLoginFailed                      AdminAuditOperation = "auth.login_failed"
+	AdminAuditOperationAuthLogout                           AdminAuditOperation = "auth.logout"
+	AdminAuditOperationAuthMCPClientRegistered              AdminAuditOperation = "auth.mcp_client.registered"
+	AdminAuditOperationAuthMCPConsentDenied                 AdminAuditOperation = "auth.mcp_consent.denied"
+	AdminAuditOperationAuthMCPConsentGranted                AdminAuditOperation = "auth.mcp_consent.granted"
+	AdminAuditOperationAuthMCPGrantRevoked                  AdminAuditOperation = "auth.mcp_grant.revoked"
+	AdminAuditOperationAuthSessionEndedByProvider           AdminAuditOperation = "auth.session.ended_by_provider"
+	AdminAuditOperationAuthSessionsRevoked                  AdminAuditOperation = "auth.sessions.revoked"
+	AdminAuditOperationAuthSetupSessionStarted              AdminAuditOperation = "auth.setup_session.started"
+	AdminAuditOperationAuthzDenied                          AdminAuditOperation = "authz.denied"
+	AdminAuditOperationBlueprintCreate                      AdminAuditOperation = "blueprint.create"
+	AdminAuditOperationBlueprintDelete                      AdminAuditOperation = "blueprint.delete"
+	AdminAuditOperationBlueprintLock                        AdminAuditOperation = "blueprint.lock"
+	AdminAuditOperationBlueprintMove                        AdminAuditOperation = "blueprint.move"
+	AdminAuditOperationBlueprintUnlock                      AdminAuditOperation = "blueprint.unlock"
+	AdminAuditOperationBlueprintUpdate                      AdminAuditOperation = "blueprint.update"
+	AdminAuditOperationFeedCreate                           AdminAuditOperation = "feed.create"
+	AdminAuditOperationFeedDelete                           AdminAuditOperation = "feed.delete"
+	AdminAuditOperationFeedItemArchive                      AdminAuditOperation = "feed_item.archive"
+	AdminAuditOperationFeedItemCreate                       AdminAuditOperation = "feed_item.create"
+	AdminAuditOperationFeedItemDelete                       AdminAuditOperation = "feed_item.delete"
+	AdminAuditOperationFeedItemUnarchive                    AdminAuditOperation = "feed_item.unarchive"
+	AdminAuditOperationFeedUpdate                           AdminAuditOperation = "feed.update"
+	AdminAuditOperationInstanceSettingsUpdated              AdminAuditOperation = "instance.settings.updated"
+	AdminAuditOperationInstanceUserPurged                   AdminAuditOperation = "instance.user.purged"
+	AdminAuditOperationMemoryCreate                         AdminAuditOperation = "memory.create"
+	AdminAuditOperationMemoryDelete                         AdminAuditOperation = "memory.delete"
+	AdminAuditOperationMemoryMove                           AdminAuditOperation = "memory.move"
+	AdminAuditOperationMemoryUpdate                         AdminAuditOperation = "memory.update"
+	AdminAuditOperationOrganizationEmbeddingSwitchCompleted AdminAuditOperation = "organization.embedding_switch.completed"
+	AdminAuditOperationOrganizationEmbeddingSwitchFailed    AdminAuditOperation = "organization.embedding_switch.failed"
+	AdminAuditOperationOrganizationEmbeddingSwitchStarted   AdminAuditOperation = "organization.embedding_switch.started"
+	AdminAuditOperationOrganizationInviteAccepted           AdminAuditOperation = "organization.invite.accepted"
+	AdminAuditOperationOrganizationInviteRejected           AdminAuditOperation = "organization.invite.rejected"
+	AdminAuditOperationOrganizationInviteRevoked            AdminAuditOperation = "organization.invite.revoked"
+	AdminAuditOperationOrganizationInviteSent               AdminAuditOperation = "organization.invite.sent"
+	AdminAuditOperationOrganizationMemberRemoved            AdminAuditOperation = "organization.member.removed"
+	AdminAuditOperationOrganizationMemberRestored           AdminAuditOperation = "organization.member.restored"
+	AdminAuditOperationOrganizationMemberRoleChanged        AdminAuditOperation = "organization.member.role_changed"
+	AdminAuditOperationOrganizationSettingsUpdated          AdminAuditOperation = "organization.settings.updated"
+	AdminAuditOperationOrganizationWorkspacePurged          AdminAuditOperation = "organization.workspace.purged"
+	AdminAuditOperationOrganizationWorkspaceTransferred     AdminAuditOperation = "organization.workspace.transferred"
+	AdminAuditOperationProjectCreate                        AdminAuditOperation = "project.create"
+	AdminAuditOperationProjectDelete                        AdminAuditOperation = "project.delete"
+	AdminAuditOperationProjectMigrated                      AdminAuditOperation = "project.migrated"
+	AdminAuditOperationProjectUpdate                        AdminAuditOperation = "project.update"
+	AdminAuditOperationPromptCreate                         AdminAuditOperation = "prompt.create"
+	AdminAuditOperationPromptDelete                         AdminAuditOperation = "prompt.delete"
+	AdminAuditOperationPromptLock                           AdminAuditOperation = "prompt.lock"
+	AdminAuditOperationPromptMove                           AdminAuditOperation = "prompt.move"
+	AdminAuditOperationPromptUnlock                         AdminAuditOperation = "prompt.unlock"
+	AdminAuditOperationPromptUpdate                         AdminAuditOperation = "prompt.update"
+	AdminAuditOperationTeamCreated                          AdminAuditOperation = "team.created"
+	AdminAuditOperationTeamDeleted                          AdminAuditOperation = "team.deleted"
+	AdminAuditOperationTeamInviteAccepted                   AdminAuditOperation = "team.invite.accepted"
+	AdminAuditOperationTeamInviteRejected                   AdminAuditOperation = "team.invite.rejected"
+	AdminAuditOperationTeamInviteRevoked                    AdminAuditOperation = "team.invite.revoked"
+	AdminAuditOperationTeamInviteSent                       AdminAuditOperation = "team.invite.sent"
+	AdminAuditOperationTeamMemberAdded                      AdminAuditOperation = "team.member.added"
+	AdminAuditOperationTeamMemberRemoved                    AdminAuditOperation = "team.member.removed"
+	AdminAuditOperationTeamMemberRoleChanged                AdminAuditOperation = "team.member.role_changed"
+	AdminAuditOperationTeamOwnershipTransferred             AdminAuditOperation = "team.ownership.transferred"
+	AdminAuditOperationTeamSettingsUpdated                  AdminAuditOperation = "team.settings.updated"
+	AdminAuditOperationTeamUpdated                          AdminAuditOperation = "team.updated"
 )
 
 // Valid indicates whether the value is a known member of the AdminAuditOperation enum.
@@ -353,6 +356,12 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationMemoryMove:
 		return true
 	case AdminAuditOperationMemoryUpdate:
+		return true
+	case AdminAuditOperationOrganizationEmbeddingSwitchCompleted:
+		return true
+	case AdminAuditOperationOrganizationEmbeddingSwitchFailed:
+		return true
+	case AdminAuditOperationOrganizationEmbeddingSwitchStarted:
 		return true
 	case AdminAuditOperationOrganizationInviteAccepted:
 		return true
@@ -1821,6 +1830,54 @@ func (e EmbeddingCoverageItemEntityType) Valid() bool {
 	}
 }
 
+// Defines values for EmbeddingSwitchTeamFailureReason.
+const (
+	InternalError       EmbeddingSwitchTeamFailureReason = "internal_error"
+	ProviderRejected    EmbeddingSwitchTeamFailureReason = "provider_rejected"
+	ProviderUnavailable EmbeddingSwitchTeamFailureReason = "provider_unavailable"
+)
+
+// Valid indicates whether the value is a known member of the EmbeddingSwitchTeamFailureReason enum.
+func (e EmbeddingSwitchTeamFailureReason) Valid() bool {
+	switch e {
+	case InternalError:
+		return true
+	case ProviderRejected:
+		return true
+	case ProviderUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EmbeddingSwitchTeamStatus.
+const (
+	EmbeddingSwitchTeamStatusDone       EmbeddingSwitchTeamStatus = "done"
+	EmbeddingSwitchTeamStatusFailed     EmbeddingSwitchTeamStatus = "failed"
+	EmbeddingSwitchTeamStatusNotStarted EmbeddingSwitchTeamStatus = "not_started"
+	EmbeddingSwitchTeamStatusPending    EmbeddingSwitchTeamStatus = "pending"
+	EmbeddingSwitchTeamStatusRunning    EmbeddingSwitchTeamStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the EmbeddingSwitchTeamStatus enum.
+func (e EmbeddingSwitchTeamStatus) Valid() bool {
+	switch e {
+	case EmbeddingSwitchTeamStatusDone:
+		return true
+	case EmbeddingSwitchTeamStatusFailed:
+		return true
+	case EmbeddingSwitchTeamStatusNotStarted:
+		return true
+	case EmbeddingSwitchTeamStatusPending:
+		return true
+	case EmbeddingSwitchTeamStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FreshnessAuditEntryAction.
 const (
 	Cleared FreshnessAuditEntryAction = "cleared"
@@ -3263,16 +3320,16 @@ func (e TeamFreshnessSettingsSource) Valid() bool {
 
 // Defines values for TeamMemberDetailInvitationStatus.
 const (
-	Accepted TeamMemberDetailInvitationStatus = "accepted"
-	Pending  TeamMemberDetailInvitationStatus = "pending"
+	TeamMemberDetailInvitationStatusAccepted TeamMemberDetailInvitationStatus = "accepted"
+	TeamMemberDetailInvitationStatusPending  TeamMemberDetailInvitationStatus = "pending"
 )
 
 // Valid indicates whether the value is a known member of the TeamMemberDetailInvitationStatus enum.
 func (e TeamMemberDetailInvitationStatus) Valid() bool {
 	switch e {
-	case Accepted:
+	case TeamMemberDetailInvitationStatusAccepted:
 		return true
-	case Pending:
+	case TeamMemberDetailInvitationStatusPending:
 		return true
 	default:
 		return false
@@ -9742,6 +9799,69 @@ type EmbeddingProviderResponse struct {
 	Version int64 `json:"version"`
 }
 
+// EmbeddingSwitchOver Where an organization stands in moving its teams onto its embedding provider.
+type EmbeddingSwitchOver struct {
+	// Model The model the teams are moved to
+	Model string `json:"model"`
+
+	// PrivateWorkspaces Totals of the organization's private workspaces. One can be both switched and in progress.
+	PrivateWorkspaces EmbeddingSwitchWorkspaces `json:"private_workspaces"`
+	ProviderId        openapi_types.UUID        `json:"provider_id"`
+
+	// Teams The teams by name, without private workspaces
+	Teams []EmbeddingSwitchTeam `json:"teams"`
+}
+
+// EmbeddingSwitchTeam defines model for EmbeddingSwitchTeam.
+type EmbeddingSwitchTeam struct {
+	// CanStart Whether a start that names the team would do something. Skipped documents are tried again then, but not by a start of all teams.
+	CanStart bool `json:"can_start"`
+
+	// DocumentCount Documents that semantic search can cover
+	DocumentCount int `json:"document_count"`
+
+	// EmbeddedCount Documents the last switch has embedded so far
+	EmbeddedCount int `json:"embedded_count"`
+
+	// FailureReason Set when `status` is `failed`. `provider_rejected`: the provider refused the requests, for example because of the API key or the model. `provider_unavailable`: it could not be reached, or did not return usable embeddings.
+	FailureReason *EmbeddingSwitchTeamFailureReason `json:"failure_reason"`
+
+	// IsSwitched Whether the team searches with the organization's provider
+	IsSwitched bool `json:"is_switched"`
+
+	// MissingCount Documents without an embedding of the organization's model
+	MissingCount int    `json:"missing_count"`
+	Name         string `json:"name"`
+
+	// PreviousModel The model of the team's own provider, which it uses until it is switched; null when it has none
+	PreviousModel *string `json:"previous_model"`
+
+	// SkippedCount Documents the last switch left out, because the provider rejected their content or they are empty
+	SkippedCount int `json:"skipped_count"`
+
+	// Status The last switch of the team. A team without documents uses the provider from the start, so it can be switched and `not_started`.
+	Status EmbeddingSwitchTeamStatus `json:"status"`
+	TeamId openapi_types.UUID        `json:"team_id"`
+}
+
+// EmbeddingSwitchTeamFailureReason Set when `status` is `failed`. `provider_rejected`: the provider refused the requests, for example because of the API key or the model. `provider_unavailable`: it could not be reached, or did not return usable embeddings.
+type EmbeddingSwitchTeamFailureReason string
+
+// EmbeddingSwitchTeamStatus The last switch of the team. A team without documents uses the provider from the start, so it can be switched and `not_started`.
+type EmbeddingSwitchTeamStatus string
+
+// EmbeddingSwitchWorkspaces Totals of the organization's private workspaces. One can be both switched and in progress.
+type EmbeddingSwitchWorkspaces struct {
+	// CanStartCount Workspaces for which a start where `team_ids` is null would do something
+	CanStartCount   int `json:"can_start_count"`
+	DocumentCount   int `json:"document_count"`
+	FailedCount     int `json:"failed_count"`
+	InProgressCount int `json:"in_progress_count"`
+	MissingCount    int `json:"missing_count"`
+	SwitchedCount   int `json:"switched_count"`
+	TotalCount      int `json:"total_count"`
+}
+
 // ErrorResponse RFC 9457 Problem Details for HTTP APIs
 type ErrorResponse struct {
 	// Code Application-specific error code
@@ -12364,6 +12484,12 @@ type SkippedType struct {
 
 	// Slug Slug that already exists in the destination team
 	Slug string `json:"slug"`
+}
+
+// StartEmbeddingSwitchOverRequest defines model for StartEmbeddingSwitchOverRequest.
+type StartEmbeddingSwitchOverRequest struct {
+	// TeamIds Teams to switch, or null for all teams and private workspaces
+	TeamIds *[]openapi_types.UUID `json:"team_ids"`
 }
 
 // StatusDefinition One status a team may give a resource of `resource_type`. A system status (`is_system: true`) is built in, identical for every team and cannot be renamed or deleted; it has no `id` and no timestamps. A custom status belongs to the team, or to its organization, whose teams all inherit it. `source` says which.
@@ -15559,6 +15685,9 @@ type TestOrganizationEmailProviderJSONRequestBody = UpsertTeamEmailProviderReque
 
 // UpdateOrganizationEmbeddingProviderJSONRequestBody defines body for UpdateOrganizationEmbeddingProvider for application/json ContentType.
 type UpdateOrganizationEmbeddingProviderJSONRequestBody = UpdateOrganizationEmbeddingProviderRequest
+
+// StartOrganizationEmbeddingSwitchOverJSONRequestBody defines body for StartOrganizationEmbeddingSwitchOver for application/json ContentType.
+type StartOrganizationEmbeddingSwitchOverJSONRequestBody = StartEmbeddingSwitchOverRequest
 
 // ValidateOrganizationEmbeddingProviderJSONRequestBody defines body for ValidateOrganizationEmbeddingProvider for application/json ContentType.
 type ValidateOrganizationEmbeddingProviderJSONRequestBody = ValidateEmbeddingProviderRequest

@@ -575,6 +575,14 @@ type ClientInterface interface {
 
 	UpdateOrganizationEmbeddingProvider(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetOrganizationEmbeddingSwitchOver request
+	GetOrganizationEmbeddingSwitchOver(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartOrganizationEmbeddingSwitchOverWithBody request with any body
+	StartOrganizationEmbeddingSwitchOverWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	StartOrganizationEmbeddingSwitchOver(ctx context.Context, organizationId openapi_types.UUID, body StartOrganizationEmbeddingSwitchOverJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ValidateOrganizationEmbeddingProviderWithBody request with any body
 	ValidateOrganizationEmbeddingProviderWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -3623,6 +3631,42 @@ func (c *Client) UpdateOrganizationEmbeddingProviderWithBody(ctx context.Context
 
 func (c *Client) UpdateOrganizationEmbeddingProvider(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateOrganizationEmbeddingProviderRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetOrganizationEmbeddingSwitchOver(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetOrganizationEmbeddingSwitchOverRequest(c.Server, organizationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) StartOrganizationEmbeddingSwitchOverWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartOrganizationEmbeddingSwitchOverRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) StartOrganizationEmbeddingSwitchOver(ctx context.Context, organizationId openapi_types.UUID, body StartOrganizationEmbeddingSwitchOverJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartOrganizationEmbeddingSwitchOverRequest(c.Server, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -16525,6 +16569,87 @@ func NewUpdateOrganizationEmbeddingProviderRequestWithBody(server string, organi
 	}
 
 	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetOrganizationEmbeddingSwitchOverRequest generates requests for GetOrganizationEmbeddingSwitchOver
+func NewGetOrganizationEmbeddingSwitchOverRequest(server string, organizationId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/embedding-provider/switch-over", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewStartOrganizationEmbeddingSwitchOverRequest calls the generic StartOrganizationEmbeddingSwitchOver builder with application/json body
+func NewStartOrganizationEmbeddingSwitchOverRequest(server string, organizationId openapi_types.UUID, body StartOrganizationEmbeddingSwitchOverJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewStartOrganizationEmbeddingSwitchOverRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewStartOrganizationEmbeddingSwitchOverRequestWithBody generates requests for StartOrganizationEmbeddingSwitchOver with any type of body
+func NewStartOrganizationEmbeddingSwitchOverRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/embedding-provider/switch-over", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -30673,6 +30798,14 @@ type ClientWithResponsesInterface interface {
 
 	UpdateOrganizationEmbeddingProviderWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationEmbeddingProviderHTTPResponse, error)
 
+	// GetOrganizationEmbeddingSwitchOverWithResponse request
+	GetOrganizationEmbeddingSwitchOverWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationEmbeddingSwitchOverHTTPResponse, error)
+
+	// StartOrganizationEmbeddingSwitchOverWithBodyWithResponse request with any body
+	StartOrganizationEmbeddingSwitchOverWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartOrganizationEmbeddingSwitchOverHTTPResponse, error)
+
+	StartOrganizationEmbeddingSwitchOverWithResponse(ctx context.Context, organizationId openapi_types.UUID, body StartOrganizationEmbeddingSwitchOverJSONRequestBody, reqEditors ...RequestEditorFn) (*StartOrganizationEmbeddingSwitchOverHTTPResponse, error)
+
 	// ValidateOrganizationEmbeddingProviderWithBodyWithResponse request with any body
 	ValidateOrganizationEmbeddingProviderWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateOrganizationEmbeddingProviderHTTPResponse, error)
 
@@ -36203,6 +36336,75 @@ func (r UpdateOrganizationEmbeddingProviderHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateOrganizationEmbeddingProviderHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetOrganizationEmbeddingSwitchOverHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *EmbeddingSwitchOver
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetOrganizationEmbeddingSwitchOverHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetOrganizationEmbeddingSwitchOverHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetOrganizationEmbeddingSwitchOverHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartOrganizationEmbeddingSwitchOverHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON202                   *EmbeddingSwitchOver
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r StartOrganizationEmbeddingSwitchOverHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartOrganizationEmbeddingSwitchOverHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartOrganizationEmbeddingSwitchOverHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46640,6 +46842,32 @@ func (c *ClientWithResponses) UpdateOrganizationEmbeddingProviderWithResponse(ct
 	return ParseUpdateOrganizationEmbeddingProviderHTTPResponse(rsp)
 }
 
+// GetOrganizationEmbeddingSwitchOverWithResponse request returning *GetOrganizationEmbeddingSwitchOverHTTPResponse
+func (c *ClientWithResponses) GetOrganizationEmbeddingSwitchOverWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationEmbeddingSwitchOverHTTPResponse, error) {
+	rsp, err := c.GetOrganizationEmbeddingSwitchOver(ctx, organizationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetOrganizationEmbeddingSwitchOverHTTPResponse(rsp)
+}
+
+// StartOrganizationEmbeddingSwitchOverWithBodyWithResponse request with arbitrary body returning *StartOrganizationEmbeddingSwitchOverHTTPResponse
+func (c *ClientWithResponses) StartOrganizationEmbeddingSwitchOverWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartOrganizationEmbeddingSwitchOverHTTPResponse, error) {
+	rsp, err := c.StartOrganizationEmbeddingSwitchOverWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartOrganizationEmbeddingSwitchOverHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) StartOrganizationEmbeddingSwitchOverWithResponse(ctx context.Context, organizationId openapi_types.UUID, body StartOrganizationEmbeddingSwitchOverJSONRequestBody, reqEditors ...RequestEditorFn) (*StartOrganizationEmbeddingSwitchOverHTTPResponse, error) {
+	rsp, err := c.StartOrganizationEmbeddingSwitchOver(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartOrganizationEmbeddingSwitchOverHTTPResponse(rsp)
+}
+
 // ValidateOrganizationEmbeddingProviderWithBodyWithResponse request with arbitrary body returning *ValidateOrganizationEmbeddingProviderHTTPResponse
 func (c *ClientWithResponses) ValidateOrganizationEmbeddingProviderWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateOrganizationEmbeddingProviderHTTPResponse, error) {
 	rsp, err := c.ValidateOrganizationEmbeddingProviderWithBody(ctx, organizationId, contentType, body, reqEditors...)
@@ -56440,6 +56668,121 @@ func ParseUpdateOrganizationEmbeddingProviderHTTPResponse(rsp *http.Response) (*
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetOrganizationEmbeddingSwitchOverHTTPResponse parses an HTTP response from a GetOrganizationEmbeddingSwitchOverWithResponse call
+func ParseGetOrganizationEmbeddingSwitchOverHTTPResponse(rsp *http.Response) (*GetOrganizationEmbeddingSwitchOverHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetOrganizationEmbeddingSwitchOverHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EmbeddingSwitchOver
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartOrganizationEmbeddingSwitchOverHTTPResponse parses an HTTP response from a StartOrganizationEmbeddingSwitchOverWithResponse call
+func ParseStartOrganizationEmbeddingSwitchOverHTTPResponse(rsp *http.Response) (*StartOrganizationEmbeddingSwitchOverHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartOrganizationEmbeddingSwitchOverHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest EmbeddingSwitchOver
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest ErrorResponse
