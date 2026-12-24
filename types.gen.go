@@ -214,6 +214,7 @@ const (
 	AdminAuditOperationOrganizationMemberRemoved          AdminAuditOperation = "organization.member.removed"
 	AdminAuditOperationOrganizationMemberRestored         AdminAuditOperation = "organization.member.restored"
 	AdminAuditOperationOrganizationMemberRoleChanged      AdminAuditOperation = "organization.member.role_changed"
+	AdminAuditOperationOrganizationSettingsUpdated        AdminAuditOperation = "organization.settings.updated"
 	AdminAuditOperationOrganizationWorkspacePurged        AdminAuditOperation = "organization.workspace.purged"
 	AdminAuditOperationOrganizationWorkspaceTransferred   AdminAuditOperation = "organization.workspace.transferred"
 	AdminAuditOperationProjectCreate                      AdminAuditOperation = "project.create"
@@ -366,6 +367,8 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationOrganizationMemberRestored:
 		return true
 	case AdminAuditOperationOrganizationMemberRoleChanged:
+		return true
+	case AdminAuditOperationOrganizationSettingsUpdated:
 		return true
 	case AdminAuditOperationOrganizationWorkspacePurged:
 		return true
@@ -10984,6 +10987,36 @@ type OrganizationTeamListResponse struct {
 	TotalPages int `json:"total_pages"`
 }
 
+// OrganizationTeamOverridePolicy Per setting group, whether the teams of the organization may override the
+// organization's settings. `true` lets a team keep and change its own
+// settings for that group; `false` makes the organization's settings apply
+// to every team, and team settings that already exist are ignored, not
+// deleted.
+//
+// Both the response and the request body of the policy: there is no partial
+// update, so a request names every group.
+//
+// The embedding provider has no entry. It is always set by the organization.
+type OrganizationTeamOverridePolicy struct {
+	// AiSummary The AI summary of search results.
+	AiSummary bool `json:"ai_summary"`
+
+	// Email The email provider.
+	Email bool `json:"email"`
+
+	// Freshness Freshness settings and rules.
+	Freshness bool `json:"freshness"`
+
+	// Github The GitHub App.
+	Github bool `json:"github"`
+
+	// ModelProviders Model (LLM) providers.
+	ModelProviders bool `json:"model_providers"`
+
+	// Search The search ranking profile.
+	Search bool `json:"search"`
+}
+
 // OrganizationTeamOwner defines model for OrganizationTeamOwner.
 type OrganizationTeamOwner struct {
 	Email  openapi_types.Email `json:"email"`
@@ -15211,6 +15244,9 @@ type UpdateOrganizationMemberRoleJSONRequestBody = UpdateOrganizationMemberRoleR
 
 // TransferOrganizationMemberWorkspaceJSONRequestBody defines body for TransferOrganizationMemberWorkspace for application/json ContentType.
 type TransferOrganizationMemberWorkspaceJSONRequestBody = TransferOrganizationMemberWorkspaceRequest
+
+// UpdateOrganizationTeamOverridePolicyJSONRequestBody defines body for UpdateOrganizationTeamOverridePolicy for application/json ContentType.
+type UpdateOrganizationTeamOverridePolicyJSONRequestBody = OrganizationTeamOverridePolicy
 
 // TransferOrganizationOwnershipJSONRequestBody defines body for TransferOrganizationOwnership for application/json ContentType.
 type TransferOrganizationOwnershipJSONRequestBody = TransferOrganizationOwnershipRequest

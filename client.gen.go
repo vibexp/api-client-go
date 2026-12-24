@@ -537,6 +537,14 @@ type ClientInterface interface {
 
 	TransferOrganizationMemberWorkspace(ctx context.Context, organizationId openapi_types.UUID, userId openapi_types.UUID, body TransferOrganizationMemberWorkspaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetOrganizationTeamOverridePolicy request
+	GetOrganizationTeamOverridePolicy(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateOrganizationTeamOverridePolicyWithBody request with any body
+	UpdateOrganizationTeamOverridePolicyWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateOrganizationTeamOverridePolicy(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationTeamOverridePolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListOrganizationTeams request
 	ListOrganizationTeams(ctx context.Context, organizationId openapi_types.UUID, params *ListOrganizationTeamsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -3340,6 +3348,42 @@ func (c *Client) TransferOrganizationMemberWorkspaceWithBody(ctx context.Context
 
 func (c *Client) TransferOrganizationMemberWorkspace(ctx context.Context, organizationId openapi_types.UUID, userId openapi_types.UUID, body TransferOrganizationMemberWorkspaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTransferOrganizationMemberWorkspaceRequest(c.Server, organizationId, userId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetOrganizationTeamOverridePolicy(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetOrganizationTeamOverridePolicyRequest(c.Server, organizationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateOrganizationTeamOverridePolicyWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateOrganizationTeamOverridePolicyRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateOrganizationTeamOverridePolicy(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationTeamOverridePolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateOrganizationTeamOverridePolicyRequest(c.Server, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -15502,6 +15546,87 @@ func NewTransferOrganizationMemberWorkspaceRequestWithBody(server string, organi
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetOrganizationTeamOverridePolicyRequest generates requests for GetOrganizationTeamOverridePolicy
+func NewGetOrganizationTeamOverridePolicyRequest(server string, organizationId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/overrides", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateOrganizationTeamOverridePolicyRequest calls the generic UpdateOrganizationTeamOverridePolicy builder with application/json body
+func NewUpdateOrganizationTeamOverridePolicyRequest(server string, organizationId openapi_types.UUID, body UpdateOrganizationTeamOverridePolicyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateOrganizationTeamOverridePolicyRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewUpdateOrganizationTeamOverridePolicyRequestWithBody generates requests for UpdateOrganizationTeamOverridePolicy with any type of body
+func NewUpdateOrganizationTeamOverridePolicyRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/overrides", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -28755,6 +28880,14 @@ type ClientWithResponsesInterface interface {
 
 	TransferOrganizationMemberWorkspaceWithResponse(ctx context.Context, organizationId openapi_types.UUID, userId openapi_types.UUID, body TransferOrganizationMemberWorkspaceJSONRequestBody, reqEditors ...RequestEditorFn) (*TransferOrganizationMemberWorkspaceHTTPResponse, error)
 
+	// GetOrganizationTeamOverridePolicyWithResponse request
+	GetOrganizationTeamOverridePolicyWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationTeamOverridePolicyHTTPResponse, error)
+
+	// UpdateOrganizationTeamOverridePolicyWithBodyWithResponse request with any body
+	UpdateOrganizationTeamOverridePolicyWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamOverridePolicyHTTPResponse, error)
+
+	UpdateOrganizationTeamOverridePolicyWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationTeamOverridePolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamOverridePolicyHTTPResponse, error)
+
 	// ListOrganizationTeamsWithResponse request
 	ListOrganizationTeamsWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *ListOrganizationTeamsParams, reqEditors ...RequestEditorFn) (*ListOrganizationTeamsHTTPResponse, error)
 
@@ -33861,6 +33994,76 @@ func (r TransferOrganizationMemberWorkspaceHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r TransferOrganizationMemberWorkspaceHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetOrganizationTeamOverridePolicyHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationTeamOverridePolicy
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetOrganizationTeamOverridePolicyHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetOrganizationTeamOverridePolicyHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetOrganizationTeamOverridePolicyHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateOrganizationTeamOverridePolicyHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationTeamOverridePolicy
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateOrganizationTeamOverridePolicyHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateOrganizationTeamOverridePolicyHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateOrganizationTeamOverridePolicyHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -43508,6 +43711,32 @@ func (c *ClientWithResponses) TransferOrganizationMemberWorkspaceWithResponse(ct
 	return ParseTransferOrganizationMemberWorkspaceHTTPResponse(rsp)
 }
 
+// GetOrganizationTeamOverridePolicyWithResponse request returning *GetOrganizationTeamOverridePolicyHTTPResponse
+func (c *ClientWithResponses) GetOrganizationTeamOverridePolicyWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationTeamOverridePolicyHTTPResponse, error) {
+	rsp, err := c.GetOrganizationTeamOverridePolicy(ctx, organizationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetOrganizationTeamOverridePolicyHTTPResponse(rsp)
+}
+
+// UpdateOrganizationTeamOverridePolicyWithBodyWithResponse request with arbitrary body returning *UpdateOrganizationTeamOverridePolicyHTTPResponse
+func (c *ClientWithResponses) UpdateOrganizationTeamOverridePolicyWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamOverridePolicyHTTPResponse, error) {
+	rsp, err := c.UpdateOrganizationTeamOverridePolicyWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateOrganizationTeamOverridePolicyHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateOrganizationTeamOverridePolicyWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationTeamOverridePolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamOverridePolicyHTTPResponse, error) {
+	rsp, err := c.UpdateOrganizationTeamOverridePolicy(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateOrganizationTeamOverridePolicyHTTPResponse(rsp)
+}
+
 // ListOrganizationTeamsWithResponse request returning *ListOrganizationTeamsHTTPResponse
 func (c *ClientWithResponses) ListOrganizationTeamsWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *ListOrganizationTeamsParams, reqEditors ...RequestEditorFn) (*ListOrganizationTeamsHTTPResponse, error) {
 	rsp, err := c.ListOrganizationTeams(ctx, organizationId, params, reqEditors...)
@@ -52496,6 +52725,128 @@ func ParseTransferOrganizationMemberWorkspaceHTTPResponse(rsp *http.Response) (*
 			return nil, err
 		}
 		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetOrganizationTeamOverridePolicyHTTPResponse parses an HTTP response from a GetOrganizationTeamOverridePolicyWithResponse call
+func ParseGetOrganizationTeamOverridePolicyHTTPResponse(rsp *http.Response) (*GetOrganizationTeamOverridePolicyHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetOrganizationTeamOverridePolicyHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationTeamOverridePolicy
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateOrganizationTeamOverridePolicyHTTPResponse parses an HTTP response from a UpdateOrganizationTeamOverridePolicyWithResponse call
+func ParseUpdateOrganizationTeamOverridePolicyHTTPResponse(rsp *http.Response) (*UpdateOrganizationTeamOverridePolicyHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateOrganizationTeamOverridePolicyHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationTeamOverridePolicy
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
