@@ -831,6 +831,27 @@ func (e AdminTeamEmailProviderConfigStatus) Valid() bool {
 	}
 }
 
+// Defines values for AdminTeamGitHubConfigSource.
+const (
+	AdminTeamGitHubConfigSourceLessThannil  AdminTeamGitHubConfigSource = "<nil>"
+	AdminTeamGitHubConfigSourceOrganization AdminTeamGitHubConfigSource = "organization"
+	AdminTeamGitHubConfigSourceTeam         AdminTeamGitHubConfigSource = "team"
+)
+
+// Valid indicates whether the value is a known member of the AdminTeamGitHubConfigSource enum.
+func (e AdminTeamGitHubConfigSource) Valid() bool {
+	switch e {
+	case AdminTeamGitHubConfigSourceLessThannil:
+		return true
+	case AdminTeamGitHubConfigSourceOrganization:
+		return true
+	case AdminTeamGitHubConfigSourceTeam:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdminTeamSettingsAuditEntrySurface.
 const (
 	AdminTeamSettingsAuditEntrySurfaceCustomStatuses    AdminTeamSettingsAuditEntrySurface = "custom_statuses"
@@ -2007,6 +2028,27 @@ func (e FreshnessRuleResourceType) Valid() bool {
 	case FreshnessRuleResourceTypeMemory:
 		return true
 	case FreshnessRuleResourceTypePrompt:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GitHubInstallationStatusSource.
+const (
+	GitHubInstallationStatusSourceLessThannil  GitHubInstallationStatusSource = "<nil>"
+	GitHubInstallationStatusSourceOrganization GitHubInstallationStatusSource = "organization"
+	GitHubInstallationStatusSourceTeam         GitHubInstallationStatusSource = "team"
+)
+
+// Valid indicates whether the value is a known member of the GitHubInstallationStatusSource enum.
+func (e GitHubInstallationStatusSource) Valid() bool {
+	switch e {
+	case GitHubInstallationStatusSourceLessThannil:
+		return true
+	case GitHubInstallationStatusSourceOrganization:
+		return true
+	case GitHubInstallationStatusSourceTeam:
 		return true
 	default:
 		return false
@@ -7384,7 +7426,13 @@ type AdminTeamGitHubConfig struct {
 
 	// Installation The team's GitHub App installation, as last recorded (no live GitHub call).
 	Installation AdminGitHubInstallation `json:"installation"`
+
+	// Source Whose GitHub App the team uses; `null` when it has none to use. `app_config` and `installation` are always the team's own, also when its organization's App is the one in use.
+	Source *AdminTeamGitHubConfigSource `json:"source"`
 }
+
+// AdminTeamGitHubConfigSource Whose GitHub App the team uses; `null` when it has none to use. `app_config` and `installation` are always the team's own, also when its organization's App is the one in use.
+type AdminTeamGitHubConfigSource string
 
 // AdminTeamListItem One team in the instance-wide admin team listing.
 type AdminTeamListItem struct {
@@ -9449,6 +9497,34 @@ type CreateOrganizationFreshnessRuleRequest struct {
 	ThresholdDays int32 `json:"threshold_days"`
 }
 
+// CreateOrganizationGitHubAppConfigResponse defines model for CreateOrganizationGitHubAppConfigResponse.
+type CreateOrganizationGitHubAppConfigResponse struct {
+	// AppId GitHub's numeric App id, carried as a string.
+	AppId string `json:"app_id"`
+
+	// AppSlug The App's slug, which builds its install URL.
+	AppSlug string `json:"app_slug"`
+
+	// ClientId The App's OAuth client id. Not a secret.
+	ClientId         string             `json:"client_id"`
+	CreatedAt        time.Time          `json:"created_at"`
+	HasClientSecret  bool               `json:"has_client_secret"`
+	HasPrivateKey    bool               `json:"has_private_key"`
+	HasWebhookSecret bool               `json:"has_webhook_secret"`
+	Id               openapi_types.UUID `json:"id"`
+	OrganizationId   openapi_types.UUID `json:"organization_id"`
+	UpdatedAt        time.Time          `json:"updated_at"`
+
+	// Version Increases with every change.
+	Version int64 `json:"version"`
+
+	// WebhookSecret The generated webhook secret. Set it on GitHub now; it cannot be read again.
+	WebhookSecret string `json:"webhook_secret"`
+
+	// WebhookUrl The webhook URL to set on GitHub. Empty when the instance has no public base URL.
+	WebhookUrl string `json:"webhook_url"`
+}
+
 // CreateOrganizationInvitationsRequest defines model for CreateOrganizationInvitationsRequest.
 type CreateOrganizationInvitationsRequest struct {
 	Emails []openapi_types.Email `json:"emails"`
@@ -10410,23 +10486,35 @@ type GitHubInstallURL struct {
 	InstallUrl string `json:"install_url"`
 }
 
-// GitHubInstallationStatus Status of the GitHub App installation for a team
+// GitHubInstallationStatus The GitHub App installation a team uses: its own, or its organization's.
 type GitHubInstallationStatus struct {
 	// AccountLogin GitHub account or organization login that installed the app (present when installed is true)
 	AccountLogin *string `json:"account_login,omitempty"`
 
+	// InheritsOrganizationApp Whether the team uses its organization's App when it has none of its own. False for a private workspace, which never gets access to the organization's repositories. With `team_override_allowed` also false, GitHub is not available in the workspace at all.
+	InheritsOrganizationApp bool `json:"inherits_organization_app"`
+
 	// InstallationId GitHub installation ID (present when installed is true)
 	InstallationId *int64 `json:"installation_id,omitempty"`
 
-	// Installed Whether the GitHub App is installed for the team
+	// Installed Whether the GitHub App is installed for the App in effect
 	Installed bool `json:"installed"`
 
 	// InstalledAt When the GitHub App was installed (present when installed is true)
 	InstalledAt *time.Time `json:"installed_at,omitempty"`
 
+	// Source Whose GitHub App the team uses. `null` when it has none to use: neither its own nor one inherited from its organization.
+	Source *GitHubInstallationStatusSource `json:"source"`
+
 	// Suspended Whether the installation is currently suspended
 	Suspended *bool `json:"suspended,omitempty"`
+
+	// TeamOverrideAllowed Whether the organization lets its teams use a GitHub App of their own. When it does not, the team cannot register, change or connect one, and one it already has is not used. It can still delete it.
+	TeamOverrideAllowed bool `json:"team_override_allowed"`
 }
+
+// GitHubInstallationStatusSource Whose GitHub App the team uses. `null` when it has none to use: neither its own nor one inherited from its organization.
+type GitHubInstallationStatusSource string
 
 // GitHubRepositoriesResponse Paginated list of GitHub repositories accessible by the installation
 type GitHubRepositoriesResponse struct {
@@ -11296,6 +11384,62 @@ type OrganizationFreshnessSettings struct {
 
 // OrganizationFreshnessSettingsSource Where `values` come from: `organization` when the organization stored settings, `instance` when it has none and the built-in defaults apply.
 type OrganizationFreshnessSettingsSource string
+
+// OrganizationGitHubAppConfig The GitHub App registration of an organization. Never carries secret values.
+type OrganizationGitHubAppConfig struct {
+	// AppId GitHub's numeric App id, carried as a string.
+	AppId string `json:"app_id"`
+
+	// AppSlug The App's slug, which builds its install URL.
+	AppSlug string `json:"app_slug"`
+
+	// ClientId The App's OAuth client id. Not a secret.
+	ClientId         string             `json:"client_id"`
+	CreatedAt        time.Time          `json:"created_at"`
+	HasClientSecret  bool               `json:"has_client_secret"`
+	HasPrivateKey    bool               `json:"has_private_key"`
+	HasWebhookSecret bool               `json:"has_webhook_secret"`
+	Id               openapi_types.UUID `json:"id"`
+	OrganizationId   openapi_types.UUID `json:"organization_id"`
+	UpdatedAt        time.Time          `json:"updated_at"`
+
+	// Version Increases with every change.
+	Version int64 `json:"version"`
+
+	// WebhookUrl The webhook URL to set on GitHub. Empty when the instance has no public base URL.
+	WebhookUrl string `json:"webhook_url"`
+}
+
+// OrganizationGitHubCallbackRequest What GitHub appended to the redirect after the installation.
+type OrganizationGitHubCallbackRequest struct {
+	// Code OAuth authorization code, exchanged for a user access token to check the caller's access to the installation.
+	Code           string `json:"code"`
+	InstallationId int64  `json:"installation_id"`
+
+	// SetupAction Accepted and ignored.
+	SetupAction *string `json:"setup_action,omitempty"`
+
+	// State The signed state from the organization's install URL.
+	State string `json:"state"`
+}
+
+// OrganizationGitHubInstallationStatus Status of the installation of an organization's GitHub App
+type OrganizationGitHubInstallationStatus struct {
+	// AccountLogin GitHub account or organization login that installed the app (present when installed is true)
+	AccountLogin *string `json:"account_login,omitempty"`
+
+	// InstallationId GitHub installation ID (present when installed is true)
+	InstallationId *int64 `json:"installation_id,omitempty"`
+
+	// Installed Whether the GitHub App is installed for the organization
+	Installed bool `json:"installed"`
+
+	// InstalledAt When the GitHub App was installed (present when installed is true)
+	InstalledAt *time.Time `json:"installed_at,omitempty"`
+
+	// Suspended Whether the installation is currently suspended
+	Suspended *bool `json:"suspended,omitempty"`
+}
 
 // OrganizationInvitation defines model for OrganizationInvitation.
 type OrganizationInvitation struct {
@@ -15841,6 +15985,15 @@ type CreateOrganizationFreshnessRuleJSONRequestBody = CreateOrganizationFreshnes
 
 // UpdateOrganizationFreshnessRuleJSONRequestBody defines body for UpdateOrganizationFreshnessRule for application/json ContentType.
 type UpdateOrganizationFreshnessRuleJSONRequestBody = UpdateOrganizationFreshnessRuleRequest
+
+// CreateOrganizationGitHubAppJSONRequestBody defines body for CreateOrganizationGitHubApp for application/json ContentType.
+type CreateOrganizationGitHubAppJSONRequestBody = CreateGitHubAppConfigRequest
+
+// UpdateOrganizationGitHubAppJSONRequestBody defines body for UpdateOrganizationGitHubApp for application/json ContentType.
+type UpdateOrganizationGitHubAppJSONRequestBody = UpdateGitHubAppConfigRequest
+
+// HandleOrganizationGitHubCallbackJSONRequestBody defines body for HandleOrganizationGitHubCallback for application/json ContentType.
+type HandleOrganizationGitHubCallbackJSONRequestBody = OrganizationGitHubCallbackRequest
 
 // CreateOrganizationModelProviderJSONRequestBody defines body for CreateOrganizationModelProvider for application/json ContentType.
 type CreateOrganizationModelProviderJSONRequestBody = CreateModelProviderRequest
