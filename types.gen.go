@@ -2316,6 +2316,69 @@ func (e OrganizationRole) Valid() bool {
 	}
 }
 
+// Defines values for OrganizationTeamPermissions.
+const (
+	OrganizationTeamPermissionsFeedDeleteAny      OrganizationTeamPermissions = "feed.delete.any"
+	OrganizationTeamPermissionsMemberAdd          OrganizationTeamPermissions = "member.add"
+	OrganizationTeamPermissionsMemberInvite       OrganizationTeamPermissions = "member.invite"
+	OrganizationTeamPermissionsMemberRemove       OrganizationTeamPermissions = "member.remove"
+	OrganizationTeamPermissionsMemberRoleUpdate   OrganizationTeamPermissions = "member.role.update"
+	OrganizationTeamPermissionsProjectCreate      OrganizationTeamPermissions = "project.create"
+	OrganizationTeamPermissionsProjectDelete      OrganizationTeamPermissions = "project.delete"
+	OrganizationTeamPermissionsProjectUpdate      OrganizationTeamPermissions = "project.update"
+	OrganizationTeamPermissionsResourceCreate     OrganizationTeamPermissions = "resource.create"
+	OrganizationTeamPermissionsResourceDeleteAny  OrganizationTeamPermissions = "resource.delete.any"
+	OrganizationTeamPermissionsResourceDeleteOwn  OrganizationTeamPermissions = "resource.delete.own"
+	OrganizationTeamPermissionsResourceUnlockAny  OrganizationTeamPermissions = "resource.unlock.any"
+	OrganizationTeamPermissionsResourceUpdateAny  OrganizationTeamPermissions = "resource.update.any"
+	OrganizationTeamPermissionsTeamDelete         OrganizationTeamPermissions = "team.delete"
+	OrganizationTeamPermissionsTeamSettingsUpdate OrganizationTeamPermissions = "team.settings.update"
+	OrganizationTeamPermissionsTeamTransfer       OrganizationTeamPermissions = "team.transfer"
+	OrganizationTeamPermissionsTeamUpdate         OrganizationTeamPermissions = "team.update"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationTeamPermissions enum.
+func (e OrganizationTeamPermissions) Valid() bool {
+	switch e {
+	case OrganizationTeamPermissionsFeedDeleteAny:
+		return true
+	case OrganizationTeamPermissionsMemberAdd:
+		return true
+	case OrganizationTeamPermissionsMemberInvite:
+		return true
+	case OrganizationTeamPermissionsMemberRemove:
+		return true
+	case OrganizationTeamPermissionsMemberRoleUpdate:
+		return true
+	case OrganizationTeamPermissionsProjectCreate:
+		return true
+	case OrganizationTeamPermissionsProjectDelete:
+		return true
+	case OrganizationTeamPermissionsProjectUpdate:
+		return true
+	case OrganizationTeamPermissionsResourceCreate:
+		return true
+	case OrganizationTeamPermissionsResourceDeleteAny:
+		return true
+	case OrganizationTeamPermissionsResourceDeleteOwn:
+		return true
+	case OrganizationTeamPermissionsResourceUnlockAny:
+		return true
+	case OrganizationTeamPermissionsResourceUpdateAny:
+		return true
+	case OrganizationTeamPermissionsTeamDelete:
+		return true
+	case OrganizationTeamPermissionsTeamSettingsUpdate:
+		return true
+	case OrganizationTeamPermissionsTeamTransfer:
+		return true
+	case OrganizationTeamPermissionsTeamUpdate:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OrganizationTeamAssignmentRole.
 const (
 	OrganizationTeamAssignmentRoleAdmin  OrganizationTeamAssignmentRole = "admin"
@@ -2870,61 +2933,61 @@ func (e StatusResourceType) Valid() bool {
 
 // Defines values for TeamPermissions.
 const (
-	FeedDeleteAny      TeamPermissions = "feed.delete.any"
-	MemberAdd          TeamPermissions = "member.add"
-	MemberInvite       TeamPermissions = "member.invite"
-	MemberRemove       TeamPermissions = "member.remove"
-	MemberRoleUpdate   TeamPermissions = "member.role.update"
-	ProjectCreate      TeamPermissions = "project.create"
-	ProjectDelete      TeamPermissions = "project.delete"
-	ProjectUpdate      TeamPermissions = "project.update"
-	ResourceCreate     TeamPermissions = "resource.create"
-	ResourceDeleteAny  TeamPermissions = "resource.delete.any"
-	ResourceDeleteOwn  TeamPermissions = "resource.delete.own"
-	ResourceUnlockAny  TeamPermissions = "resource.unlock.any"
-	ResourceUpdateAny  TeamPermissions = "resource.update.any"
-	TeamDelete         TeamPermissions = "team.delete"
-	TeamSettingsUpdate TeamPermissions = "team.settings.update"
-	TeamTransfer       TeamPermissions = "team.transfer"
-	TeamUpdate         TeamPermissions = "team.update"
+	TeamPermissionsFeedDeleteAny      TeamPermissions = "feed.delete.any"
+	TeamPermissionsMemberAdd          TeamPermissions = "member.add"
+	TeamPermissionsMemberInvite       TeamPermissions = "member.invite"
+	TeamPermissionsMemberRemove       TeamPermissions = "member.remove"
+	TeamPermissionsMemberRoleUpdate   TeamPermissions = "member.role.update"
+	TeamPermissionsProjectCreate      TeamPermissions = "project.create"
+	TeamPermissionsProjectDelete      TeamPermissions = "project.delete"
+	TeamPermissionsProjectUpdate      TeamPermissions = "project.update"
+	TeamPermissionsResourceCreate     TeamPermissions = "resource.create"
+	TeamPermissionsResourceDeleteAny  TeamPermissions = "resource.delete.any"
+	TeamPermissionsResourceDeleteOwn  TeamPermissions = "resource.delete.own"
+	TeamPermissionsResourceUnlockAny  TeamPermissions = "resource.unlock.any"
+	TeamPermissionsResourceUpdateAny  TeamPermissions = "resource.update.any"
+	TeamPermissionsTeamDelete         TeamPermissions = "team.delete"
+	TeamPermissionsTeamSettingsUpdate TeamPermissions = "team.settings.update"
+	TeamPermissionsTeamTransfer       TeamPermissions = "team.transfer"
+	TeamPermissionsTeamUpdate         TeamPermissions = "team.update"
 )
 
 // Valid indicates whether the value is a known member of the TeamPermissions enum.
 func (e TeamPermissions) Valid() bool {
 	switch e {
-	case FeedDeleteAny:
+	case TeamPermissionsFeedDeleteAny:
 		return true
-	case MemberAdd:
+	case TeamPermissionsMemberAdd:
 		return true
-	case MemberInvite:
+	case TeamPermissionsMemberInvite:
 		return true
-	case MemberRemove:
+	case TeamPermissionsMemberRemove:
 		return true
-	case MemberRoleUpdate:
+	case TeamPermissionsMemberRoleUpdate:
 		return true
-	case ProjectCreate:
+	case TeamPermissionsProjectCreate:
 		return true
-	case ProjectDelete:
+	case TeamPermissionsProjectDelete:
 		return true
-	case ProjectUpdate:
+	case TeamPermissionsProjectUpdate:
 		return true
-	case ResourceCreate:
+	case TeamPermissionsResourceCreate:
 		return true
-	case ResourceDeleteAny:
+	case TeamPermissionsResourceDeleteAny:
 		return true
-	case ResourceDeleteOwn:
+	case TeamPermissionsResourceDeleteOwn:
 		return true
-	case ResourceUnlockAny:
+	case TeamPermissionsResourceUnlockAny:
 		return true
-	case ResourceUpdateAny:
+	case TeamPermissionsResourceUpdateAny:
 		return true
-	case TeamDelete:
+	case TeamPermissionsTeamDelete:
 		return true
-	case TeamSettingsUpdate:
+	case TeamPermissionsTeamSettingsUpdate:
 		return true
-	case TeamTransfer:
+	case TeamPermissionsTeamTransfer:
 		return true
-	case TeamUpdate:
+	case TeamPermissionsTeamUpdate:
 		return true
 	default:
 		return false
@@ -10892,8 +10955,14 @@ type OrganizationTeam struct {
 	MemberCount int                   `json:"member_count"`
 	Name        string                `json:"name"`
 	Owner       OrganizationTeamOwner `json:"owner"`
-	Slug        string                `json:"slug"`
+
+	// Permissions What the requesting user may do in this team, expanded server-side from the role matrix, with the same values and meanings as `Team.permissions`. It follows the caller's role in the team, or the manager role when the caller is not in it. Clients MUST gate on these strings, not on the organization's `org.team.manage`. Always present.
+	Permissions []OrganizationTeamPermissions `json:"permissions"`
+	Slug        string                        `json:"slug"`
 }
+
+// OrganizationTeamPermissions defines model for OrganizationTeam.Permissions.
+type OrganizationTeamPermissions string
 
 // OrganizationTeamAssignment A team the invitee joins on acceptance, and their role in it.
 type OrganizationTeamAssignment struct {
