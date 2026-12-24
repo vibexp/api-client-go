@@ -5280,7 +5280,7 @@ type AdminAISummaryValues struct {
 	Enabled         bool `json:"enabled"`
 	MaxOutputTokens int  `json:"max_output_tokens"`
 
-	// ModelProviderId The selected model provider; `null` means the team's default provider.
+	// ModelProviderId The selected model provider; `null` means the default provider, the team's or else its organization's.
 	ModelProviderId *openapi_types.UUID       `json:"model_provider_id"`
 	Style           AdminAISummaryValuesStyle `json:"style"`
 	TopN            int                       `json:"top_n"`
@@ -7019,7 +7019,7 @@ type AdminTableStat struct {
 
 // AdminTeamAISummaryConfig A team's effective AI summary settings (GET /api/v1/admin/teams/{id}/config/ai-summary).
 type AdminTeamAISummaryConfig struct {
-	// Available Whether the team has at least one model provider (existence, not health).
+	// Available Whether the team has at least one model provider it can use, its own or its organization's (existence, not health).
 	Available bool `json:"available"`
 
 	// InstanceDefaults A complete AI summary profile.
@@ -10503,7 +10503,7 @@ type ListProviderModelsRequest struct {
 	ApiKey  *string `json:"api_key,omitempty"`
 	BaseUrl string  `json:"base_url"`
 
-	// ProviderId A saved provider in this team whose stored API key is used when `api_key` is blank. Ignored when `api_key` is supplied.
+	// ProviderId A saved provider of this team, or of this organization on the organization endpoint, whose stored API key is used when `api_key` is blank. A provider the team inherits is not accepted. Ignored when `api_key` is supplied.
 	ProviderId   *openapi_types.UUID `json:"provider_id,omitempty"`
 	ProviderType string              `json:"provider_type"`
 }
@@ -10697,11 +10697,14 @@ type ModelProvider struct {
 	IsDefault     bool      `json:"is_default"`
 
 	// Model Chat/completion model this provider requests.
-	Model        string `json:"model"`
-	Name         string `json:"name"`
-	ProviderType string `json:"provider_type"`
+	Model string `json:"model"`
+	Name  string `json:"name"`
 
-	// TeamId Team that owns this provider.
+	// OrganizationId Organization that owns this provider. Absent when a team owns it.
+	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
+	ProviderType   string              `json:"provider_type"`
+
+	// TeamId Team that owns this provider. Absent when an organization owns it.
 	TeamId    *openapi_types.UUID `json:"team_id,omitempty"`
 	UpdatedAt time.Time           `json:"updated_at"`
 	UserId    string              `json:"user_id"`
@@ -10717,14 +10720,20 @@ type ModelProviderResponse struct {
 	CreatedAt     time.Time `json:"created_at"`
 	HasApiKey     bool      `json:"has_api_key"`
 	Id            string    `json:"id"`
-	IsDefault     bool      `json:"is_default"`
+
+	// Inherited Whether a team sees this provider because its organization owns it. The team can use an inherited provider but not change it, and `base_url` is left out and `configuration` empty. `is_default` then means the organization's default, so a team's list can hold two defaults: its own and the inherited one. Always `false` in the organization's own responses.
+	Inherited bool `json:"inherited"`
+	IsDefault bool `json:"is_default"`
 
 	// Model Chat/completion model this provider requests.
-	Model        string `json:"model"`
-	Name         string `json:"name"`
-	ProviderType string `json:"provider_type"`
+	Model string `json:"model"`
+	Name  string `json:"name"`
 
-	// TeamId Team that owns this provider.
+	// OrganizationId Organization that owns this provider. Absent when a team owns it.
+	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
+	ProviderType   string              `json:"provider_type"`
+
+	// TeamId Team that owns this provider. Absent when an organization owns it.
 	TeamId    *openapi_types.UUID `json:"team_id,omitempty"`
 	UpdatedAt time.Time           `json:"updated_at"`
 	UserId    string              `json:"user_id"`
@@ -11871,7 +11880,7 @@ type SMTPTLSMode string
 
 // SearchAISummaryAvailability Whether an AI Summary can be generated for this team's search results. Absent on non-REST surfaces.
 type SearchAISummaryAvailability struct {
-	// Available The team has at least one model provider configured
+	// Available The team has at least one model provider it can use, its own or its organization's
 	Available bool `json:"available"`
 
 	// Enabled The team has not turned the AI Summary feature off
@@ -12233,7 +12242,7 @@ type TeamPermissions string
 
 // TeamAISummarySettings The AI summary settings in effect for a team, with enough context for a client to render the whole settings surface from this one response: the effective values, where they came from, the instance defaults to preview a reset against, and whether the team can currently use AI summaries at all. `max_top_n` and `max_output_tokens_ceiling` are deprecated and report the hard code limits.
 type TeamAISummarySettings struct {
-	// Available Whether the team has at least one model provider configured (existence, not health) — AI summaries cannot run without one regardless of `enabled`.
+	// Available Whether the team has at least one model provider it can use, its own or one of its organization's (existence, not health) — AI summaries cannot run without one regardless of `enabled`.
 	Available bool `json:"available"`
 
 	// InstanceDefaults A complete AI summary profile.
@@ -12265,7 +12274,7 @@ type TeamAISummarySettingsValues struct {
 	// MaxOutputTokens Upper bound on tokens the summarizer may generate. At most 32768 (the hard limit).
 	MaxOutputTokens int `json:"max_output_tokens"`
 
-	// ModelProviderId Which of the team's model providers to use. `null` means "use the team's default provider". Must belong to this team — a provider id from another team is rejected with 400.
+	// ModelProviderId Which model provider to use: one of the team's own or one it inherits from its organization; any other id is rejected with 400. `null` means "use the default provider", the team's or else its organization's. A provider of the team is ignored, and the organization's default used, while the organization does not let teams override model providers.
 	ModelProviderId *openapi_types.UUID `json:"model_provider_id"`
 
 	// Style Requested length/depth of the generated summary.
@@ -15244,6 +15253,18 @@ type UpdateOrganizationMemberRoleJSONRequestBody = UpdateOrganizationMemberRoleR
 
 // TransferOrganizationMemberWorkspaceJSONRequestBody defines body for TransferOrganizationMemberWorkspace for application/json ContentType.
 type TransferOrganizationMemberWorkspaceJSONRequestBody = TransferOrganizationMemberWorkspaceRequest
+
+// CreateOrganizationModelProviderJSONRequestBody defines body for CreateOrganizationModelProvider for application/json ContentType.
+type CreateOrganizationModelProviderJSONRequestBody = CreateModelProviderRequest
+
+// ListOrganizationProviderModelsJSONRequestBody defines body for ListOrganizationProviderModels for application/json ContentType.
+type ListOrganizationProviderModelsJSONRequestBody = ListProviderModelsRequest
+
+// ValidateOrganizationModelProviderJSONRequestBody defines body for ValidateOrganizationModelProvider for application/json ContentType.
+type ValidateOrganizationModelProviderJSONRequestBody = ValidateModelProviderRequest
+
+// UpdateOrganizationModelProviderJSONRequestBody defines body for UpdateOrganizationModelProvider for application/json ContentType.
+type UpdateOrganizationModelProviderJSONRequestBody = UpdateModelProviderRequest
 
 // UpdateOrganizationTeamOverridePolicyJSONRequestBody defines body for UpdateOrganizationTeamOverridePolicy for application/json ContentType.
 type UpdateOrganizationTeamOverridePolicyJSONRequestBody = OrganizationTeamOverridePolicy
