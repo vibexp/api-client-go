@@ -782,14 +782,17 @@ func (e AdminSavedFilterListName) Valid() bool {
 
 // Defines values for AdminTeamConfigSource.
 const (
-	AdminTeamConfigSourceInstance AdminTeamConfigSource = "instance"
-	AdminTeamConfigSourceTeam     AdminTeamConfigSource = "team"
+	AdminTeamConfigSourceInstance     AdminTeamConfigSource = "instance"
+	AdminTeamConfigSourceOrganization AdminTeamConfigSource = "organization"
+	AdminTeamConfigSourceTeam         AdminTeamConfigSource = "team"
 )
 
 // Valid indicates whether the value is a known member of the AdminTeamConfigSource enum.
 func (e AdminTeamConfigSource) Valid() bool {
 	switch e {
 	case AdminTeamConfigSourceInstance:
+		return true
+	case AdminTeamConfigSourceOrganization:
 		return true
 	case AdminTeamConfigSourceTeam:
 		return true
@@ -2220,6 +2223,24 @@ func (e OrganizationStatus) Valid() bool {
 	}
 }
 
+// Defines values for OrganizationAISummarySettingsSource.
+const (
+	OrganizationAISummarySettingsSourceInstance     OrganizationAISummarySettingsSource = "instance"
+	OrganizationAISummarySettingsSourceOrganization OrganizationAISummarySettingsSource = "organization"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationAISummarySettingsSource enum.
+func (e OrganizationAISummarySettingsSource) Valid() bool {
+	switch e {
+	case OrganizationAISummarySettingsSourceInstance:
+		return true
+	case OrganizationAISummarySettingsSourceOrganization:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OrganizationInvitationStatus.
 const (
 	OrganizationInvitationStatusAccepted OrganizationInvitationStatus = "accepted"
@@ -2334,6 +2355,24 @@ func (e OrganizationRole) Valid() bool {
 	case OrganizationRoleMember:
 		return true
 	case OrganizationRoleOwner:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OrganizationSearchSettingsSource.
+const (
+	OrganizationSearchSettingsSourceInstance     OrganizationSearchSettingsSource = "instance"
+	OrganizationSearchSettingsSourceOrganization OrganizationSearchSettingsSource = "organization"
+)
+
+// Valid indicates whether the value is a known member of the OrganizationSearchSettingsSource enum.
+func (e OrganizationSearchSettingsSource) Valid() bool {
+	switch e {
+	case OrganizationSearchSettingsSourceInstance:
+		return true
+	case OrganizationSearchSettingsSourceOrganization:
 		return true
 	default:
 		return false
@@ -3020,14 +3059,17 @@ func (e TeamPermissions) Valid() bool {
 
 // Defines values for TeamAISummarySettingsSource.
 const (
-	TeamAISummarySettingsSourceInstance TeamAISummarySettingsSource = "instance"
-	TeamAISummarySettingsSourceTeam     TeamAISummarySettingsSource = "team"
+	TeamAISummarySettingsSourceInstance     TeamAISummarySettingsSource = "instance"
+	TeamAISummarySettingsSourceOrganization TeamAISummarySettingsSource = "organization"
+	TeamAISummarySettingsSourceTeam         TeamAISummarySettingsSource = "team"
 )
 
 // Valid indicates whether the value is a known member of the TeamAISummarySettingsSource enum.
 func (e TeamAISummarySettingsSource) Valid() bool {
 	switch e {
 	case TeamAISummarySettingsSourceInstance:
+		return true
+	case TeamAISummarySettingsSourceOrganization:
 		return true
 	case TeamAISummarySettingsSourceTeam:
 		return true
@@ -3269,14 +3311,17 @@ func (e TeamResourceCreationMetricsDataRange) Valid() bool {
 
 // Defines values for TeamSearchSettingsSource.
 const (
-	TeamSearchSettingsSourceInstance TeamSearchSettingsSource = "instance"
-	TeamSearchSettingsSourceTeam     TeamSearchSettingsSource = "team"
+	TeamSearchSettingsSourceInstance     TeamSearchSettingsSource = "instance"
+	TeamSearchSettingsSourceOrganization TeamSearchSettingsSource = "organization"
+	TeamSearchSettingsSourceTeam         TeamSearchSettingsSource = "team"
 )
 
 // Valid indicates whether the value is a known member of the TeamSearchSettingsSource enum.
 func (e TeamSearchSettingsSource) Valid() bool {
 	switch e {
 	case TeamSearchSettingsSourceInstance:
+		return true
+	case TeamSearchSettingsSourceOrganization:
 		return true
 	case TeamSearchSettingsSourceTeam:
 		return true
@@ -6120,7 +6165,10 @@ type AdminInstanceAISummarySettings struct {
 	// and the built-in defaults apply.
 	Source AdminInstanceSettingsSource `json:"source"`
 
-	// TeamsWithOverride How many teams store AI summary settings of their own, so a change to the team defaults does not reach them.
+	// TeamsWithOverride How many teams store AI summary settings of their own. A change to the
+	// team defaults does not reach those teams while their organization allows
+	// overrides, nor the teams of an organization with a profile of its own,
+	// which are not counted.
 	TeamsWithOverride int `json:"teams_with_override"`
 
 	// UpdatedAt When the values were last stored; null when `source` is `default`.
@@ -6435,7 +6483,10 @@ type AdminInstanceSearchSettings struct {
 	// and the built-in defaults apply.
 	Source AdminInstanceSettingsSource `json:"source"`
 
-	// TeamsWithOverride How many teams store search settings of their own, so a change here does not reach them.
+	// TeamsWithOverride How many teams store search settings of their own. A change here does not
+	// reach those teams while their organization allows overrides, nor the
+	// teams of an organization with a profile of its own, which are not
+	// counted.
 	TeamsWithOverride int `json:"teams_with_override"`
 
 	// UpdatedAt When the values were last stored; null when `source` is `default`.
@@ -7063,7 +7114,8 @@ type AdminTeamAISummaryConfig struct {
 	ModelProviderName *string `json:"model_provider_name"`
 
 	// Source Where the values in effect came from: `team` when the team stored its own
-	// profile, `instance` when it has none and inherits the deployment defaults.
+	// profile and it applies, `organization` when it inherits the values of its
+	// organization, `instance` when it inherits the deployment defaults.
 	Source AdminTeamConfigSource `json:"source"`
 
 	// Values A complete AI summary profile.
@@ -7077,7 +7129,8 @@ type AdminTeamArtifactTypes struct {
 }
 
 // AdminTeamConfigSource Where the values in effect came from: `team` when the team stored its own
-// profile, `instance` when it has none and inherits the deployment defaults.
+// profile and it applies, `organization` when it inherits the values of its
+// organization, `instance` when it inherits the deployment defaults.
 type AdminTeamConfigSource string
 
 // AdminTeamConfiguration Which settings a team has configured itself. Each flag reflects the team's
@@ -7153,7 +7206,8 @@ type AdminTeamEmailProviderConfig struct {
 	Settings *AdminEmailSettings `json:"settings"`
 
 	// Source Where the values in effect came from: `team` when the team stored its own
-	// profile, `instance` when it has none and inherits the deployment defaults.
+	// profile and it applies, `organization` when it inherits the values of its
+	// organization, `instance` when it inherits the deployment defaults.
 	Source AdminTeamConfigSource `json:"source"`
 
 	// Status Derived from the two timestamps: `unknown` when inheriting or never used,
@@ -7187,7 +7241,8 @@ type AdminTeamFreshnessConfig struct {
 	Rules []AdminFreshnessRule `json:"rules"`
 
 	// Source Where the values in effect came from: `team` when the team stored its own
-	// profile, `instance` when it has none and inherits the deployment defaults.
+	// profile and it applies, `organization` when it inherits the values of its
+	// organization, `instance` when it inherits the deployment defaults.
 	Source AdminTeamConfigSource `json:"source"`
 
 	// Values A team's freshness evaluation settings.
@@ -7300,7 +7355,8 @@ type AdminTeamSearchConfig struct {
 	RankCandidateCap int `json:"rank_candidate_cap"`
 
 	// Source Where the values in effect came from: `team` when the team stored its own
-	// profile, `instance` when it has none and inherits the deployment defaults.
+	// profile and it applies, `organization` when it inherits the values of its
+	// organization, `instance` when it inherits the deployment defaults.
 	Source AdminTeamConfigSource `json:"source"`
 
 	// Values A complete search ranking profile.
@@ -10880,6 +10936,21 @@ type Organization struct {
 // OrganizationStatus A suspended organization blocks access to all of its teams.
 type OrganizationStatus string
 
+// OrganizationAISummarySettings The AI summary settings an organization's teams inherit.
+type OrganizationAISummarySettings struct {
+	// InstanceDefaults A complete AI summary profile.
+	InstanceDefaults TeamAISummarySettingsValues `json:"instance_defaults"`
+
+	// Source Where `values` come from: `organization` when the organization stored a profile, `instance` when it has none and the instance defaults apply.
+	Source OrganizationAISummarySettingsSource `json:"source"`
+
+	// Values A complete AI summary profile.
+	Values TeamAISummarySettingsValues `json:"values"`
+}
+
+// OrganizationAISummarySettingsSource Where `values` come from: `organization` when the organization stored a profile, `instance` when it has none and the instance defaults apply.
+type OrganizationAISummarySettingsSource string
+
 // OrganizationEmbeddingProvider The embedding provider of an organization, used by its teams.
 type OrganizationEmbeddingProvider struct {
 	// BaseUrl HTTP or HTTPS base URL of the provider's API.
@@ -11025,6 +11096,21 @@ type OrganizationPermissions = []OrganizationPermission
 // OrganizationRole A user's role in the organization. It is separate from the role the user has
 // in any of the organization's teams.
 type OrganizationRole string
+
+// OrganizationSearchSettings The search ranking settings an organization's teams inherit.
+type OrganizationSearchSettings struct {
+	// InstanceDefaults A complete search ranking profile. The three weights are normalized by their sum at ranking time, so they need not pre-sum to 1.
+	InstanceDefaults TeamSearchSettingsValues `json:"instance_defaults"`
+
+	// Source Where `values` come from: `organization` when the organization stored a profile, `instance` when it has none and the instance defaults apply.
+	Source OrganizationSearchSettingsSource `json:"source"`
+
+	// Values A complete search ranking profile. The three weights are normalized by their sum at ranking time, so they need not pre-sum to 1.
+	Values TeamSearchSettingsValues `json:"values"`
+}
+
+// OrganizationSearchSettingsSource Where `values` come from: `organization` when the organization stored a profile, `instance` when it has none and the instance defaults apply.
+type OrganizationSearchSettingsSource string
 
 // OrganizationTeam A team as the organization's team list shows it
 type OrganizationTeam struct {
@@ -12328,14 +12414,20 @@ type TeamAISummarySettings struct {
 	// Deprecated: Reports the hard code limit; kept for client compatibility until a later minor removes it (#1199).
 	MaxTopN int `json:"max_top_n"`
 
-	// Source Where the effective values come from. `instance` means the team has no override and inherits the instance defaults; `team` means the team has stored its own profile.
+	// OrganizationDefaults The profile of the team's organization. `null` means that the organization has none; a failed read is an error, never `null`. A reset lands on this profile, or else on `instance_defaults`.
+	OrganizationDefaults *TeamAISummarySettingsValues `json:"organization_defaults"`
+
+	// Source Where the effective values come from: `team` is the team's own profile, `organization` the profile of its organization, and `instance` the instance defaults. A stored team profile is ignored while `team_override_allowed` is false.
 	Source TeamAISummarySettingsSource `json:"source"`
+
+	// TeamOverrideAllowed Whether the organization lets its teams have a profile of their own. When false, storing one is refused with `TEAM_OVERRIDE_NOT_ALLOWED`; removing one with a reset always works.
+	TeamOverrideAllowed bool `json:"team_override_allowed"`
 
 	// Values A complete AI summary profile.
 	Values TeamAISummarySettingsValues `json:"values"`
 }
 
-// TeamAISummarySettingsSource Where the effective values come from. `instance` means the team has no override and inherits the instance defaults; `team` means the team has stored its own profile.
+// TeamAISummarySettingsSource Where the effective values come from: `team` is the team's own profile, `organization` the profile of its organization, and `instance` the instance defaults. A stored team profile is ignored while `team_override_allowed` is false.
 type TeamAISummarySettingsSource string
 
 // TeamAISummarySettingsValues A complete AI summary profile.
@@ -12598,30 +12690,36 @@ type TeamSearchSettings struct {
 	// InstanceDefaults A complete search ranking profile. The three weights are normalized by their sum at ranking time, so they need not pre-sum to 1.
 	InstanceDefaults TeamSearchSettingsValues `json:"instance_defaults"`
 
+	// OrganizationDefaults The profile of the team's organization. `null` means that the organization has none; a failed read is an error, never `null`. A reset lands on this profile, or else on `instance_defaults`.
+	OrganizationDefaults *TeamSearchSettingsValues `json:"organization_defaults"`
+
 	// RankCandidateCap How many top-by-relevance rows are pulled and re-ranked in memory per query. Instance-owned and NOT team-configurable — one team must not be able to raise the whole deployment's per-query cost. Exposed so clients can explain why pagination is clamped to this many results when recency ranking is on.
 	// Deliberately NOT marked `readOnly`: the update request uses a separate schema that has no such field, which is what actually makes the cap unsettable. Marking it readOnly additionally makes oapi-codegen emit it as an optional pointer, which would let a required field serialize as absent.
 	RankCandidateCap int `json:"rank_candidate_cap"`
 
-	// RankHalfLifeDays Effective value — the team's when source is `team`, otherwise the instance default.
+	// RankHalfLifeDays Effective value, from the tier `source` names.
 	RankHalfLifeDays float64 `json:"rank_half_life_days"`
 
-	// RankWeightCreated Effective value — the team's when source is `team`, otherwise the instance default.
+	// RankWeightCreated Effective value, from the tier `source` names.
 	RankWeightCreated float64 `json:"rank_weight_created"`
 
-	// RankWeightRelevance Effective value — the team's when source is `team`, otherwise the instance default.
+	// RankWeightRelevance Effective value, from the tier `source` names.
 	RankWeightRelevance float64 `json:"rank_weight_relevance"`
 
-	// RankWeightUpdated Effective value — the team's when source is `team`, otherwise the instance default.
+	// RankWeightUpdated Effective value, from the tier `source` names.
 	RankWeightUpdated float64 `json:"rank_weight_updated"`
 
-	// RecencyRankingEnabled Effective value — the team's when source is `team`, otherwise the instance default.
+	// RecencyRankingEnabled Effective value, from the tier `source` names.
 	RecencyRankingEnabled bool `json:"recency_ranking_enabled"`
 
-	// Source Where the effective values come from. `instance` means the team has no override and inherits the deployment defaults; `team` means the team has stored its own profile.
+	// Source Where the effective values come from: `team` is the team's own profile, `organization` the profile of its organization, and `instance` the deployment defaults. A stored team profile is ignored while `team_override_allowed` is false.
 	Source TeamSearchSettingsSource `json:"source"`
+
+	// TeamOverrideAllowed Whether the organization lets its teams have a profile of their own. When false, storing one is refused with `TEAM_OVERRIDE_NOT_ALLOWED`; removing one with a reset always works.
+	TeamOverrideAllowed bool `json:"team_override_allowed"`
 }
 
-// TeamSearchSettingsSource Where the effective values come from. `instance` means the team has no override and inherits the deployment defaults; `team` means the team has stored its own profile.
+// TeamSearchSettingsSource Where the effective values come from: `team` is the team's own profile, `organization` the profile of its organization, and `instance` the deployment defaults. A stored team profile is ignored while `team_override_allowed` is false.
 type TeamSearchSettingsSource string
 
 // TeamSearchSettingsValues A complete search ranking profile. The three weights are normalized by their sum at ranking time, so they need not pre-sum to 1.
@@ -13117,7 +13215,7 @@ type UpdateStatusRequest struct {
 	Name string `json:"name"`
 }
 
-// UpdateTeamAISummarySettingsRequest A complete replacement AI summary profile for the team. There is no partial update: every field is required, and the whole profile is stored or replaced atomically. `top_n` is at most 10 and `max_output_tokens` at most 32768 (the hard limits; a larger value is rejected with 400). `max_top_n`, `max_output_tokens_ceiling` and `available` are deliberately absent — all are computed, not settable.
+// UpdateTeamAISummarySettingsRequest A complete replacement AI summary profile for the team or organization. There is no partial update: every field is required, and the whole profile is stored or replaced atomically. `top_n` is at most 10 and `max_output_tokens` at most 32768 (the hard limits; a larger value is rejected with 400). `max_top_n`, `max_output_tokens_ceiling` and `available` are deliberately absent — all are computed, not settable.
 type UpdateTeamAISummarySettingsRequest struct {
 	Enabled         bool                                    `json:"enabled"`
 	MaxOutputTokens int                                     `json:"max_output_tokens"`
@@ -13162,7 +13260,7 @@ type UpdateTeamRequest struct {
 	Name *string `json:"name,omitempty"`
 }
 
-// UpdateTeamSearchSettingsRequest A complete replacement ranking profile for the team. There is no partial update: every field is required, and the whole profile is stored or replaced atomically. `rank_candidate_cap` is deliberately absent — it is instance-owned.
+// UpdateTeamSearchSettingsRequest A complete replacement ranking profile for the team or organization. There is no partial update: every field is required, and the whole profile is stored or replaced atomically. `rank_candidate_cap` is deliberately absent — it is instance-owned.
 type UpdateTeamSearchSettingsRequest struct {
 	RankHalfLifeDays      float64 `json:"rank_half_life_days"`
 	RankWeightCreated     float64 `json:"rank_weight_created"`
@@ -15380,6 +15478,9 @@ type UpdateOrganizationMemberRoleJSONRequestBody = UpdateOrganizationMemberRoleR
 // TransferOrganizationMemberWorkspaceJSONRequestBody defines body for TransferOrganizationMemberWorkspace for application/json ContentType.
 type TransferOrganizationMemberWorkspaceJSONRequestBody = TransferOrganizationMemberWorkspaceRequest
 
+// UpdateOrganizationAISummarySettingsJSONRequestBody defines body for UpdateOrganizationAISummarySettings for application/json ContentType.
+type UpdateOrganizationAISummarySettingsJSONRequestBody = UpdateTeamAISummarySettingsRequest
+
 // UpdateOrganizationEmbeddingProviderJSONRequestBody defines body for UpdateOrganizationEmbeddingProvider for application/json ContentType.
 type UpdateOrganizationEmbeddingProviderJSONRequestBody = UpdateOrganizationEmbeddingProviderRequest
 
@@ -15400,6 +15501,9 @@ type UpdateOrganizationModelProviderJSONRequestBody = UpdateModelProviderRequest
 
 // UpdateOrganizationTeamOverridePolicyJSONRequestBody defines body for UpdateOrganizationTeamOverridePolicy for application/json ContentType.
 type UpdateOrganizationTeamOverridePolicyJSONRequestBody = OrganizationTeamOverridePolicy
+
+// UpdateOrganizationSearchSettingsJSONRequestBody defines body for UpdateOrganizationSearchSettings for application/json ContentType.
+type UpdateOrganizationSearchSettingsJSONRequestBody = UpdateTeamSearchSettingsRequest
 
 // CreateOrganizationStatusJSONRequestBody defines body for CreateOrganizationStatus for application/json ContentType.
 type CreateOrganizationStatusJSONRequestBody = CreateStatusRequest
