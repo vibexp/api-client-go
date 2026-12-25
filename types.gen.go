@@ -1527,6 +1527,24 @@ func (e BlueprintImportCompanionOutcome) Valid() bool {
 	}
 }
 
+// Defines values for BlueprintImportConflictCause.
+const (
+	BlueprintImportConflictCauseEdited          BlueprintImportConflictCause = "edited"
+	BlueprintImportConflictCauseOtherRepository BlueprintImportConflictCause = "other_repository"
+)
+
+// Valid indicates whether the value is a known member of the BlueprintImportConflictCause enum.
+func (e BlueprintImportConflictCause) Valid() bool {
+	switch e {
+	case BlueprintImportConflictCauseEdited:
+		return true
+	case BlueprintImportConflictCauseOtherRepository:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ContentVersionActorType.
 const (
 	ContentVersionActorTypeHuman  ContentVersionActorType = "human"
@@ -2876,19 +2894,19 @@ func (e ResourceAccessMetricsDataRange) Valid() bool {
 
 // Defines values for ResourceFreshnessStateReason.
 const (
-	ResourceFreshnessStateReasonAccessed ResourceFreshnessStateReason = "accessed"
-	ResourceFreshnessStateReasonEdited   ResourceFreshnessStateReason = "edited"
-	ResourceFreshnessStateReasonRuleRun  ResourceFreshnessStateReason = "rule_run"
+	Accessed ResourceFreshnessStateReason = "accessed"
+	Edited   ResourceFreshnessStateReason = "edited"
+	RuleRun  ResourceFreshnessStateReason = "rule_run"
 )
 
 // Valid indicates whether the value is a known member of the ResourceFreshnessStateReason enum.
 func (e ResourceFreshnessStateReason) Valid() bool {
 	switch e {
-	case ResourceFreshnessStateReasonAccessed:
+	case Accessed:
 		return true
-	case ResourceFreshnessStateReasonEdited:
+	case Edited:
 		return true
-	case ResourceFreshnessStateReasonRuleRun:
+	case RuleRun:
 		return true
 	default:
 		return false
@@ -8898,12 +8916,21 @@ type BlueprintImportCompanion struct {
 // BlueprintImportCompanionOutcome What happened to the companion file during import
 type BlueprintImportCompanionOutcome string
 
-// BlueprintImportConflict A blueprint left untouched during re-import because it was edited in VibeXP
+// BlueprintImportConflict A blueprint an import left untouched
 type BlueprintImportConflict struct {
 	BlueprintId string `json:"blueprint_id"`
-	FilePath    string `json:"file_path"`
-	Reason      string `json:"reason"`
+
+	// Cause Why the blueprint was left untouched: `edited` when it was written or edited in VibeXP, `other_repository` when it was imported from another repository and can be replaced with `replace_blueprint_ids`
+	Cause    BlueprintImportConflictCause `json:"cause"`
+	FilePath string                       `json:"file_path"`
+	Reason   string                       `json:"reason"`
+
+	// SourceRepository URL of the repository the blueprint came from (present only when cause is `other_repository`)
+	SourceRepository *string `json:"source_repository,omitempty"`
 }
+
+// BlueprintImportConflictCause Why the blueprint was left untouched: `edited` when it was written or edited in VibeXP, `other_repository` when it was imported from another repository and can be replaced with `replace_blueprint_ids`
+type BlueprintImportConflictCause string
 
 // BlueprintImportFailed Details of a file that failed to be imported as a blueprint
 type BlueprintImportFailed struct {
@@ -8919,7 +8946,7 @@ type BlueprintImportReport struct {
 	// CompanionItems Per-file outcomes for Agent Skill companion files, distinct from the blueprint (SKILL.md) outcomes
 	CompanionItems []BlueprintImportCompanion `json:"companion_items"`
 
-	// ConflictItems Details of blueprints left untouched due to a VibeXP edit
+	// ConflictItems Details of blueprints left untouched because of a VibeXP edit or another source repository
 	ConflictItems []BlueprintImportConflict `json:"conflict_items"`
 
 	// FailedItems Details of files that failed to import
@@ -8940,7 +8967,7 @@ type BlueprintImportReport struct {
 	// TotalCompanionsSkipped Number of companion files rejected by the attachment service (oversized, over the per-owner budget, disallowed type, or storage unconfigured)
 	TotalCompanionsSkipped int `json:"total_companions_skipped"`
 
-	// TotalConflicts Number of blueprints left untouched because they were edited in VibeXP
+	// TotalConflicts Number of blueprints left untouched because they were edited in VibeXP or came from another repository
 	TotalConflicts int `json:"total_conflicts"`
 
 	// TotalFailed Number of files that failed to import
@@ -15869,6 +15896,9 @@ type HandleGitHubCallbackJSONBody struct {
 
 // ImportGitHubBlueprintsJSONBody defines parameters for ImportGitHubBlueprints.
 type ImportGitHubBlueprintsJSONBody struct {
+	// ReplaceBlueprintIds Blueprints imported from another repository that this import may overwrite. Take the IDs from the `conflict_items` with the cause `other_repository` of an earlier import. The replaced content is kept as a version of the blueprint. The companion files of a replaced skill are not versioned and are removed. IDs that are not such a conflict in this import are ignored.
+	ReplaceBlueprintIds *[]openapi_types.UUID `json:"replace_blueprint_ids,omitempty"`
+
 	// RepositoryId GitHub repository ID to import blueprints from
 	RepositoryId int64 `json:"repository_id"`
 }
