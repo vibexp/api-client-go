@@ -2560,7 +2560,6 @@ func (e OrganizationSearchSettingsSource) Valid() bool {
 const (
 	OrganizationTeamPermissionsFeedDeleteAny      OrganizationTeamPermissions = "feed.delete.any"
 	OrganizationTeamPermissionsMemberAdd          OrganizationTeamPermissions = "member.add"
-	OrganizationTeamPermissionsMemberInvite       OrganizationTeamPermissions = "member.invite"
 	OrganizationTeamPermissionsMemberRemove       OrganizationTeamPermissions = "member.remove"
 	OrganizationTeamPermissionsMemberRoleUpdate   OrganizationTeamPermissions = "member.role.update"
 	OrganizationTeamPermissionsProjectCreate      OrganizationTeamPermissions = "project.create"
@@ -2583,8 +2582,6 @@ func (e OrganizationTeamPermissions) Valid() bool {
 	case OrganizationTeamPermissionsFeedDeleteAny:
 		return true
 	case OrganizationTeamPermissionsMemberAdd:
-		return true
-	case OrganizationTeamPermissionsMemberInvite:
 		return true
 	case OrganizationTeamPermissionsMemberRemove:
 		return true
@@ -3093,24 +3090,6 @@ func (e SearchSummarySourceType) Valid() bool {
 	}
 }
 
-// Defines values for SendInvitationsRequestRole.
-const (
-	SendInvitationsRequestRoleAdmin  SendInvitationsRequestRole = "admin"
-	SendInvitationsRequestRoleMember SendInvitationsRequestRole = "member"
-)
-
-// Valid indicates whether the value is a known member of the SendInvitationsRequestRole enum.
-func (e SendInvitationsRequestRole) Valid() bool {
-	switch e {
-	case SendInvitationsRequestRoleAdmin:
-		return true
-	case SendInvitationsRequestRoleMember:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for ShareResponseShareType.
 const (
 	ShareResponseShareTypePublic     ShareResponseShareType = "public"
@@ -3175,7 +3154,6 @@ func (e StatusResourceType) Valid() bool {
 const (
 	TeamPermissionsFeedDeleteAny      TeamPermissions = "feed.delete.any"
 	TeamPermissionsMemberAdd          TeamPermissions = "member.add"
-	TeamPermissionsMemberInvite       TeamPermissions = "member.invite"
 	TeamPermissionsMemberRemove       TeamPermissions = "member.remove"
 	TeamPermissionsMemberRoleUpdate   TeamPermissions = "member.role.update"
 	TeamPermissionsProjectCreate      TeamPermissions = "project.create"
@@ -3198,8 +3176,6 @@ func (e TeamPermissions) Valid() bool {
 	case TeamPermissionsFeedDeleteAny:
 		return true
 	case TeamPermissionsMemberAdd:
-		return true
-	case TeamPermissionsMemberInvite:
 		return true
 	case TeamPermissionsMemberRemove:
 		return true
@@ -3728,16 +3704,16 @@ func (e UpdateTeamAISummarySettingsRequestStyle) Valid() bool {
 
 // Defines values for UpdateTeamMemberRoleRequestRole.
 const (
-	Admin  UpdateTeamMemberRoleRequestRole = "admin"
-	Member UpdateTeamMemberRoleRequestRole = "member"
+	UpdateTeamMemberRoleRequestRoleAdmin  UpdateTeamMemberRoleRequestRole = "admin"
+	UpdateTeamMemberRoleRequestRoleMember UpdateTeamMemberRoleRequestRole = "member"
 )
 
 // Valid indicates whether the value is a known member of the UpdateTeamMemberRoleRequestRole enum.
 func (e UpdateTeamMemberRoleRequestRole) Valid() bool {
 	switch e {
-	case Admin:
+	case UpdateTeamMemberRoleRequestRoleAdmin:
 		return true
-	case Member:
+	case UpdateTeamMemberRoleRequestRoleMember:
 		return true
 	default:
 		return false
@@ -5410,7 +5386,7 @@ type APIKeyListResponse struct {
 	TotalPages int      `json:"total_pages"`
 }
 
-// AcceptInvitationResponse Response after successfully accepting a team or organization invitation
+// AcceptInvitationResponse Response after successfully accepting an invitation
 type AcceptInvitationResponse struct {
 	Message string `json:"message"`
 
@@ -9254,99 +9230,6 @@ type ConversationSummary struct {
 	StartedAt      time.Time `json:"started_at"`
 }
 
-// CopyEmbeddingProviderRequest Request body for copying one embedding provider out of another team into this one (#831, epic #827). The destination is the `{team_id}` path parameter; only the source is carried here.
-//
-// The API key is deliberately absent. Responses expose `has_api_key` and never the key itself, so a client cannot carry the credential across — the server re-reads the source row's stored ciphertext and writes it to the copy untouched, without ever decrypting it.
-//
-// Every property other than the two source identifiers and `reprocess` is an OPTIONAL override of the value the source row already holds: omit one to copy the source value verbatim, or send it to change the copy without touching the source. An override that IS sent must be non-empty, the same bar the create path sets.
-//
-// The copy is always written non-default. It can still become the team's ACTIVE embedding provider — see `EmbeddingProviderCopyActivation` on the response.
-type CopyEmbeddingProviderRequest struct {
-	// BaseUrl Overrides the source provider's base URL. Send null or an empty string to store no base URL on the copy.
-	BaseUrl *string `json:"base_url,omitempty"`
-
-	// BatchSize Overrides the source provider's chunks per embeddings request.
-	BatchSize *int `json:"batch_size,omitempty"`
-
-	// ChunkOverlap Overrides the source provider's chunk overlap.
-	ChunkOverlap *int `json:"chunk_overlap,omitempty"`
-
-	// ChunkSize Overrides the source provider's chunk size.
-	ChunkSize *int `json:"chunk_size,omitempty"`
-
-	// Concurrency Overrides the source provider's embedding request concurrency.
-	Concurrency *int `json:"concurrency,omitempty"`
-
-	// Configuration Overrides the source provider's stored configuration object.
-	Configuration *map[string]interface{} `json:"configuration,omitempty"`
-
-	// DocumentPrefix Overrides the source provider's document instruction prefix. Send null or an empty string to store no prefix on the copy.
-	DocumentPrefix *string `json:"document_prefix,omitempty"`
-
-	// Model Overrides the source provider's embedding model. It must return the fixed vector width VibeXP stores (1024); this endpoint does not probe it, so validate the model first if you override it.
-	Model *string `json:"model,omitempty"`
-
-	// Name Name for the copy. Sent, it is used verbatim, and a name the destination already holds fails the copy with 409. Omitted, the source name is used, disambiguated as "<name> (copy)", "<name> (copy 2)", … when the destination already holds it.
-	Name *string `json:"name,omitempty"`
-
-	// ProviderType Overrides the source provider's type.
-	ProviderType *string `json:"provider_type,omitempty"`
-
-	// QueryPrefix Overrides the source provider's query instruction prefix. Send null or an empty string to store no prefix on the copy.
-	QueryPrefix *string `json:"query_prefix,omitempty"`
-
-	// Reprocess Opt in to re-embedding the destination team's content after the copy.
-	//
-	// Omitted or false, nothing is enqueued and the response's `activation.reprocess_enqueued` is false. Sent true, a background re-embed is enqueued for the destination team, and the response reports whether the team's existing vectors were WIPED first: they are, and only are, when the copy becomes the effective active provider AND its model differs from the model it displaces — the case where the stored vectors can no longer be compared against new queries. Any other case fills gaps only, leaving stored vectors intact.
-	Reprocess *bool `json:"reprocess,omitempty"`
-
-	// RequestTimeoutSeconds Overrides the source provider's embeddings request timeout, in seconds.
-	RequestTimeoutSeconds *int `json:"request_timeout_seconds,omitempty"`
-
-	// SourceProviderId Provider to copy, as it exists in the source team.
-	SourceProviderId openapi_types.UUID `json:"source_provider_id"`
-
-	// SourceTeamId Team to copy the provider from. The caller needs permission to manage provider settings in it, and it must differ from the destination team.
-	SourceTeamId openapi_types.UUID `json:"source_team_id"`
-}
-
-// CopyEmbeddingProviderResponse The provider row created by a cross-team copy, plus the activation verdict that says what it did to the destination team's search (#831).
-type CopyEmbeddingProviderResponse struct {
-	// Activation What the copy did to the destination team's SEARCH behaviour (#831).
-	//
-	// A copy is always written `is_default: false`, but that is not the same as inert. The active provider is resolved as "the default-flagged one, else the most recently updated one", so a non-default copy silently becomes the team's active provider whenever the destination has no default set — and every resource already embedded with the previous model stops being comparable to new queries, with no error anywhere. This object reports that verdict so a client can warn before, or explain after.
-	Activation EmbeddingProviderCopyActivation `json:"activation"`
-	Provider   EmbeddingProviderResponse       `json:"provider"`
-}
-
-// CopyModelProviderRequest Request body for copying one model provider out of another team into this one. The destination is the `{team_id}` path parameter; only the source is carried here.
-//
-// The API key is deliberately absent. Responses expose `has_api_key` and never the key itself, so a client cannot carry the credential across — the server re-reads the source row's stored ciphertext and writes it to the copy untouched, without ever decrypting it.
-//
-// Every property other than the two source identifiers is an OPTIONAL override of the value the source row already holds: omit one to copy the source value verbatim, or send it to change the copy without touching the source. An override that IS sent must be non-empty, the same bar the create path sets.
-type CopyModelProviderRequest struct {
-	// BaseUrl Overrides the source provider's base URL. Send null or an empty string to store no base URL at all.
-	BaseUrl *string `json:"base_url,omitempty"`
-
-	// Configuration Overrides the source provider's configuration wholesale.
-	Configuration *map[string]interface{} `json:"configuration,omitempty"`
-
-	// Model Overrides the source provider's chat/completion model.
-	Model *string `json:"model,omitempty"`
-
-	// Name Name for the copy. Sent, it is used verbatim, and a name the destination already holds fails the copy with 409. Omitted, the source name is used, disambiguated as "<name> (copy)", "<name> (copy 2)", … when the destination already holds it.
-	Name *string `json:"name,omitempty"`
-
-	// ProviderType Overrides the source provider's type.
-	ProviderType *string `json:"provider_type,omitempty"`
-
-	// SourceProviderId Provider to copy, as it exists in the source team.
-	SourceProviderId openapi_types.UUID `json:"source_provider_id"`
-
-	// SourceTeamId Team to copy the provider from. The caller needs permission to manage provider settings in it, and it must differ from the destination team.
-	SourceTeamId openapi_types.UUID `json:"source_team_id"`
-}
-
 // CopyTypesRequest Request body for copying another team's custom types into this one. The destination is the `{team_id}` path parameter; only the source is carried here.
 type CopyTypesRequest struct {
 	// SourceTeamId Team to copy the custom types from. The caller must belong to it, and it must differ from the destination team.
@@ -9506,40 +9389,6 @@ type CreateCommentRequest struct {
 
 	// ResourceType Type of the resource being commented on (artifact, memory, prompt, or blueprint)
 	ResourceType string `json:"resource_type"`
-}
-
-// CreateEmbeddingProviderRequest defines model for CreateEmbeddingProviderRequest.
-type CreateEmbeddingProviderRequest struct {
-	ApiKey  *string `json:"api_key,omitempty"`
-	BaseUrl *string `json:"base_url,omitempty"`
-
-	// BatchSize Optional number of document chunks per embeddings request; defaults to 32 when omitted. Lower it for slow or CPU-only providers.
-	BatchSize *int `json:"batch_size,omitempty"`
-
-	// ChunkOverlap Optional chunk overlap; defaults to 200 when omitted.
-	ChunkOverlap *int `json:"chunk_overlap,omitempty"`
-
-	// ChunkSize Optional chunker size; defaults to 1000 when omitted.
-	ChunkSize *int `json:"chunk_size,omitempty"`
-
-	// Concurrency Optional max simultaneous embedding requests to this provider; defaults to 1 when omitted.
-	Concurrency   *int                    `json:"concurrency,omitempty"`
-	Configuration *map[string]interface{} `json:"configuration,omitempty"`
-
-	// DocumentPrefix Optional instruction prefix prepended to document chunks before embedding. Defaults to empty (no prefix) when omitted.
-	DocumentPrefix *string `json:"document_prefix,omitempty"`
-	IsDefault      *bool   `json:"is_default,omitempty"`
-
-	// Model Embedding model that must return 1024-dimensional vectors.
-	Model        string `json:"model"`
-	Name         string `json:"name"`
-	ProviderType string `json:"provider_type"`
-
-	// QueryPrefix Optional instruction prefix prepended to search queries before embedding. Defaults to empty (no prefix) when omitted.
-	QueryPrefix *string `json:"query_prefix,omitempty"`
-
-	// RequestTimeoutSeconds Optional timeout, in seconds, for one embeddings request; defaults to 30 when omitted. Raise it for slow or CPU-only providers.
-	RequestTimeoutSeconds *int `json:"request_timeout_seconds,omitempty"`
 }
 
 // CreateFeedItemReplyRequest defines model for CreateFeedItemReplyRequest.
@@ -10068,30 +9917,6 @@ type EmbeddingProvider struct {
 
 // EmbeddingProviderArrayResponse defines model for EmbeddingProviderArrayResponse.
 type EmbeddingProviderArrayResponse = []EmbeddingProviderResponse
-
-// EmbeddingProviderCopyActivation What the copy did to the destination team's SEARCH behaviour (#831).
-//
-// A copy is always written `is_default: false`, but that is not the same as inert. The active provider is resolved as "the default-flagged one, else the most recently updated one", so a non-default copy silently becomes the team's active provider whenever the destination has no default set — and every resource already embedded with the previous model stops being comparable to new queries, with no error anywhere. This object reports that verdict so a client can warn before, or explain after.
-type EmbeddingProviderCopyActivation struct {
-	// BecomesActive True when the copy is now the team's effective active embedding provider — the one that will generate every new document and query embedding.
-	BecomesActive bool `json:"becomes_active"`
-
-	// DisplacedEmbeddedResources How many of the destination team's resources are embedded with `displaced_model`. These are the vectors that stop matching new queries unless the team re-embeds. 0 when nothing was displaced.
-	DisplacedEmbeddedResources int64 `json:"displaced_embedded_resources"`
-
-	// DisplacedModel The embedding model that WAS active in the destination team before this copy, when the copy displaced it. Null when the copy did not become active, or when the team had no provider at all.
-	//
-	// It may equal the copy's own model: copying a provider that only differs in credentials or base URL displaces nothing meaningful, and the stored vectors stay valid.
-	DisplacedModel *string `json:"displaced_model"`
-
-	// EmbeddingsWiped True when the enqueued re-embed DELETED the team's stored vectors before regenerating them. Only ever true alongside `reprocess_enqueued`, and only when the copy became active with a different model from the one it displaced.
-	EmbeddingsWiped bool `json:"embeddings_wiped"`
-
-	// ReprocessEnqueued True when the request's `reprocess` flag actually started a background re-embed for the destination team.
-	//
-	// It reports what happened, not what was asked for: a re-embed already in flight for the team makes this false (the running one covers the work), and so does a failed wipe, which abandons the run rather than regenerating on top of stale vectors.
-	ReprocessEnqueued bool `json:"reprocess_enqueued"`
-}
 
 // EmbeddingProviderResponse defines model for EmbeddingProviderResponse.
 type EmbeddingProviderResponse struct {
@@ -10811,22 +10636,9 @@ type HealthResponse struct {
 
 // InvitationDetailsResponse Wrapper response for the get-invitation-by-token endpoint
 type InvitationDetailsResponse struct {
-	// Invitation An invitation to a team or to an organization, enriched with names and inviter
-	// details. `organization_id` is set only for an organization invitation; its
-	// `role` is then the role in the organization.
+	// Invitation An invitation to an organization, enriched with names and inviter details.
+	// `role` is the role in the organization.
 	Invitation InvitationResponse `json:"invitation"`
-}
-
-// InvitationDuplicateMembersError defines model for InvitationDuplicateMembersError.
-type InvitationDuplicateMembersError struct {
-	Code   string  `json:"code"`
-	Detail *string `json:"detail,omitempty"`
-
-	// DuplicateEmails The submitted emails that already belong to team members
-	DuplicateEmails *[]openapi_types.Email `json:"duplicate_emails,omitempty"`
-	Status          int                    `json:"status"`
-	Title           string                 `json:"title"`
-	Type            *string                `json:"type,omitempty"`
 }
 
 // InvitationPreview What the holder of an invitation link may see before signing in. It
@@ -10897,33 +10709,32 @@ type InvitationRegistration struct {
 	User   User               `json:"user"`
 }
 
-// InvitationResponse An invitation to a team or to an organization, enriched with names and inviter
-// details. `organization_id` is set only for an organization invitation; its
-// `role` is then the role in the organization.
+// InvitationResponse An invitation to an organization, enriched with names and inviter details.
+// `role` is the role in the organization.
 type InvitationResponse struct {
 	CreatedAt *time.Time `json:"created_at,omitempty"`
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	Id        *string    `json:"id,omitempty"`
 
-	// InvitedBy Information about the user who sent a team invitation
+	// InvitedBy Information about the user who sent an invitation
 	InvitedBy    *InviterInfo         `json:"invited_by,omitempty"`
 	InviteeEmail *openapi_types.Email `json:"invitee_email,omitempty"`
 
-	// OrganizationId The organization joined. Only set for an organization invitation.
+	// OrganizationId The organization joined.
 	OrganizationId *openapi_types.UUID `json:"organization_id,omitempty"`
 
-	// OrganizationName Name of the organization. Only set for an organization invitation.
+	// OrganizationName Name of the organization.
 	OrganizationName *string                   `json:"organization_name,omitempty"`
 	Role             *InvitationResponseRole   `json:"role,omitempty"`
 	Status           *InvitationResponseStatus `json:"status,omitempty"`
 
-	// TeamId The team. For an organization invitation, the first assigned team, or empty when it assigns none.
+	// TeamId The first assigned team, or empty when the invitation assigns none.
 	TeamId *string `json:"team_id,omitempty"`
 
-	// TeamName Name of that team. For an organization invitation without teams, the organization's name.
+	// TeamName Name of that team, or the organization's name when the invitation assigns none.
 	TeamName *string `json:"team_name,omitempty"`
 
-	// Teams The teams an organization invitation assigns, in order. Omitted when there are none.
+	// Teams The teams the invitation assigns, in order. Omitted when there are none.
 	Teams *[]InvitationTeam `json:"teams,omitempty"`
 
 	// Token Opaque invitation token used in invitation URLs
@@ -10936,16 +10747,13 @@ type InvitationResponseRole string
 // InvitationResponseStatus defines model for InvitationResponse.Status.
 type InvitationResponseStatus string
 
-// InvitationResponseList Bare list of team invitations returned by the list endpoint.
-type InvitationResponseList = []InvitationResponse
-
-// InvitationTeam A team an organization invitation assigns.
+// InvitationTeam A team the invitation assigns.
 type InvitationTeam struct {
 	Id   openapi_types.UUID `json:"id"`
 	Name string             `json:"name"`
 }
 
-// InviterInfo Information about the user who sent a team invitation
+// InviterInfo Information about the user who sent an invitation
 type InviterInfo struct {
 	Email *openapi_types.Email `json:"email,omitempty"`
 	Id    *string              `json:"id,omitempty"`
@@ -12935,17 +12743,6 @@ type SearchSummaryUsage struct {
 	PromptTokens int `json:"prompt_tokens"`
 }
 
-// SendInvitationsRequest Request body for sending team invitations (1–50 email addresses per request)
-type SendInvitationsRequest struct {
-	Emails []openapi_types.Email `json:"emails"`
-
-	// Role Role granted to invitees when they accept
-	Role SendInvitationsRequestRole `json:"role"`
-}
-
-// SendInvitationsRequestRole Role granted to invitees when they accept
-type SendInvitationsRequestRole string
-
 // SetupSessionResponse The setup session that was started. The session itself is the `vibexp_setup` cookie; this body only says when it ends.
 type SetupSessionResponse struct {
 	// ExpiresAt When the setup session stops being valid.
@@ -13129,7 +12926,7 @@ type Team struct {
 
 	// Permissions Exactly what `role` permits the requesting user to do in this team, expanded server-side from the role matrix (epic #220). Clients MUST gate their UI on these strings rather than re-deriving them from `role` — the matrix lives on the server and may change without a client release.
 	// Computed at read time for the requesting user, alongside `role`, and always present (an empty array means the role grants nothing). The values are stable API surface: renaming one is a breaking change, and they are kept byte-identical to the `internal/authz` constants by a drift test. Meanings:
-	// * `team.update` — change team name, slug or description. * `team.delete` — delete the team (owner and manager only). * `team.transfer` — transfer ownership to another member (owner only). * `team.settings.update` — change team-level configuration, such as search ranking. * `member.add` — add members of the organization to the team. * `member.invite` — invite new members by email (deprecated in favor of `member.add`). * `member.remove` — remove members from the team. * `member.role.update` — change a member's role. * `project.create` — create a project in the team. * `project.update` — update any project in the team. * `project.delete` — delete any project in the team. * `resource.create` — create a prompt, memory, artifact, blueprint or agent. * `resource.update.any` — update any resource, including other members'. * `resource.delete.own` — delete a resource the caller created. * `resource.delete.any` — delete a resource created by someone else. * `resource.unlock.any` — unlock a resource locked by someone else. * `feed.delete.any` — delete another member's feed post or reply (moderation).
+	// * `team.update` — change team name, slug or description. * `team.delete` — delete the team (owner and manager only). * `team.transfer` — transfer ownership to another member (owner only). * `team.settings.update` — change team-level configuration, such as search ranking. * `member.add` — add members of the organization to the team. * `member.remove` — remove members from the team. * `member.role.update` — change a member's role. * `project.create` — create a project in the team. * `project.update` — update any project in the team. * `project.delete` — delete any project in the team. * `resource.create` — create a prompt, memory, artifact, blueprint or agent. * `resource.update.any` — update any resource, including other members'. * `resource.delete.own` — delete a resource the caller created. * `resource.delete.any` — delete a resource created by someone else. * `resource.unlock.any` — unlock a resource locked by someone else. * `feed.delete.any` — delete another member's feed post or reply (moderation).
 	Permissions []TeamPermissions `json:"permissions"`
 
 	// Role The requesting user's role in this team: owner, admin, or member; or manager for an organization owner or admin who is not in the team, who may run the team but not see its content. Populated at runtime on every response that carries a team, including create (where the caller is by definition the owner). Not an enum constraint: older responses may still carry an empty string.
@@ -13794,32 +13591,6 @@ type UpdateBlueprintRequestType string
 type UpdateCommentRequest struct {
 	// Content New comment body (markdown, 1–10,000 characters)
 	Content string `json:"content"`
-}
-
-// UpdateEmbeddingProviderRequest defines model for UpdateEmbeddingProviderRequest.
-type UpdateEmbeddingProviderRequest struct {
-	ApiKey  *string `json:"api_key,omitempty"`
-	BaseUrl *string `json:"base_url,omitempty"`
-
-	// BatchSize Number of document chunks per embeddings request.
-	BatchSize     *int                    `json:"batch_size,omitempty"`
-	ChunkOverlap  *int                    `json:"chunk_overlap,omitempty"`
-	ChunkSize     *int                    `json:"chunk_size,omitempty"`
-	Concurrency   *int                    `json:"concurrency,omitempty"`
-	Configuration *map[string]interface{} `json:"configuration,omitempty"`
-
-	// DocumentPrefix Instruction prefix prepended to document chunks before embedding. Changing it triggers a team re-embed. Send an empty string to clear.
-	DocumentPrefix *string `json:"document_prefix,omitempty"`
-	IsDefault      *bool   `json:"is_default,omitempty"`
-	Model          *string `json:"model,omitempty"`
-	Name           *string `json:"name,omitempty"`
-	ProviderType   *string `json:"provider_type,omitempty"`
-
-	// QueryPrefix Instruction prefix prepended to search queries before embedding. Send an empty string to clear a previously configured prefix.
-	QueryPrefix *string `json:"query_prefix,omitempty"`
-
-	// RequestTimeoutSeconds Timeout, in seconds, for one embeddings request.
-	RequestTimeoutSeconds *int `json:"request_timeout_seconds,omitempty"`
 }
 
 // UpdateFeedRequest defines model for UpdateFeedRequest.
@@ -16514,9 +16285,6 @@ type CreateTeamJSONRequestBody = CreateTeamRequest
 // UpdateTeamJSONRequestBody defines body for UpdateTeam for application/json ContentType.
 type UpdateTeamJSONRequestBody = UpdateTeamRequest
 
-// SendTeamInvitationsJSONRequestBody defines body for SendTeamInvitations for application/json ContentType.
-type SendTeamInvitationsJSONRequestBody = SendInvitationsRequest
-
 // AddTeamMembersJSONRequestBody defines body for AddTeamMembers for application/json ContentType.
 type AddTeamMembersJSONRequestBody = AddTeamMembersRequest
 
@@ -16588,15 +16356,6 @@ type UpsertTeamEmailProviderJSONRequestBody = UpsertTeamEmailProviderRequest
 
 // TestTeamEmailProviderJSONRequestBody defines body for TestTeamEmailProvider for application/json ContentType.
 type TestTeamEmailProviderJSONRequestBody = UpsertTeamEmailProviderRequest
-
-// CreateEmbeddingProviderJSONRequestBody defines body for CreateEmbeddingProvider for application/json ContentType.
-type CreateEmbeddingProviderJSONRequestBody = CreateEmbeddingProviderRequest
-
-// ValidateEmbeddingProviderJSONRequestBody defines body for ValidateEmbeddingProvider for application/json ContentType.
-type ValidateEmbeddingProviderJSONRequestBody = ValidateEmbeddingProviderRequest
-
-// UpdateEmbeddingProviderJSONRequestBody defines body for UpdateEmbeddingProvider for application/json ContentType.
-type UpdateEmbeddingProviderJSONRequestBody = UpdateEmbeddingProviderRequest
 
 // CreateFeedItemReplyJSONRequestBody defines body for CreateFeedItemReply for application/json ContentType.
 type CreateFeedItemReplyJSONRequestBody = CreateFeedItemReplyRequest
@@ -16688,18 +16447,6 @@ type UpsertTeamEmailProviderSettingsJSONRequestBody = UpsertTeamEmailProviderReq
 // TestTeamEmailProviderSettingsJSONRequestBody defines body for TestTeamEmailProviderSettings for application/json ContentType.
 type TestTeamEmailProviderSettingsJSONRequestBody = UpsertTeamEmailProviderRequest
 
-// CreateEmbeddingProviderSettingsJSONRequestBody defines body for CreateEmbeddingProviderSettings for application/json ContentType.
-type CreateEmbeddingProviderSettingsJSONRequestBody = CreateEmbeddingProviderRequest
-
-// CopyEmbeddingProviderFromTeamJSONRequestBody defines body for CopyEmbeddingProviderFromTeam for application/json ContentType.
-type CopyEmbeddingProviderFromTeamJSONRequestBody = CopyEmbeddingProviderRequest
-
-// ValidateEmbeddingProviderSettingsJSONRequestBody defines body for ValidateEmbeddingProviderSettings for application/json ContentType.
-type ValidateEmbeddingProviderSettingsJSONRequestBody = ValidateEmbeddingProviderRequest
-
-// UpdateEmbeddingProviderSettingsJSONRequestBody defines body for UpdateEmbeddingProviderSettings for application/json ContentType.
-type UpdateEmbeddingProviderSettingsJSONRequestBody = UpdateEmbeddingProviderRequest
-
 // UpdateTeamFreshnessSettingsJSONRequestBody defines body for UpdateTeamFreshnessSettings for application/json ContentType.
 type UpdateTeamFreshnessSettingsJSONRequestBody = UpdateTeamFreshnessSettingsRequest
 
@@ -16711,9 +16458,6 @@ type UpdateGitHubAppConfigSettingsJSONRequestBody = UpdateGitHubAppConfigRequest
 
 // CreateModelProviderSettingsJSONRequestBody defines body for CreateModelProviderSettings for application/json ContentType.
 type CreateModelProviderSettingsJSONRequestBody = CreateModelProviderRequest
-
-// CopyModelProviderFromTeamJSONRequestBody defines body for CopyModelProviderFromTeam for application/json ContentType.
-type CopyModelProviderFromTeamJSONRequestBody = CopyModelProviderRequest
 
 // ListProviderModelsSettingsJSONRequestBody defines body for ListProviderModelsSettings for application/json ContentType.
 type ListProviderModelsSettingsJSONRequestBody = ListProviderModelsRequest

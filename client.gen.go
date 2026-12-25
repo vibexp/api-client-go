@@ -869,17 +869,6 @@ type ClientInterface interface {
 	// GetTeamFeedCreationMetrics request
 	GetTeamFeedCreationMetrics(ctx context.Context, id openapi_types.UUID, params *GetTeamFeedCreationMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListTeamInvitations request
-	ListTeamInvitations(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendTeamInvitationsWithBody request with any body
-	SendTeamInvitationsWithBody(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	SendTeamInvitations(ctx context.Context, id openapi_types.UUID, body SendTeamInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// RevokeTeamInvitation request
-	RevokeTeamInvitation(ctx context.Context, id openapi_types.UUID, invitationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetTeamMembers request
 	GetTeamMembers(ctx context.Context, id openapi_types.UUID, params *GetTeamMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -1146,29 +1135,11 @@ type ClientInterface interface {
 	// ListEmbeddingProviders request
 	ListEmbeddingProviders(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateEmbeddingProviderWithBody request with any body
-	CreateEmbeddingProviderWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	CreateEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetEmbeddingCoverage request
 	GetEmbeddingCoverage(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ValidateEmbeddingProviderWithBody request with any body
-	ValidateEmbeddingProviderWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ValidateEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteEmbeddingProvider request
-	DeleteEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetEmbeddingProvider request
 	GetEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateEmbeddingProviderWithBody request with any body
-	UpdateEmbeddingProviderWithBody(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	UpdateEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReprocessEmbeddingProvider request
 	ReprocessEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1527,37 +1498,14 @@ type ClientInterface interface {
 	// ListEmbeddingProvidersSettings request
 	ListEmbeddingProvidersSettings(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateEmbeddingProviderSettingsWithBody request with any body
-	CreateEmbeddingProviderSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	CreateEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CopyEmbeddingProviderFromTeamWithBody request with any body
-	CopyEmbeddingProviderFromTeamWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	CopyEmbeddingProviderFromTeam(ctx context.Context, teamId openapi_types.UUID, body CopyEmbeddingProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetEmbeddingCoverageSettings request
 	GetEmbeddingCoverageSettings(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ClearEmbeddingsSettings request
 	ClearEmbeddingsSettings(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ValidateEmbeddingProviderSettingsWithBody request with any body
-	ValidateEmbeddingProviderSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ValidateEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteEmbeddingProviderSettings request
-	DeleteEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetEmbeddingProviderSettings request
 	GetEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateEmbeddingProviderSettingsWithBody request with any body
-	UpdateEmbeddingProviderSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	UpdateEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReprocessEmbeddingProviderSettings request
 	ReprocessEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1602,11 +1550,6 @@ type ClientInterface interface {
 	CreateModelProviderSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	CreateModelProviderSettings(ctx context.Context, teamId openapi_types.UUID, body CreateModelProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CopyModelProviderFromTeamWithBody request with any body
-	CopyModelProviderFromTeamWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	CopyModelProviderFromTeam(ctx context.Context, teamId openapi_types.UUID, body CopyModelProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListProviderModelsSettingsWithBody request with any body
 	ListProviderModelsSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -5045,54 +4988,6 @@ func (c *Client) GetTeamFeedCreationMetrics(ctx context.Context, id openapi_type
 	return c.Client.Do(req)
 }
 
-func (c *Client) ListTeamInvitations(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListTeamInvitationsRequest(c.Server, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) SendTeamInvitationsWithBody(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSendTeamInvitationsRequestWithBody(c.Server, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) SendTeamInvitations(ctx context.Context, id openapi_types.UUID, body SendTeamInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSendTeamInvitationsRequest(c.Server, id, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) RevokeTeamInvitation(ctx context.Context, id openapi_types.UUID, invitationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRevokeTeamInvitationRequest(c.Server, id, invitationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) GetTeamMembers(ctx context.Context, id openapi_types.UUID, params *GetTeamMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetTeamMembersRequest(c.Server, id, params)
 	if err != nil {
@@ -6245,30 +6140,6 @@ func (c *Client) ListEmbeddingProviders(ctx context.Context, teamId openapi_type
 	return c.Client.Do(req)
 }
 
-func (c *Client) CreateEmbeddingProviderWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateEmbeddingProviderRequestWithBody(c.Server, teamId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) CreateEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateEmbeddingProviderRequest(c.Server, teamId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) GetEmbeddingCoverage(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetEmbeddingCoverageRequest(c.Server, teamId)
 	if err != nil {
@@ -6281,68 +6152,8 @@ func (c *Client) GetEmbeddingCoverage(ctx context.Context, teamId openapi_types.
 	return c.Client.Do(req)
 }
 
-func (c *Client) ValidateEmbeddingProviderWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewValidateEmbeddingProviderRequestWithBody(c.Server, teamId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ValidateEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewValidateEmbeddingProviderRequest(c.Server, teamId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DeleteEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteEmbeddingProviderRequest(c.Server, teamId, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) GetEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetEmbeddingProviderRequest(c.Server, teamId, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) UpdateEmbeddingProviderWithBody(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateEmbeddingProviderRequestWithBody(c.Server, teamId, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) UpdateEmbeddingProvider(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateEmbeddingProviderRequest(c.Server, teamId, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -7901,54 +7712,6 @@ func (c *Client) ListEmbeddingProvidersSettings(ctx context.Context, teamId open
 	return c.Client.Do(req)
 }
 
-func (c *Client) CreateEmbeddingProviderSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateEmbeddingProviderSettingsRequestWithBody(c.Server, teamId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) CreateEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateEmbeddingProviderSettingsRequest(c.Server, teamId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) CopyEmbeddingProviderFromTeamWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCopyEmbeddingProviderFromTeamRequestWithBody(c.Server, teamId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) CopyEmbeddingProviderFromTeam(ctx context.Context, teamId openapi_types.UUID, body CopyEmbeddingProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCopyEmbeddingProviderFromTeamRequest(c.Server, teamId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) GetEmbeddingCoverageSettings(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetEmbeddingCoverageSettingsRequest(c.Server, teamId)
 	if err != nil {
@@ -7973,68 +7736,8 @@ func (c *Client) ClearEmbeddingsSettings(ctx context.Context, teamId openapi_typ
 	return c.Client.Do(req)
 }
 
-func (c *Client) ValidateEmbeddingProviderSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewValidateEmbeddingProviderSettingsRequestWithBody(c.Server, teamId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ValidateEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewValidateEmbeddingProviderSettingsRequest(c.Server, teamId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DeleteEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteEmbeddingProviderSettingsRequest(c.Server, teamId, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) GetEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetEmbeddingProviderSettingsRequest(c.Server, teamId, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) UpdateEmbeddingProviderSettingsWithBody(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateEmbeddingProviderSettingsRequestWithBody(c.Server, teamId, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) UpdateEmbeddingProviderSettings(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateEmbeddingProviderSettingsRequest(c.Server, teamId, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -8227,30 +7930,6 @@ func (c *Client) CreateModelProviderSettingsWithBody(ctx context.Context, teamId
 
 func (c *Client) CreateModelProviderSettings(ctx context.Context, teamId openapi_types.UUID, body CreateModelProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateModelProviderSettingsRequest(c.Server, teamId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) CopyModelProviderFromTeamWithBody(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCopyModelProviderFromTeamRequestWithBody(c.Server, teamId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) CopyModelProviderFromTeam(ctx context.Context, teamId openapi_types.UUID, body CopyModelProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCopyModelProviderFromTeamRequest(c.Server, teamId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -21325,128 +21004,6 @@ func NewGetTeamFeedCreationMetricsRequest(server string, id openapi_types.UUID, 
 	return req, nil
 }
 
-// NewListTeamInvitationsRequest generates requests for ListTeamInvitations
-func NewListTeamInvitationsRequest(server string, id openapi_types.UUID) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/teams/%s/invitations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewSendTeamInvitationsRequest calls the generic SendTeamInvitations builder with application/json body
-func NewSendTeamInvitationsRequest(server string, id openapi_types.UUID, body SendTeamInvitationsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSendTeamInvitationsRequestWithBody(server, id, "application/json", bodyReader)
-}
-
-// NewSendTeamInvitationsRequestWithBody generates requests for SendTeamInvitations with any type of body
-func NewSendTeamInvitationsRequestWithBody(server string, id openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/teams/%s/invitations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewRevokeTeamInvitationRequest generates requests for RevokeTeamInvitation
-func NewRevokeTeamInvitationRequest(server string, id openapi_types.UUID, invitationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "invitationId", invitationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/teams/%s/invitations/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetTeamMembersRequest generates requests for GetTeamMembers
 func NewGetTeamMembersRequest(server string, id openapi_types.UUID, params *GetTeamMembersParams) (*http.Request, error) {
 	var err error
@@ -25939,53 +25496,6 @@ func NewListEmbeddingProvidersRequest(server string, teamId openapi_types.UUID) 
 	return req, nil
 }
 
-// NewCreateEmbeddingProviderRequest calls the generic CreateEmbeddingProvider builder with application/json body
-func NewCreateEmbeddingProviderRequest(server string, teamId openapi_types.UUID, body CreateEmbeddingProviderJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateEmbeddingProviderRequestWithBody(server, teamId, "application/json", bodyReader)
-}
-
-// NewCreateEmbeddingProviderRequestWithBody generates requests for CreateEmbeddingProvider with any type of body
-func NewCreateEmbeddingProviderRequestWithBody(server string, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/embedding-providers", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
 // NewGetEmbeddingCoverageRequest generates requests for GetEmbeddingCoverage
 func NewGetEmbeddingCoverageRequest(server string, teamId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -26013,94 +25523,6 @@ func NewGetEmbeddingCoverageRequest(server string, teamId openapi_types.UUID) (*
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewValidateEmbeddingProviderRequest calls the generic ValidateEmbeddingProvider builder with application/json body
-func NewValidateEmbeddingProviderRequest(server string, teamId openapi_types.UUID, body ValidateEmbeddingProviderJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewValidateEmbeddingProviderRequestWithBody(server, teamId, "application/json", bodyReader)
-}
-
-// NewValidateEmbeddingProviderRequestWithBody generates requests for ValidateEmbeddingProvider with any type of body
-func NewValidateEmbeddingProviderRequestWithBody(server string, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/embedding-providers/validate", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDeleteEmbeddingProviderRequest generates requests for DeleteEmbeddingProvider
-func NewDeleteEmbeddingProviderRequest(server string, teamId openapi_types.UUID, id string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/embedding-providers/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -26145,60 +25567,6 @@ func NewGetEmbeddingProviderRequest(server string, teamId openapi_types.UUID, id
 	if err != nil {
 		return nil, err
 	}
-
-	return req, nil
-}
-
-// NewUpdateEmbeddingProviderRequest calls the generic UpdateEmbeddingProvider builder with application/json body
-func NewUpdateEmbeddingProviderRequest(server string, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateEmbeddingProviderRequestWithBody(server, teamId, id, "application/json", bodyReader)
-}
-
-// NewUpdateEmbeddingProviderRequestWithBody generates requests for UpdateEmbeddingProvider with any type of body
-func NewUpdateEmbeddingProviderRequestWithBody(server string, teamId openapi_types.UUID, id string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/embedding-providers/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -31390,100 +30758,6 @@ func NewListEmbeddingProvidersSettingsRequest(server string, teamId openapi_type
 	return req, nil
 }
 
-// NewCreateEmbeddingProviderSettingsRequest calls the generic CreateEmbeddingProviderSettings builder with application/json body
-func NewCreateEmbeddingProviderSettingsRequest(server string, teamId openapi_types.UUID, body CreateEmbeddingProviderSettingsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateEmbeddingProviderSettingsRequestWithBody(server, teamId, "application/json", bodyReader)
-}
-
-// NewCreateEmbeddingProviderSettingsRequestWithBody generates requests for CreateEmbeddingProviderSettings with any type of body
-func NewCreateEmbeddingProviderSettingsRequestWithBody(server string, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/settings/embedding-providers", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewCopyEmbeddingProviderFromTeamRequest calls the generic CopyEmbeddingProviderFromTeam builder with application/json body
-func NewCopyEmbeddingProviderFromTeamRequest(server string, teamId openapi_types.UUID, body CopyEmbeddingProviderFromTeamJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCopyEmbeddingProviderFromTeamRequestWithBody(server, teamId, "application/json", bodyReader)
-}
-
-// NewCopyEmbeddingProviderFromTeamRequestWithBody generates requests for CopyEmbeddingProviderFromTeam with any type of body
-func NewCopyEmbeddingProviderFromTeamRequestWithBody(server string, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/settings/embedding-providers/copy", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
 // NewGetEmbeddingCoverageSettingsRequest generates requests for GetEmbeddingCoverageSettings
 func NewGetEmbeddingCoverageSettingsRequest(server string, teamId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -31552,94 +30826,6 @@ func NewClearEmbeddingsSettingsRequest(server string, teamId openapi_types.UUID)
 	return req, nil
 }
 
-// NewValidateEmbeddingProviderSettingsRequest calls the generic ValidateEmbeddingProviderSettings builder with application/json body
-func NewValidateEmbeddingProviderSettingsRequest(server string, teamId openapi_types.UUID, body ValidateEmbeddingProviderSettingsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewValidateEmbeddingProviderSettingsRequestWithBody(server, teamId, "application/json", bodyReader)
-}
-
-// NewValidateEmbeddingProviderSettingsRequestWithBody generates requests for ValidateEmbeddingProviderSettings with any type of body
-func NewValidateEmbeddingProviderSettingsRequestWithBody(server string, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/settings/embedding-providers/validate", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDeleteEmbeddingProviderSettingsRequest generates requests for DeleteEmbeddingProviderSettings
-func NewDeleteEmbeddingProviderSettingsRequest(server string, teamId openapi_types.UUID, id string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/settings/embedding-providers/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetEmbeddingProviderSettingsRequest generates requests for GetEmbeddingProviderSettings
 func NewGetEmbeddingProviderSettingsRequest(server string, teamId openapi_types.UUID, id string) (*http.Request, error) {
 	var err error
@@ -31677,60 +30863,6 @@ func NewGetEmbeddingProviderSettingsRequest(server string, teamId openapi_types.
 	if err != nil {
 		return nil, err
 	}
-
-	return req, nil
-}
-
-// NewUpdateEmbeddingProviderSettingsRequest calls the generic UpdateEmbeddingProviderSettings builder with application/json body
-func NewUpdateEmbeddingProviderSettingsRequest(server string, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderSettingsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateEmbeddingProviderSettingsRequestWithBody(server, teamId, id, "application/json", bodyReader)
-}
-
-// NewUpdateEmbeddingProviderSettingsRequestWithBody generates requests for UpdateEmbeddingProviderSettings with any type of body
-func NewUpdateEmbeddingProviderSettingsRequestWithBody(server string, teamId openapi_types.UUID, id string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/settings/embedding-providers/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -32183,53 +31315,6 @@ func NewCreateModelProviderSettingsRequestWithBody(server string, teamId openapi
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/%s/settings/model-providers", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewCopyModelProviderFromTeamRequest calls the generic CopyModelProviderFromTeam builder with application/json body
-func NewCopyModelProviderFromTeamRequest(server string, teamId openapi_types.UUID, body CopyModelProviderFromTeamJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCopyModelProviderFromTeamRequestWithBody(server, teamId, "application/json", bodyReader)
-}
-
-// NewCopyModelProviderFromTeamRequestWithBody generates requests for CopyModelProviderFromTeam with any type of body
-func NewCopyModelProviderFromTeamRequestWithBody(server string, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/%s/settings/model-providers/copy", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -33961,17 +33046,6 @@ type ClientWithResponsesInterface interface {
 	// GetTeamFeedCreationMetricsWithResponse request
 	GetTeamFeedCreationMetricsWithResponse(ctx context.Context, id openapi_types.UUID, params *GetTeamFeedCreationMetricsParams, reqEditors ...RequestEditorFn) (*GetTeamFeedCreationMetricsHTTPResponse, error)
 
-	// ListTeamInvitationsWithResponse request
-	ListTeamInvitationsWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListTeamInvitationsHTTPResponse, error)
-
-	// SendTeamInvitationsWithBodyWithResponse request with any body
-	SendTeamInvitationsWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendTeamInvitationsHTTPResponse, error)
-
-	SendTeamInvitationsWithResponse(ctx context.Context, id openapi_types.UUID, body SendTeamInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*SendTeamInvitationsHTTPResponse, error)
-
-	// RevokeTeamInvitationWithResponse request
-	RevokeTeamInvitationWithResponse(ctx context.Context, id openapi_types.UUID, invitationId string, reqEditors ...RequestEditorFn) (*RevokeTeamInvitationHTTPResponse, error)
-
 	// GetTeamMembersWithResponse request
 	GetTeamMembersWithResponse(ctx context.Context, id openapi_types.UUID, params *GetTeamMembersParams, reqEditors ...RequestEditorFn) (*GetTeamMembersHTTPResponse, error)
 
@@ -34238,29 +33312,11 @@ type ClientWithResponsesInterface interface {
 	// ListEmbeddingProvidersWithResponse request
 	ListEmbeddingProvidersWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListEmbeddingProvidersHTTPResponse, error)
 
-	// CreateEmbeddingProviderWithBodyWithResponse request with any body
-	CreateEmbeddingProviderWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderHTTPResponse, error)
-
-	CreateEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderHTTPResponse, error)
-
 	// GetEmbeddingCoverageWithResponse request
 	GetEmbeddingCoverageWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetEmbeddingCoverageHTTPResponse, error)
 
-	// ValidateEmbeddingProviderWithBodyWithResponse request with any body
-	ValidateEmbeddingProviderWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderHTTPResponse, error)
-
-	ValidateEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderHTTPResponse, error)
-
-	// DeleteEmbeddingProviderWithResponse request
-	DeleteEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*DeleteEmbeddingProviderHTTPResponse, error)
-
 	// GetEmbeddingProviderWithResponse request
 	GetEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*GetEmbeddingProviderHTTPResponse, error)
-
-	// UpdateEmbeddingProviderWithBodyWithResponse request with any body
-	UpdateEmbeddingProviderWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderHTTPResponse, error)
-
-	UpdateEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderHTTPResponse, error)
 
 	// ReprocessEmbeddingProviderWithResponse request
 	ReprocessEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*ReprocessEmbeddingProviderHTTPResponse, error)
@@ -34619,37 +33675,14 @@ type ClientWithResponsesInterface interface {
 	// ListEmbeddingProvidersSettingsWithResponse request
 	ListEmbeddingProvidersSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListEmbeddingProvidersSettingsHTTPResponse, error)
 
-	// CreateEmbeddingProviderSettingsWithBodyWithResponse request with any body
-	CreateEmbeddingProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderSettingsHTTPResponse, error)
-
-	CreateEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderSettingsHTTPResponse, error)
-
-	// CopyEmbeddingProviderFromTeamWithBodyWithResponse request with any body
-	CopyEmbeddingProviderFromTeamWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyEmbeddingProviderFromTeamHTTPResponse, error)
-
-	CopyEmbeddingProviderFromTeamWithResponse(ctx context.Context, teamId openapi_types.UUID, body CopyEmbeddingProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyEmbeddingProviderFromTeamHTTPResponse, error)
-
 	// GetEmbeddingCoverageSettingsWithResponse request
 	GetEmbeddingCoverageSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetEmbeddingCoverageSettingsHTTPResponse, error)
 
 	// ClearEmbeddingsSettingsWithResponse request
 	ClearEmbeddingsSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ClearEmbeddingsSettingsHTTPResponse, error)
 
-	// ValidateEmbeddingProviderSettingsWithBodyWithResponse request with any body
-	ValidateEmbeddingProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderSettingsHTTPResponse, error)
-
-	ValidateEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderSettingsHTTPResponse, error)
-
-	// DeleteEmbeddingProviderSettingsWithResponse request
-	DeleteEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*DeleteEmbeddingProviderSettingsHTTPResponse, error)
-
 	// GetEmbeddingProviderSettingsWithResponse request
 	GetEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*GetEmbeddingProviderSettingsHTTPResponse, error)
-
-	// UpdateEmbeddingProviderSettingsWithBodyWithResponse request with any body
-	UpdateEmbeddingProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderSettingsHTTPResponse, error)
-
-	UpdateEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderSettingsHTTPResponse, error)
 
 	// ReprocessEmbeddingProviderSettingsWithResponse request
 	ReprocessEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*ReprocessEmbeddingProviderSettingsHTTPResponse, error)
@@ -34694,11 +33727,6 @@ type ClientWithResponsesInterface interface {
 	CreateModelProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateModelProviderSettingsHTTPResponse, error)
 
 	CreateModelProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, body CreateModelProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateModelProviderSettingsHTTPResponse, error)
-
-	// CopyModelProviderFromTeamWithBodyWithResponse request with any body
-	CopyModelProviderFromTeamWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyModelProviderFromTeamHTTPResponse, error)
-
-	CopyModelProviderFromTeamWithResponse(ctx context.Context, teamId openapi_types.UUID, body CopyModelProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyModelProviderFromTeamHTTPResponse, error)
 
 	// ListProviderModelsSettingsWithBodyWithResponse request with any body
 	ListProviderModelsSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListProviderModelsSettingsHTTPResponse, error)
@@ -38310,10 +37338,9 @@ type GetInvitationByTokenHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
 	JSON200                   *InvitationDetailsResponse
+	ApplicationproblemJSON400 *ErrorResponse
 	ApplicationproblemJSON401 *ErrorResponse
 	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON409 *ErrorResponse
-	ApplicationproblemJSON410 *ErrorResponse
 	ApplicationproblemJSON500 *ErrorResponse
 }
 
@@ -38349,8 +37376,6 @@ type AcceptInvitationHTTPResponse struct {
 	ApplicationproblemJSON401 *ErrorResponse
 	ApplicationproblemJSON403 *ErrorResponse
 	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON409 *ErrorResponse
-	ApplicationproblemJSON410 *ErrorResponse
 	ApplicationproblemJSON500 *ErrorResponse
 }
 
@@ -42175,109 +41200,6 @@ func (r GetTeamFeedCreationMetricsHTTPResponse) ContentType() string {
 	return ""
 }
 
-type ListTeamInvitationsHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *InvitationResponseList
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r ListTeamInvitationsHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ListTeamInvitationsHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r ListTeamInvitationsHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type SendTeamInvitationsHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON201                   *InvitationResponseList
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON409 *InvitationDuplicateMembersError
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r SendTeamInvitationsHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r SendTeamInvitationsHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r SendTeamInvitationsHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type RevokeTeamInvitationHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON409 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r RevokeTeamInvitationHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r RevokeTeamInvitationHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r RevokeTeamInvitationHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetTeamMembersHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -44789,41 +43711,6 @@ func (r ListEmbeddingProvidersHTTPResponse) ContentType() string {
 	return ""
 }
 
-type CreateEmbeddingProviderHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *EmbeddingProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON409 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r CreateEmbeddingProviderHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CreateEmbeddingProviderHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r CreateEmbeddingProviderHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetEmbeddingCoverageHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -44850,74 +43737,6 @@ func (r GetEmbeddingCoverageHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetEmbeddingCoverageHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type ValidateEmbeddingProviderHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *ValidateEmbeddingProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r ValidateEmbeddingProviderHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ValidateEmbeddingProviderHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r ValidateEmbeddingProviderHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type DeleteEmbeddingProviderHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DeleteEmbeddingProviderHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DeleteEmbeddingProviderHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteEmbeddingProviderHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -44951,41 +43770,6 @@ func (r GetEmbeddingProviderHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetEmbeddingProviderHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type UpdateEmbeddingProviderHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *EmbeddingProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r UpdateEmbeddingProviderHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r UpdateEmbeddingProviderHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r UpdateEmbeddingProviderHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -48340,77 +47124,6 @@ func (r ListEmbeddingProvidersSettingsHTTPResponse) ContentType() string {
 	return ""
 }
 
-type CreateEmbeddingProviderSettingsHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *EmbeddingProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON409 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r CreateEmbeddingProviderSettingsHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CreateEmbeddingProviderSettingsHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r CreateEmbeddingProviderSettingsHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type CopyEmbeddingProviderFromTeamHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *CopyEmbeddingProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON409 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r CopyEmbeddingProviderFromTeamHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CopyEmbeddingProviderFromTeamHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r CopyEmbeddingProviderFromTeamHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetEmbeddingCoverageSettingsHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -48476,74 +47189,6 @@ func (r ClearEmbeddingsSettingsHTTPResponse) ContentType() string {
 	return ""
 }
 
-type ValidateEmbeddingProviderSettingsHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *ValidateEmbeddingProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r ValidateEmbeddingProviderSettingsHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ValidateEmbeddingProviderSettingsHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r ValidateEmbeddingProviderSettingsHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type DeleteEmbeddingProviderSettingsHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DeleteEmbeddingProviderSettingsHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DeleteEmbeddingProviderSettingsHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteEmbeddingProviderSettingsHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetEmbeddingProviderSettingsHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -48571,41 +47216,6 @@ func (r GetEmbeddingProviderSettingsHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetEmbeddingProviderSettingsHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type UpdateEmbeddingProviderSettingsHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *EmbeddingProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r UpdateEmbeddingProviderSettingsHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r UpdateEmbeddingProviderSettingsHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r UpdateEmbeddingProviderSettingsHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -49006,42 +47616,6 @@ func (r CreateModelProviderSettingsHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateModelProviderSettingsHTTPResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type CopyModelProviderFromTeamHTTPResponse struct {
-	Body                      []byte
-	HTTPResponse              *http.Response
-	JSON200                   *ModelProviderResponse
-	ApplicationproblemJSON400 *ErrorResponse
-	ApplicationproblemJSON401 *ErrorResponse
-	ApplicationproblemJSON403 *ErrorResponse
-	ApplicationproblemJSON404 *ErrorResponse
-	ApplicationproblemJSON409 *ErrorResponse
-	ApplicationproblemJSON500 *ErrorResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r CopyModelProviderFromTeamHTTPResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CopyModelProviderFromTeamHTTPResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r CopyModelProviderFromTeamHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -52183,41 +50757,6 @@ func (c *ClientWithResponses) GetTeamFeedCreationMetricsWithResponse(ctx context
 	return ParseGetTeamFeedCreationMetricsHTTPResponse(rsp)
 }
 
-// ListTeamInvitationsWithResponse request returning *ListTeamInvitationsHTTPResponse
-func (c *ClientWithResponses) ListTeamInvitationsWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListTeamInvitationsHTTPResponse, error) {
-	rsp, err := c.ListTeamInvitations(ctx, id, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseListTeamInvitationsHTTPResponse(rsp)
-}
-
-// SendTeamInvitationsWithBodyWithResponse request with arbitrary body returning *SendTeamInvitationsHTTPResponse
-func (c *ClientWithResponses) SendTeamInvitationsWithBodyWithResponse(ctx context.Context, id openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendTeamInvitationsHTTPResponse, error) {
-	rsp, err := c.SendTeamInvitationsWithBody(ctx, id, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSendTeamInvitationsHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) SendTeamInvitationsWithResponse(ctx context.Context, id openapi_types.UUID, body SendTeamInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*SendTeamInvitationsHTTPResponse, error) {
-	rsp, err := c.SendTeamInvitations(ctx, id, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSendTeamInvitationsHTTPResponse(rsp)
-}
-
-// RevokeTeamInvitationWithResponse request returning *RevokeTeamInvitationHTTPResponse
-func (c *ClientWithResponses) RevokeTeamInvitationWithResponse(ctx context.Context, id openapi_types.UUID, invitationId string, reqEditors ...RequestEditorFn) (*RevokeTeamInvitationHTTPResponse, error) {
-	rsp, err := c.RevokeTeamInvitation(ctx, id, invitationId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseRevokeTeamInvitationHTTPResponse(rsp)
-}
-
 // GetTeamMembersWithResponse request returning *GetTeamMembersHTTPResponse
 func (c *ClientWithResponses) GetTeamMembersWithResponse(ctx context.Context, id openapi_types.UUID, params *GetTeamMembersParams, reqEditors ...RequestEditorFn) (*GetTeamMembersHTTPResponse, error) {
 	rsp, err := c.GetTeamMembers(ctx, id, params, reqEditors...)
@@ -53060,23 +51599,6 @@ func (c *ClientWithResponses) ListEmbeddingProvidersWithResponse(ctx context.Con
 	return ParseListEmbeddingProvidersHTTPResponse(rsp)
 }
 
-// CreateEmbeddingProviderWithBodyWithResponse request with arbitrary body returning *CreateEmbeddingProviderHTTPResponse
-func (c *ClientWithResponses) CreateEmbeddingProviderWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderHTTPResponse, error) {
-	rsp, err := c.CreateEmbeddingProviderWithBody(ctx, teamId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateEmbeddingProviderHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) CreateEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderHTTPResponse, error) {
-	rsp, err := c.CreateEmbeddingProvider(ctx, teamId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateEmbeddingProviderHTTPResponse(rsp)
-}
-
 // GetEmbeddingCoverageWithResponse request returning *GetEmbeddingCoverageHTTPResponse
 func (c *ClientWithResponses) GetEmbeddingCoverageWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetEmbeddingCoverageHTTPResponse, error) {
 	rsp, err := c.GetEmbeddingCoverage(ctx, teamId, reqEditors...)
@@ -53086,32 +51608,6 @@ func (c *ClientWithResponses) GetEmbeddingCoverageWithResponse(ctx context.Conte
 	return ParseGetEmbeddingCoverageHTTPResponse(rsp)
 }
 
-// ValidateEmbeddingProviderWithBodyWithResponse request with arbitrary body returning *ValidateEmbeddingProviderHTTPResponse
-func (c *ClientWithResponses) ValidateEmbeddingProviderWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderHTTPResponse, error) {
-	rsp, err := c.ValidateEmbeddingProviderWithBody(ctx, teamId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseValidateEmbeddingProviderHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) ValidateEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderHTTPResponse, error) {
-	rsp, err := c.ValidateEmbeddingProvider(ctx, teamId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseValidateEmbeddingProviderHTTPResponse(rsp)
-}
-
-// DeleteEmbeddingProviderWithResponse request returning *DeleteEmbeddingProviderHTTPResponse
-func (c *ClientWithResponses) DeleteEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*DeleteEmbeddingProviderHTTPResponse, error) {
-	rsp, err := c.DeleteEmbeddingProvider(ctx, teamId, id, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDeleteEmbeddingProviderHTTPResponse(rsp)
-}
-
 // GetEmbeddingProviderWithResponse request returning *GetEmbeddingProviderHTTPResponse
 func (c *ClientWithResponses) GetEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*GetEmbeddingProviderHTTPResponse, error) {
 	rsp, err := c.GetEmbeddingProvider(ctx, teamId, id, reqEditors...)
@@ -53119,23 +51615,6 @@ func (c *ClientWithResponses) GetEmbeddingProviderWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseGetEmbeddingProviderHTTPResponse(rsp)
-}
-
-// UpdateEmbeddingProviderWithBodyWithResponse request with arbitrary body returning *UpdateEmbeddingProviderHTTPResponse
-func (c *ClientWithResponses) UpdateEmbeddingProviderWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderHTTPResponse, error) {
-	rsp, err := c.UpdateEmbeddingProviderWithBody(ctx, teamId, id, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseUpdateEmbeddingProviderHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) UpdateEmbeddingProviderWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderHTTPResponse, error) {
-	rsp, err := c.UpdateEmbeddingProvider(ctx, teamId, id, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseUpdateEmbeddingProviderHTTPResponse(rsp)
 }
 
 // ReprocessEmbeddingProviderWithResponse request returning *ReprocessEmbeddingProviderHTTPResponse
@@ -54269,40 +52748,6 @@ func (c *ClientWithResponses) ListEmbeddingProvidersSettingsWithResponse(ctx con
 	return ParseListEmbeddingProvidersSettingsHTTPResponse(rsp)
 }
 
-// CreateEmbeddingProviderSettingsWithBodyWithResponse request with arbitrary body returning *CreateEmbeddingProviderSettingsHTTPResponse
-func (c *ClientWithResponses) CreateEmbeddingProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderSettingsHTTPResponse, error) {
-	rsp, err := c.CreateEmbeddingProviderSettingsWithBody(ctx, teamId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateEmbeddingProviderSettingsHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) CreateEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, body CreateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateEmbeddingProviderSettingsHTTPResponse, error) {
-	rsp, err := c.CreateEmbeddingProviderSettings(ctx, teamId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateEmbeddingProviderSettingsHTTPResponse(rsp)
-}
-
-// CopyEmbeddingProviderFromTeamWithBodyWithResponse request with arbitrary body returning *CopyEmbeddingProviderFromTeamHTTPResponse
-func (c *ClientWithResponses) CopyEmbeddingProviderFromTeamWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyEmbeddingProviderFromTeamHTTPResponse, error) {
-	rsp, err := c.CopyEmbeddingProviderFromTeamWithBody(ctx, teamId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCopyEmbeddingProviderFromTeamHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) CopyEmbeddingProviderFromTeamWithResponse(ctx context.Context, teamId openapi_types.UUID, body CopyEmbeddingProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyEmbeddingProviderFromTeamHTTPResponse, error) {
-	rsp, err := c.CopyEmbeddingProviderFromTeam(ctx, teamId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCopyEmbeddingProviderFromTeamHTTPResponse(rsp)
-}
-
 // GetEmbeddingCoverageSettingsWithResponse request returning *GetEmbeddingCoverageSettingsHTTPResponse
 func (c *ClientWithResponses) GetEmbeddingCoverageSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetEmbeddingCoverageSettingsHTTPResponse, error) {
 	rsp, err := c.GetEmbeddingCoverageSettings(ctx, teamId, reqEditors...)
@@ -54321,32 +52766,6 @@ func (c *ClientWithResponses) ClearEmbeddingsSettingsWithResponse(ctx context.Co
 	return ParseClearEmbeddingsSettingsHTTPResponse(rsp)
 }
 
-// ValidateEmbeddingProviderSettingsWithBodyWithResponse request with arbitrary body returning *ValidateEmbeddingProviderSettingsHTTPResponse
-func (c *ClientWithResponses) ValidateEmbeddingProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderSettingsHTTPResponse, error) {
-	rsp, err := c.ValidateEmbeddingProviderSettingsWithBody(ctx, teamId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseValidateEmbeddingProviderSettingsHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) ValidateEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, body ValidateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateEmbeddingProviderSettingsHTTPResponse, error) {
-	rsp, err := c.ValidateEmbeddingProviderSettings(ctx, teamId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseValidateEmbeddingProviderSettingsHTTPResponse(rsp)
-}
-
-// DeleteEmbeddingProviderSettingsWithResponse request returning *DeleteEmbeddingProviderSettingsHTTPResponse
-func (c *ClientWithResponses) DeleteEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*DeleteEmbeddingProviderSettingsHTTPResponse, error) {
-	rsp, err := c.DeleteEmbeddingProviderSettings(ctx, teamId, id, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDeleteEmbeddingProviderSettingsHTTPResponse(rsp)
-}
-
 // GetEmbeddingProviderSettingsWithResponse request returning *GetEmbeddingProviderSettingsHTTPResponse
 func (c *ClientWithResponses) GetEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, reqEditors ...RequestEditorFn) (*GetEmbeddingProviderSettingsHTTPResponse, error) {
 	rsp, err := c.GetEmbeddingProviderSettings(ctx, teamId, id, reqEditors...)
@@ -54354,23 +52773,6 @@ func (c *ClientWithResponses) GetEmbeddingProviderSettingsWithResponse(ctx conte
 		return nil, err
 	}
 	return ParseGetEmbeddingProviderSettingsHTTPResponse(rsp)
-}
-
-// UpdateEmbeddingProviderSettingsWithBodyWithResponse request with arbitrary body returning *UpdateEmbeddingProviderSettingsHTTPResponse
-func (c *ClientWithResponses) UpdateEmbeddingProviderSettingsWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderSettingsHTTPResponse, error) {
-	rsp, err := c.UpdateEmbeddingProviderSettingsWithBody(ctx, teamId, id, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseUpdateEmbeddingProviderSettingsHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) UpdateEmbeddingProviderSettingsWithResponse(ctx context.Context, teamId openapi_types.UUID, id string, body UpdateEmbeddingProviderSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateEmbeddingProviderSettingsHTTPResponse, error) {
-	rsp, err := c.UpdateEmbeddingProviderSettings(ctx, teamId, id, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseUpdateEmbeddingProviderSettingsHTTPResponse(rsp)
 }
 
 // ReprocessEmbeddingProviderSettingsWithResponse request returning *ReprocessEmbeddingProviderSettingsHTTPResponse
@@ -54511,23 +52913,6 @@ func (c *ClientWithResponses) CreateModelProviderSettingsWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseCreateModelProviderSettingsHTTPResponse(rsp)
-}
-
-// CopyModelProviderFromTeamWithBodyWithResponse request with arbitrary body returning *CopyModelProviderFromTeamHTTPResponse
-func (c *ClientWithResponses) CopyModelProviderFromTeamWithBodyWithResponse(ctx context.Context, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyModelProviderFromTeamHTTPResponse, error) {
-	rsp, err := c.CopyModelProviderFromTeamWithBody(ctx, teamId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCopyModelProviderFromTeamHTTPResponse(rsp)
-}
-
-func (c *ClientWithResponses) CopyModelProviderFromTeamWithResponse(ctx context.Context, teamId openapi_types.UUID, body CopyModelProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyModelProviderFromTeamHTTPResponse, error) {
-	rsp, err := c.CopyModelProviderFromTeam(ctx, teamId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCopyModelProviderFromTeamHTTPResponse(rsp)
 }
 
 // ListProviderModelsSettingsWithBodyWithResponse request with arbitrary body returning *ListProviderModelsSettingsHTTPResponse
@@ -59810,6 +58195,13 @@ func ParseGetInvitationByTokenHTTPResponse(rsp *http.Response) (*GetInvitationBy
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -59823,20 +58215,6 @@ func ParseGetInvitationByTokenHTTPResponse(rsp *http.Response) (*GetInvitationBy
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON410 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
@@ -59898,20 +58276,6 @@ func ParseAcceptInvitationHTTPResponse(rsp *http.Response) (*AcceptInvitationHTT
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON410 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
@@ -66264,175 +64628,6 @@ func ParseGetTeamFeedCreationMetricsHTTPResponse(rsp *http.Response) (*GetTeamFe
 	return response, nil
 }
 
-// ParseListTeamInvitationsHTTPResponse parses an HTTP response from a ListTeamInvitationsWithResponse call
-func ParseListTeamInvitationsHTTPResponse(rsp *http.Response) (*ListTeamInvitationsHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ListTeamInvitationsHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest InvitationResponseList
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseSendTeamInvitationsHTTPResponse parses an HTTP response from a SendTeamInvitationsWithResponse call
-func ParseSendTeamInvitationsHTTPResponse(rsp *http.Response) (*SendTeamInvitationsHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &SendTeamInvitationsHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest InvitationResponseList
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest InvitationDuplicateMembersError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseRevokeTeamInvitationHTTPResponse parses an HTTP response from a RevokeTeamInvitationWithResponse call
-func ParseRevokeTeamInvitationHTTPResponse(rsp *http.Response) (*RevokeTeamInvitationHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &RevokeTeamInvitationHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetTeamMembersHTTPResponse parses an HTTP response from a GetTeamMembersWithResponse call
 func ParseGetTeamMembersHTTPResponse(rsp *http.Response) (*GetTeamMembersHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -70394,67 +68589,6 @@ func ParseListEmbeddingProvidersHTTPResponse(rsp *http.Response) (*ListEmbedding
 	return response, nil
 }
 
-// ParseCreateEmbeddingProviderHTTPResponse parses an HTTP response from a CreateEmbeddingProviderWithResponse call
-func ParseCreateEmbeddingProviderHTTPResponse(rsp *http.Response) (*CreateEmbeddingProviderHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CreateEmbeddingProviderHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest EmbeddingProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetEmbeddingCoverageHTTPResponse parses an HTTP response from a GetEmbeddingCoverageWithResponse call
 func ParseGetEmbeddingCoverageHTTPResponse(rsp *http.Response) (*GetEmbeddingCoverageHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -70495,114 +68629,6 @@ func ParseGetEmbeddingCoverageHTTPResponse(rsp *http.Response) (*GetEmbeddingCov
 	return response, nil
 }
 
-// ParseValidateEmbeddingProviderHTTPResponse parses an HTTP response from a ValidateEmbeddingProviderWithResponse call
-func ParseValidateEmbeddingProviderHTTPResponse(rsp *http.Response) (*ValidateEmbeddingProviderHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ValidateEmbeddingProviderHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ValidateEmbeddingProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDeleteEmbeddingProviderHTTPResponse parses an HTTP response from a DeleteEmbeddingProviderWithResponse call
-func ParseDeleteEmbeddingProviderHTTPResponse(rsp *http.Response) (*DeleteEmbeddingProviderHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeleteEmbeddingProviderHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetEmbeddingProviderHTTPResponse parses an HTTP response from a GetEmbeddingProviderWithResponse call
 func ParseGetEmbeddingProviderHTTPResponse(rsp *http.Response) (*GetEmbeddingProviderHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -70630,67 +68656,6 @@ func ParseGetEmbeddingProviderHTTPResponse(rsp *http.Response) (*GetEmbeddingPro
 			return nil, err
 		}
 		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseUpdateEmbeddingProviderHTTPResponse parses an HTTP response from a UpdateEmbeddingProviderWithResponse call
-func ParseUpdateEmbeddingProviderHTTPResponse(rsp *http.Response) (*UpdateEmbeddingProviderHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &UpdateEmbeddingProviderHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest EmbeddingProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -75931,135 +73896,6 @@ func ParseListEmbeddingProvidersSettingsHTTPResponse(rsp *http.Response) (*ListE
 	return response, nil
 }
 
-// ParseCreateEmbeddingProviderSettingsHTTPResponse parses an HTTP response from a CreateEmbeddingProviderSettingsWithResponse call
-func ParseCreateEmbeddingProviderSettingsHTTPResponse(rsp *http.Response) (*CreateEmbeddingProviderSettingsHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CreateEmbeddingProviderSettingsHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest EmbeddingProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseCopyEmbeddingProviderFromTeamHTTPResponse parses an HTTP response from a CopyEmbeddingProviderFromTeamWithResponse call
-func ParseCopyEmbeddingProviderFromTeamHTTPResponse(rsp *http.Response) (*CopyEmbeddingProviderFromTeamHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CopyEmbeddingProviderFromTeamHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest CopyEmbeddingProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetEmbeddingCoverageSettingsHTTPResponse parses an HTTP response from a GetEmbeddingCoverageSettingsWithResponse call
 func ParseGetEmbeddingCoverageSettingsHTTPResponse(rsp *http.Response) (*GetEmbeddingCoverageSettingsHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -76147,114 +73983,6 @@ func ParseClearEmbeddingsSettingsHTTPResponse(rsp *http.Response) (*ClearEmbeddi
 	return response, nil
 }
 
-// ParseValidateEmbeddingProviderSettingsHTTPResponse parses an HTTP response from a ValidateEmbeddingProviderSettingsWithResponse call
-func ParseValidateEmbeddingProviderSettingsHTTPResponse(rsp *http.Response) (*ValidateEmbeddingProviderSettingsHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ValidateEmbeddingProviderSettingsHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ValidateEmbeddingProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDeleteEmbeddingProviderSettingsHTTPResponse parses an HTTP response from a DeleteEmbeddingProviderSettingsWithResponse call
-func ParseDeleteEmbeddingProviderSettingsHTTPResponse(rsp *http.Response) (*DeleteEmbeddingProviderSettingsHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeleteEmbeddingProviderSettingsHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetEmbeddingProviderSettingsHTTPResponse parses an HTTP response from a GetEmbeddingProviderSettingsWithResponse call
 func ParseGetEmbeddingProviderSettingsHTTPResponse(rsp *http.Response) (*GetEmbeddingProviderSettingsHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -76282,67 +74010,6 @@ func ParseGetEmbeddingProviderSettingsHTTPResponse(rsp *http.Response) (*GetEmbe
 			return nil, err
 		}
 		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseUpdateEmbeddingProviderSettingsHTTPResponse parses an HTTP response from a UpdateEmbeddingProviderSettingsWithResponse call
-func ParseUpdateEmbeddingProviderSettingsHTTPResponse(rsp *http.Response) (*UpdateEmbeddingProviderSettingsHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &UpdateEmbeddingProviderSettingsHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest EmbeddingProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -76935,74 +74602,6 @@ func ParseCreateModelProviderSettingsHTTPResponse(rsp *http.Response) (*CreateMo
 			return nil, err
 		}
 		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseCopyModelProviderFromTeamHTTPResponse parses an HTTP response from a CopyModelProviderFromTeamWithResponse call
-func ParseCopyModelProviderFromTeamHTTPResponse(rsp *http.Response) (*CopyModelProviderFromTeamHTTPResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CopyModelProviderFromTeamHTTPResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ModelProviderResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest ErrorResponse
