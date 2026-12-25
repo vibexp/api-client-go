@@ -15518,10 +15518,10 @@ type ListAgentExecutionsParams struct {
 	// Status Filter by execution status
 	Status *string `form:"status,omitempty" json:"status,omitempty"`
 
-	// DateFrom Filter executions started on or after this date
+	// DateFrom Filter executions started on or after this date. A date (YYYY-MM-DD, taken as the start of that day) or an RFC 3339 time. Anything else answers 400.
 	DateFrom *string `form:"date_from,omitempty" json:"date_from,omitempty"`
 
-	// DateTo Filter executions started on or before this date
+	// DateTo Filter executions started on or before this date. A date (YYYY-MM-DD, taken as the start of that day) or an RFC 3339 time. Anything else answers 400.
 	DateTo *string `form:"date_to,omitempty" json:"date_to,omitempty"`
 
 	// Page Page number
