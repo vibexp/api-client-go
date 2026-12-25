@@ -4410,6 +4410,105 @@ func (e GetOrganizationMemberResourceCreationMetricsParamsGranularity) Valid() b
 	}
 }
 
+// Defines values for ListOrganizationProjectsParamsSortBy.
+const (
+	ListOrganizationProjectsParamsSortByArtifactCount         ListOrganizationProjectsParamsSortBy = "artifact_count"
+	ListOrganizationProjectsParamsSortByBlueprintCount        ListOrganizationProjectsParamsSortBy = "blueprint_count"
+	ListOrganizationProjectsParamsSortByCreatedAt             ListOrganizationProjectsParamsSortBy = "created_at"
+	ListOrganizationProjectsParamsSortByFeedItemCount         ListOrganizationProjectsParamsSortBy = "feed_item_count"
+	ListOrganizationProjectsParamsSortByLastResourceCreatedAt ListOrganizationProjectsParamsSortBy = "last_resource_created_at"
+	ListOrganizationProjectsParamsSortByMemoryCount           ListOrganizationProjectsParamsSortBy = "memory_count"
+	ListOrganizationProjectsParamsSortByName                  ListOrganizationProjectsParamsSortBy = "name"
+	ListOrganizationProjectsParamsSortByPromptCount           ListOrganizationProjectsParamsSortBy = "prompt_count"
+	ListOrganizationProjectsParamsSortByTotalResourceCount    ListOrganizationProjectsParamsSortBy = "total_resource_count"
+)
+
+// Valid indicates whether the value is a known member of the ListOrganizationProjectsParamsSortBy enum.
+func (e ListOrganizationProjectsParamsSortBy) Valid() bool {
+	switch e {
+	case ListOrganizationProjectsParamsSortByArtifactCount:
+		return true
+	case ListOrganizationProjectsParamsSortByBlueprintCount:
+		return true
+	case ListOrganizationProjectsParamsSortByCreatedAt:
+		return true
+	case ListOrganizationProjectsParamsSortByFeedItemCount:
+		return true
+	case ListOrganizationProjectsParamsSortByLastResourceCreatedAt:
+		return true
+	case ListOrganizationProjectsParamsSortByMemoryCount:
+		return true
+	case ListOrganizationProjectsParamsSortByName:
+		return true
+	case ListOrganizationProjectsParamsSortByPromptCount:
+		return true
+	case ListOrganizationProjectsParamsSortByTotalResourceCount:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListOrganizationProjectsParamsSortOrder.
+const (
+	ListOrganizationProjectsParamsSortOrderAsc  ListOrganizationProjectsParamsSortOrder = "asc"
+	ListOrganizationProjectsParamsSortOrderDesc ListOrganizationProjectsParamsSortOrder = "desc"
+)
+
+// Valid indicates whether the value is a known member of the ListOrganizationProjectsParamsSortOrder enum.
+func (e ListOrganizationProjectsParamsSortOrder) Valid() bool {
+	switch e {
+	case ListOrganizationProjectsParamsSortOrderAsc:
+		return true
+	case ListOrganizationProjectsParamsSortOrderDesc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetOrganizationProjectResourceAccessMetricsParamsGranularity.
+const (
+	GetOrganizationProjectResourceAccessMetricsParamsGranularityDay   GetOrganizationProjectResourceAccessMetricsParamsGranularity = "day"
+	GetOrganizationProjectResourceAccessMetricsParamsGranularityMonth GetOrganizationProjectResourceAccessMetricsParamsGranularity = "month"
+	GetOrganizationProjectResourceAccessMetricsParamsGranularityWeek  GetOrganizationProjectResourceAccessMetricsParamsGranularity = "week"
+)
+
+// Valid indicates whether the value is a known member of the GetOrganizationProjectResourceAccessMetricsParamsGranularity enum.
+func (e GetOrganizationProjectResourceAccessMetricsParamsGranularity) Valid() bool {
+	switch e {
+	case GetOrganizationProjectResourceAccessMetricsParamsGranularityDay:
+		return true
+	case GetOrganizationProjectResourceAccessMetricsParamsGranularityMonth:
+		return true
+	case GetOrganizationProjectResourceAccessMetricsParamsGranularityWeek:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetOrganizationProjectResourceCreationMetricsParamsGranularity.
+const (
+	GetOrganizationProjectResourceCreationMetricsParamsGranularityDay   GetOrganizationProjectResourceCreationMetricsParamsGranularity = "day"
+	GetOrganizationProjectResourceCreationMetricsParamsGranularityMonth GetOrganizationProjectResourceCreationMetricsParamsGranularity = "month"
+	GetOrganizationProjectResourceCreationMetricsParamsGranularityWeek  GetOrganizationProjectResourceCreationMetricsParamsGranularity = "week"
+)
+
+// Valid indicates whether the value is a known member of the GetOrganizationProjectResourceCreationMetricsParamsGranularity enum.
+func (e GetOrganizationProjectResourceCreationMetricsParamsGranularity) Valid() bool {
+	switch e {
+	case GetOrganizationProjectResourceCreationMetricsParamsGranularityDay:
+		return true
+	case GetOrganizationProjectResourceCreationMetricsParamsGranularityMonth:
+		return true
+	case GetOrganizationProjectResourceCreationMetricsParamsGranularityWeek:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetTeamFeedCreationMetricsParamsRange.
 const (
 	GetTeamFeedCreationMetricsParamsRangeN14d  GetTeamFeedCreationMetricsParamsRange = "14d"
@@ -5165,22 +5264,22 @@ func (e ListPromptsParamsFreshness) Valid() bool {
 
 // Defines values for ListPromptsParamsSortBy.
 const (
-	CreatedAt ListPromptsParamsSortBy = "created_at"
-	Name      ListPromptsParamsSortBy = "name"
-	Status    ListPromptsParamsSortBy = "status"
-	UpdatedAt ListPromptsParamsSortBy = "updated_at"
+	ListPromptsParamsSortByCreatedAt ListPromptsParamsSortBy = "created_at"
+	ListPromptsParamsSortByName      ListPromptsParamsSortBy = "name"
+	ListPromptsParamsSortByStatus    ListPromptsParamsSortBy = "status"
+	ListPromptsParamsSortByUpdatedAt ListPromptsParamsSortBy = "updated_at"
 )
 
 // Valid indicates whether the value is a known member of the ListPromptsParamsSortBy enum.
 func (e ListPromptsParamsSortBy) Valid() bool {
 	switch e {
-	case CreatedAt:
+	case ListPromptsParamsSortByCreatedAt:
 		return true
-	case Name:
+	case ListPromptsParamsSortByName:
 		return true
-	case Status:
+	case ListPromptsParamsSortByStatus:
 		return true
-	case UpdatedAt:
+	case ListPromptsParamsSortByUpdatedAt:
 		return true
 	default:
 		return false
@@ -5189,16 +5288,16 @@ func (e ListPromptsParamsSortBy) Valid() bool {
 
 // Defines values for ListPromptsParamsSortOrder.
 const (
-	Asc  ListPromptsParamsSortOrder = "asc"
-	Desc ListPromptsParamsSortOrder = "desc"
+	ListPromptsParamsSortOrderAsc  ListPromptsParamsSortOrder = "asc"
+	ListPromptsParamsSortOrderDesc ListPromptsParamsSortOrder = "desc"
 )
 
 // Valid indicates whether the value is a known member of the ListPromptsParamsSortOrder enum.
 func (e ListPromptsParamsSortOrder) Valid() bool {
 	switch e {
-	case Asc:
+	case ListPromptsParamsSortOrderAsc:
 		return true
-	case Desc:
+	case ListPromptsParamsSortOrderDesc:
 		return true
 	default:
 		return false
@@ -6911,7 +7010,7 @@ type AdminPostmarkSettings struct {
 }
 
 // AdminProjectAccessMetrics Accesses to the project's resources and to the project itself per bucket and
-// source (GET /api/v1/admin/projects/{id}/resource-access-metrics). An event
+// source. An event
 // is attributed to the project its resource belongs to now, so accesses to a
 // deleted resource drop out and a migrated resource brings its history with
 // it. Every bucket in the range is present with an explicit 0 for each source
@@ -6938,8 +7037,7 @@ type AdminProjectAccessMetrics struct {
 // AdminProjectAccessMetricsGranularity Bucket size actually used.
 type AdminProjectAccessMetricsGranularity string
 
-// AdminProjectConfig The configuration that applies to a project
-// (GET /api/v1/admin/projects/{id}/config): the freshness rules scoped to it
+// AdminProjectConfig The configuration that applies to a project: the freshness rules scoped to it
 // and the team-wide rules that also apply, among them the rules the team
 // inherits from its organization. Both lists are oldest first and
 // include disabled rules.
@@ -7000,7 +7098,7 @@ type AdminProjectDetail struct {
 	UpdatedAt time.Time        `json:"updated_at"`
 }
 
-// AdminProjectListItem One project in the instance-wide admin project listing.
+// AdminProjectListItem One project in an admin project listing.
 type AdminProjectListItem struct {
 	CreatedAt time.Time          `json:"created_at"`
 	Id        openapi_types.UUID `json:"id"`
@@ -7035,7 +7133,7 @@ type AdminProjectListItem struct {
 	UpdatedAt time.Time        `json:"updated_at"`
 }
 
-// AdminProjectListResponse A page of the instance-wide project listing.
+// AdminProjectListResponse A page of an admin project listing, of the instance or of one organization.
 type AdminProjectListResponse struct {
 	Page    int `json:"page"`
 	PerPage int `json:"per_page"`
@@ -7070,8 +7168,7 @@ type AdminProjectResourceCounts struct {
 	Total int64 `json:"total"`
 }
 
-// AdminProjectResourceCreationMetrics Resources created in the project per bucket, stacked by type
-// (GET /api/v1/admin/projects/{id}/resource-creation-metrics). Every bucket in
+// AdminProjectResourceCreationMetrics Resources created in the project per bucket, stacked by type. Every bucket in
 // the range is present with an explicit 0 for every type.
 type AdminProjectResourceCreationMetrics struct {
 	// From Inclusive start of the range actually used, snapped DOWN to the start of
@@ -7349,7 +7446,7 @@ type AdminTableStat struct {
 	Table         string `json:"table"`
 }
 
-// AdminTeamAISummaryConfig A team's effective AI summary settings (GET /api/v1/admin/teams/{id}/config/ai-summary).
+// AdminTeamAISummaryConfig A team's effective AI summary settings.
 type AdminTeamAISummaryConfig struct {
 	// Available Whether the team has at least one model provider it can use, its own or its organization's (existence, not health).
 	Available bool `json:"available"`
@@ -7379,7 +7476,7 @@ type AdminTeamAISummaryConfig struct {
 	Values AdminAISummaryValues `json:"values"`
 }
 
-// AdminTeamArtifactTypes The artifact types a team sees (GET /api/v1/admin/teams/{id}/config/artifact-types).
+// AdminTeamArtifactTypes The artifact types a team sees.
 type AdminTeamArtifactTypes struct {
 	// Types System types first, then the organization's, then the team's own, each by name.
 	Types []AdminArtifactType `json:"types"`
@@ -7437,7 +7534,7 @@ type AdminTeamDetail struct {
 	Slug string `json:"slug"`
 }
 
-// AdminTeamEmailProviderConfig A team's effective email provider (GET /api/v1/admin/teams/{id}/config/email-provider).
+// AdminTeamEmailProviderConfig A team's effective email provider.
 // The provider's secret, its last error text and the SMTP username are never
 // returned.
 type AdminTeamEmailProviderConfig struct {
@@ -7480,8 +7577,7 @@ type AdminTeamEmailProviderConfig struct {
 // the last recorded send failed.
 type AdminTeamEmailProviderConfigStatus string
 
-// AdminTeamEmbeddingProvidersConfig A team's embedding providers and embedding coverage
-// (GET /api/v1/admin/teams/{id}/config/embedding-providers).
+// AdminTeamEmbeddingProvidersConfig A team's embedding providers and embedding coverage.
 type AdminTeamEmbeddingProvidersConfig struct {
 	// Coverage How much of the team's embeddable content has an embedding under its active
 	// provider's model.
@@ -7491,7 +7587,7 @@ type AdminTeamEmbeddingProvidersConfig struct {
 	Providers []AdminEmbeddingProvider `json:"providers"`
 }
 
-// AdminTeamFreshnessConfig A team's freshness settings and rules (GET /api/v1/admin/teams/{id}/config/freshness).
+// AdminTeamFreshnessConfig A team's freshness settings and rules.
 type AdminTeamFreshnessConfig struct {
 	// Defaults A team's freshness evaluation settings.
 	Defaults AdminFreshnessValues `json:"defaults"`
@@ -7513,7 +7609,7 @@ type AdminTeamFreshnessConfig struct {
 	Values AdminFreshnessValues `json:"values"`
 }
 
-// AdminTeamGitHubConfig A team's GitHub integration (GET /api/v1/admin/teams/{id}/config/github).
+// AdminTeamGitHubConfig A team's GitHub integration.
 type AdminTeamGitHubConfig struct {
 	// AppConfig `null` when the team has not registered a GitHub App.
 	AppConfig *AdminGitHubAppConfig `json:"app_config"`
@@ -7601,7 +7697,7 @@ type AdminTeamMembership struct {
 	TeamName string             `json:"team_name"`
 }
 
-// AdminTeamModelProvidersConfig A team's model providers (GET /api/v1/admin/teams/{id}/config/model-providers).
+// AdminTeamModelProvidersConfig A team's model providers.
 type AdminTeamModelProvidersConfig struct {
 	// Providers Serializes as `[]` when the team has none, never `null`.
 	Providers []AdminModelProvider `json:"providers"`
@@ -7616,7 +7712,7 @@ type AdminTeamOwner struct {
 	Name  string              `json:"name"`
 }
 
-// AdminTeamSearchConfig A team's effective search ranking settings (GET /api/v1/admin/teams/{id}/config/search).
+// AdminTeamSearchConfig A team's effective search ranking settings.
 type AdminTeamSearchConfig struct {
 	// InstanceDefaults A complete search ranking profile.
 	InstanceDefaults AdminSearchValues `json:"instance_defaults"`
@@ -11706,6 +11802,34 @@ type OrganizationPermission string
 // empty for a plain member, whose role grants none of them.
 type OrganizationPermissions = []OrganizationPermission
 
+// OrganizationProject A project of one of the organization's shared teams, as its administrators see it.
+type OrganizationProject struct {
+	CreatedAt time.Time          `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+	Name      string             `json:"name"`
+
+	// Owner The project's creator, not necessarily the team's owner.
+	Owner AdminTeamOwner `json:"owner"`
+
+	// ResourceCounts How many of each PROJECT-SCOPED resource type the project contains, plus
+	// their total. Shared by the project listing and the project detail, which
+	// always agree.
+	//
+	// Only the five tables with a direct project_id belong to a project: prompts,
+	// artifacts, memories, blueprints and feed items (a feed item posted without
+	// a project counts for none). Agents and feeds are deliberately absent: both
+	// are team-scoped and have no project_id, so reporting zero for them would
+	// read as "this project has no agents" rather than "agents do not belong to
+	// projects". Comments and attachments are absent too: they reach a project
+	// only indirectly, through the resource they are attached to.
+	ResourceCounts AdminProjectResourceCounts `json:"resource_counts"`
+	Slug           string                     `json:"slug"`
+
+	// Team The team a project belongs to.
+	Team      AdminProjectTeam `json:"team"`
+	UpdatedAt time.Time        `json:"updated_at"`
+}
+
 // OrganizationRole A user's role in the organization. It is separate from the role the user has
 // in any of the organization's teams.
 type OrganizationRole string
@@ -15343,6 +15467,63 @@ type GetOrganizationMemberResourceCreationMetricsParams struct {
 // GetOrganizationMemberResourceCreationMetricsParamsGranularity defines parameters for GetOrganizationMemberResourceCreationMetrics.
 type GetOrganizationMemberResourceCreationMetricsParamsGranularity string
 
+// ListOrganizationProjectsParams defines parameters for ListOrganizationProjects.
+type ListOrganizationProjectsParams struct {
+	// Page Page number, from 1
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit Items per page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Search Part of the project name or slug, in any case
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// TeamId Only projects of this team
+	TeamId *openapi_types.UUID `form:"team_id,omitempty" json:"team_id,omitempty"`
+
+	// SortBy Column to sort by; projects without resources come last for last_resource_created_at
+	SortBy *ListOrganizationProjectsParamsSortBy `form:"sort_by,omitempty" json:"sort_by,omitempty"`
+
+	// SortOrder Sort direction
+	SortOrder *ListOrganizationProjectsParamsSortOrder `form:"sort_order,omitempty" json:"sort_order,omitempty"`
+}
+
+// ListOrganizationProjectsParamsSortBy defines parameters for ListOrganizationProjects.
+type ListOrganizationProjectsParamsSortBy string
+
+// ListOrganizationProjectsParamsSortOrder defines parameters for ListOrganizationProjects.
+type ListOrganizationProjectsParamsSortOrder string
+
+// GetOrganizationProjectResourceAccessMetricsParams defines parameters for GetOrganizationProjectResourceAccessMetrics.
+type GetOrganizationProjectResourceAccessMetricsParams struct {
+	// From Start of the range, included
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To End of the range, not included
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+
+	// Granularity Bucket size; by default it follows from the length of the range
+	Granularity *GetOrganizationProjectResourceAccessMetricsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
+}
+
+// GetOrganizationProjectResourceAccessMetricsParamsGranularity defines parameters for GetOrganizationProjectResourceAccessMetrics.
+type GetOrganizationProjectResourceAccessMetricsParamsGranularity string
+
+// GetOrganizationProjectResourceCreationMetricsParams defines parameters for GetOrganizationProjectResourceCreationMetrics.
+type GetOrganizationProjectResourceCreationMetricsParams struct {
+	// From Start of the range, included
+	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
+
+	// To End of the range, not included
+	To *time.Time `form:"to,omitempty" json:"to,omitempty"`
+
+	// Granularity Bucket size; by default it follows from the length of the range
+	Granularity *GetOrganizationProjectResourceCreationMetricsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
+}
+
+// GetOrganizationProjectResourceCreationMetricsParamsGranularity defines parameters for GetOrganizationProjectResourceCreationMetrics.
+type GetOrganizationProjectResourceCreationMetricsParamsGranularity string
+
 // ListOrganizationStatusesParams defines parameters for ListOrganizationStatuses.
 type ListOrganizationStatusesParams struct {
 	// ResourceType Resource type whose statuses to list
@@ -15365,6 +15546,15 @@ type ListOrganizationTeamsParams struct {
 
 	// Search Case-insensitive substring match on the team's name.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// ListOrganizationTeamSettingsAuditParams defines parameters for ListOrganizationTeamSettingsAudit.
+type ListOrganizationTeamSettingsAuditParams struct {
+	// Page Page number, from 1
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit Items per page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // ListPromptGalleryPromptsParams defines parameters for ListPromptGalleryPrompts.
