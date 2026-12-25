@@ -45472,6 +45472,7 @@ type CreateFeedItemHTTPResponse struct {
 	ApplicationproblemJSON400 *ErrorResponse
 	ApplicationproblemJSON401 *ErrorResponse
 	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -71486,6 +71487,13 @@ func ParseCreateFeedItemHTTPResponse(rsp *http.Response) (*CreateFeedItemHTTPRes
 			return nil, err
 		}
 		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	}
 
