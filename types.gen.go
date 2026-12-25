@@ -9232,7 +9232,7 @@ type ConversationSummary struct {
 
 // CopyTypesRequest Request body for copying another team's custom types into this one. The destination is the `{team_id}` path parameter; only the source is carried here.
 type CopyTypesRequest struct {
-	// SourceTeamId Team to copy the custom types from. The caller must belong to it, and it must differ from the destination team.
+	// SourceTeamId Team to copy the custom types from. The caller must belong to it, and it must be another team of the destination's organization.
 	SourceTeamId openapi_types.UUID `json:"source_team_id"`
 }
 
@@ -9605,7 +9605,7 @@ type CreateProjectRequest struct {
 	// Slug Unique slug for the project (URL-friendly identifier)
 	Slug string `json:"slug"`
 
-	// TeamId Optional team ID; defaults to the team from the URL path
+	// TeamId Optional; must be the team from the URL path if given
 	TeamId *openapi_types.UUID `json:"team_id,omitempty"`
 }
 
