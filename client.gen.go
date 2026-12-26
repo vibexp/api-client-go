@@ -104,6 +104,11 @@ type ClientInterface interface {
 	// DeleteAccountIdentity request
 	DeleteAccountIdentity(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SetLastOrganizationWithBody request with any body
+	SetLastOrganizationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SetLastOrganization(ctx context.Context, body SetLastOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteAccountPassword request
 	DeleteAccountPassword(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -1678,6 +1683,30 @@ func (c *Client) DeleteAccountDisconnectedIdentity(ctx context.Context, id opena
 
 func (c *Client) DeleteAccountIdentity(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteAccountIdentityRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetLastOrganizationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetLastOrganizationRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetLastOrganization(ctx context.Context, body SetLastOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetLastOrganizationRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -8407,6 +8436,46 @@ func NewDeleteAccountIdentityRequest(server string, id openapi_types.UUID) (*htt
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewSetLastOrganizationRequest calls the generic SetLastOrganization builder with application/json body
+func NewSetLastOrganizationRequest(server string, body SetLastOrganizationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetLastOrganizationRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetLastOrganizationRequestWithBody generates requests for SetLastOrganization with any type of body
+func NewSetLastOrganizationRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/account/last-organization")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -32281,6 +32350,11 @@ type ClientWithResponsesInterface interface {
 	// DeleteAccountIdentityWithResponse request
 	DeleteAccountIdentityWithResponse(ctx context.Context, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteAccountIdentityHTTPResponse, error)
 
+	// SetLastOrganizationWithBodyWithResponse request with any body
+	SetLastOrganizationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetLastOrganizationHTTPResponse, error)
+
+	SetLastOrganizationWithResponse(ctx context.Context, body SetLastOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*SetLastOrganizationHTTPResponse, error)
+
 	// DeleteAccountPasswordWithResponse request
 	DeleteAccountPasswordWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DeleteAccountPasswordHTTPResponse, error)
 
@@ -33933,6 +34007,40 @@ func (r DeleteAccountIdentityHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DeleteAccountIdentityHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetLastOrganizationHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r SetLastOrganizationHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetLastOrganizationHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetLastOrganizationHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -48346,6 +48454,23 @@ func (c *ClientWithResponses) DeleteAccountIdentityWithResponse(ctx context.Cont
 	return ParseDeleteAccountIdentityHTTPResponse(rsp)
 }
 
+// SetLastOrganizationWithBodyWithResponse request with arbitrary body returning *SetLastOrganizationHTTPResponse
+func (c *ClientWithResponses) SetLastOrganizationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetLastOrganizationHTTPResponse, error) {
+	rsp, err := c.SetLastOrganizationWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetLastOrganizationHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) SetLastOrganizationWithResponse(ctx context.Context, body SetLastOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*SetLastOrganizationHTTPResponse, error) {
+	rsp, err := c.SetLastOrganization(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetLastOrganizationHTTPResponse(rsp)
+}
+
 // DeleteAccountPasswordWithResponse request returning *DeleteAccountPasswordHTTPResponse
 func (c *ClientWithResponses) DeleteAccountPasswordWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*DeleteAccountPasswordHTTPResponse, error) {
 	rsp, err := c.DeleteAccountPassword(ctx, reqEditors...)
@@ -53352,6 +53477,60 @@ func ParseDeleteAccountIdentityHTTPResponse(rsp *http.Response) (*DeleteAccountI
 			return nil, err
 		}
 		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetLastOrganizationHTTPResponse parses an HTTP response from a SetLastOrganizationWithResponse call
+func ParseSetLastOrganizationHTTPResponse(rsp *http.Response) (*SetLastOrganizationHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetLastOrganizationHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse

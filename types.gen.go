@@ -9768,8 +9768,14 @@ type CredentialRequestType string
 
 // CurrentUser defines model for CurrentUser.
 type CurrentUser struct {
-	AvatarUrl     *string             `json:"avatar_url,omitempty"`
-	CreatedAt     time.Time           `json:"created_at"`
+	AvatarUrl *string   `json:"avatar_url,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+
+	// DefaultTeamId Deprecated: use `organizations[].default_team_id` of GET /api/v1/auth/me.
+	// A user has one default team per organization. This is the one in the
+	// organization of the API key or token, or in the user's last organization
+	// for a browser session.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DefaultTeamId *string             `json:"default_team_id,omitempty"`
 	Email         openapi_types.Email `json:"email"`
 
@@ -9802,10 +9808,15 @@ type CurrentUser struct {
 	// MCP, or the REST API with an API key); using the web app does not. Null
 	// until it has happened. The SPA uses it to retire its setup prompts once
 	// the loop is running.
-	KnowledgeLoop         KnowledgeLoop `json:"knowledge_loop"`
-	Name                  string        `json:"name"`
-	OnboardingCompleted   bool          `json:"onboarding_completed"`
-	OnboardingCompletedAt *time.Time    `json:"onboarding_completed_at,omitempty"`
+	KnowledgeLoop KnowledgeLoop `json:"knowledge_loop"`
+
+	// LastOrganizationId Which of `organizations` to open: the one the user was last in, or
+	// the first when they left it or it is suspended. For an API key or
+	// token, the one it is bound to. Null when `organizations` is empty.
+	LastOrganizationId    *openapi_types.UUID `json:"last_organization_id"`
+	Name                  string              `json:"name"`
+	OnboardingCompleted   bool                `json:"onboarding_completed"`
+	OnboardingCompletedAt *time.Time          `json:"onboarding_completed_at,omitempty"`
 
 	// Organizations The organizations the user belongs to, the instance's default organization first.
 	Organizations []CurrentUserOrganization `json:"organizations"`
@@ -9815,8 +9826,10 @@ type CurrentUser struct {
 
 // CurrentUserOrganization An organization the authenticated user belongs to, as listed by GET /api/v1/auth/me.
 type CurrentUserOrganization struct {
-	Id   openapi_types.UUID `json:"id"`
-	Name string             `json:"name"`
+	// DefaultTeamId The team the user lands on in this organization. Null when that team was deleted.
+	DefaultTeamId *openapi_types.UUID `json:"default_team_id"`
+	Id            openapi_types.UUID  `json:"id"`
+	Name          string              `json:"name"`
 
 	// Permissions Exactly what `role` permits the requesting user to do in the organization.
 	// Clients gate their UI on these strings and never on `role`. Always present;
@@ -10934,6 +10947,12 @@ type KnowledgePulseStats struct {
 	Links            int `json:"links"`
 	Reads            int `json:"reads"`
 	Writes           int `json:"writes"`
+}
+
+// LastOrganizationRequest The organization the user is working in.
+type LastOrganizationRequest struct {
+	// OrganizationId One of the user's organizations.
+	OrganizationId openapi_types.UUID `json:"organization_id"`
 }
 
 // ListProviderModelsRequest Inline connection details for the provider whose models to list. The provider does not have to be saved yet: this is what lets a model be picked while the base URL and key are still being entered.
@@ -13927,8 +13946,14 @@ type UsageMetricsRow struct {
 
 // User defines model for User.
 type User struct {
-	AvatarUrl     *string             `json:"avatar_url,omitempty"`
-	CreatedAt     time.Time           `json:"created_at"`
+	AvatarUrl *string   `json:"avatar_url,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+
+	// DefaultTeamId Deprecated: use `organizations[].default_team_id` of GET /api/v1/auth/me.
+	// A user has one default team per organization. This is the one in the
+	// organization of the API key or token, or in the user's last organization
+	// for a browser session.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	DefaultTeamId *string             `json:"default_team_id,omitempty"`
 	Email         openapi_types.Email `json:"email"`
 
@@ -16143,6 +16168,9 @@ type GetUsageAndGrowthParams struct {
 
 // UpdateAccountJSONRequestBody defines body for UpdateAccount for application/json ContentType.
 type UpdateAccountJSONRequestBody = AccountUpdateRequest
+
+// SetLastOrganizationJSONRequestBody defines body for SetLastOrganization for application/json ContentType.
+type SetLastOrganizationJSONRequestBody = LastOrganizationRequest
 
 // SetAccountPasswordJSONRequestBody defines body for SetAccountPassword for application/json ContentType.
 type SetAccountPasswordJSONRequestBody = AccountPasswordRequest
