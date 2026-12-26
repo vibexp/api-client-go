@@ -152,6 +152,8 @@ func (e AdminAuditActorType) Valid() bool {
 
 // Defines values for AdminAuditOperation.
 const (
+	AdminAuditOperationAdminOrganizationCreated             AdminAuditOperation = "admin.organization.created"
+	AdminAuditOperationAdminOrganizationUpdated             AdminAuditOperation = "admin.organization.updated"
 	AdminAuditOperationAdminUserCreated                     AdminAuditOperation = "admin.user.created"
 	AdminAuditOperationAdminUserDeleted                     AdminAuditOperation = "admin.user.deleted"
 	AdminAuditOperationAdminUserSuspended                   AdminAuditOperation = "admin.user.suspended"
@@ -247,6 +249,10 @@ const (
 // Valid indicates whether the value is a known member of the AdminAuditOperation enum.
 func (e AdminAuditOperation) Valid() bool {
 	switch e {
+	case AdminAuditOperationAdminOrganizationCreated:
+		return true
+	case AdminAuditOperationAdminOrganizationUpdated:
+		return true
 	case AdminAuditOperationAdminUserCreated:
 		return true
 	case AdminAuditOperationAdminUserDeleted:
@@ -717,6 +723,24 @@ func (e AdminInstanceSettingsSource) Valid() bool {
 	case AdminInstanceSettingsSourceDefault:
 		return true
 	case AdminInstanceSettingsSourceInstance:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminOrganizationStatus.
+const (
+	AdminOrganizationStatusActive    AdminOrganizationStatus = "active"
+	AdminOrganizationStatusSuspended AdminOrganizationStatus = "suspended"
+)
+
+// Valid indicates whether the value is a known member of the AdminOrganizationStatus enum.
+func (e AdminOrganizationStatus) Valid() bool {
+	switch e {
+	case AdminOrganizationStatusActive:
+		return true
+	case AdminOrganizationStatusSuspended:
 		return true
 	default:
 		return false
@@ -4652,19 +4676,19 @@ func (e GetTeamTopAccessedResourcesParamsSource) Valid() bool {
 
 // Defines values for ListAgentsParamsStatus.
 const (
-	Active ListAgentsParamsStatus = "active"
-	Error  ListAgentsParamsStatus = "error"
-	Paused ListAgentsParamsStatus = "paused"
+	ListAgentsParamsStatusActive ListAgentsParamsStatus = "active"
+	ListAgentsParamsStatusError  ListAgentsParamsStatus = "error"
+	ListAgentsParamsStatusPaused ListAgentsParamsStatus = "paused"
 )
 
 // Valid indicates whether the value is a known member of the ListAgentsParamsStatus enum.
 func (e ListAgentsParamsStatus) Valid() bool {
 	switch e {
-	case Active:
+	case ListAgentsParamsStatusActive:
 		return true
-	case Error:
+	case ListAgentsParamsStatusError:
 		return true
-	case Paused:
+	case ListAgentsParamsStatusPaused:
 		return true
 	default:
 		return false
@@ -6995,6 +7019,114 @@ type AdminModelProvider struct {
 	Name         string             `json:"name"`
 	ProviderType string             `json:"provider_type"`
 	UpdatedAt    time.Time          `json:"updated_at"`
+}
+
+// AdminOrganization An organization of the instance, its owners and what it holds.
+type AdminOrganization struct {
+	CreatedAt time.Time          `json:"created_at"`
+	Id        openapi_types.UUID `json:"id"`
+
+	// IsDefault Whether this is the organization the instance started with.
+	IsDefault bool   `json:"is_default"`
+	Name      string `json:"name"`
+
+	// Owners The members with the owner role. Empty until the first owner accepts
+	// the invitation.
+	Owners []AdminOrganizationOwner `json:"owners"`
+
+	// PendingOwnerInvitations The owner invitations nobody has answered yet, oldest first. An expired
+	// one stays in the list; compare `expires_at` with the current time.
+	PendingOwnerInvitations []AdminOrganizationPendingOwnerInvitation `json:"pending_owner_invitations"`
+	Slug                    string                                    `json:"slug"`
+	Status                  AdminOrganizationStatus                   `json:"status"`
+	UpdatedAt               time.Time                                 `json:"updated_at"`
+
+	// Usage What an organization holds, as counts only.
+	Usage AdminOrganizationUsage `json:"usage"`
+}
+
+// AdminOrganizationStatus defines model for AdminOrganization.Status.
+type AdminOrganizationStatus string
+
+// AdminOrganizationCreateRequest defines model for AdminOrganizationCreateRequest.
+type AdminOrganizationCreateRequest struct {
+	Name string `json:"name"`
+
+	// OwnerEmail The address that is invited as the first owner. It needs no account yet.
+	OwnerEmail openapi_types.Email `json:"owner_email"`
+
+	// Slug Unique across the instance: lowercase letters, digits and single hyphens
+	// between them. It cannot be changed later.
+	Slug string `json:"slug"`
+}
+
+// AdminOrganizationCreated defines model for AdminOrganizationCreated.
+type AdminOrganizationCreated struct {
+	// Organization An organization of the instance, its owners and what it holds.
+	Organization AdminOrganization `json:"organization"`
+
+	// OwnerInvitation The invitation sent to the first owner.
+	OwnerInvitation AdminOrganizationOwnerInvitation `json:"owner_invitation"`
+}
+
+// AdminOrganizationListResponse defines model for AdminOrganizationListResponse.
+type AdminOrganizationListResponse struct {
+	// Organizations The default organization first, then by name.
+	Organizations []AdminOrganization `json:"organizations"`
+	Page          int                 `json:"page"`
+	PerPage       int                 `json:"per_page"`
+	TotalCount    int                 `json:"total_count"`
+	TotalPages    int                 `json:"total_pages"`
+}
+
+// AdminOrganizationOwner defines model for AdminOrganizationOwner.
+type AdminOrganizationOwner struct {
+	Email  openapi_types.Email `json:"email"`
+	Name   string              `json:"name"`
+	UserId openapi_types.UUID  `json:"user_id"`
+}
+
+// AdminOrganizationOwnerInvitation The invitation sent to the first owner.
+type AdminOrganizationOwnerInvitation struct {
+	ExpiresAt    time.Time           `json:"expires_at"`
+	Id           openapi_types.UUID  `json:"id"`
+	InviteeEmail openapi_types.Email `json:"invitee_email"`
+
+	// Token The secret in the invitation link, `/invitations/accept/{token}`, so the
+	// link can be passed on when the email does not arrive or the instance
+	// sends none. Only an account with the invited address can accept it.
+	Token string `json:"token"`
+}
+
+// AdminOrganizationPendingOwnerInvitation An unanswered owner invitation, without its token.
+type AdminOrganizationPendingOwnerInvitation struct {
+	Email     openapi_types.Email `json:"email"`
+	ExpiresAt time.Time           `json:"expires_at"`
+}
+
+// AdminOrganizationUpdateRequest defines model for AdminOrganizationUpdateRequest.
+type AdminOrganizationUpdateRequest struct {
+	Name string `json:"name"`
+}
+
+// AdminOrganizationUsage What an organization holds, as counts only.
+type AdminOrganizationUsage struct {
+	// AttachmentBytes Total size of the attachments in bytes, including those in private workspaces.
+	AttachmentBytes int64 `json:"attachment_bytes"`
+
+	// Members Active members, owners included.
+	Members int64 `json:"members"`
+
+	// Projects Projects, including those in private workspaces.
+	Projects int64 `json:"projects"`
+
+	// Resources Prompts, memories, artifacts, blueprints, agents, feeds, feed items,
+	// comments and attachments, whatever their status, including those in
+	// private workspaces.
+	Resources int64 `json:"resources"`
+
+	// Teams Teams, without the members' private workspaces.
+	Teams int64 `json:"teams"`
 }
 
 // AdminPostmarkSettings Non-secret Postmark settings.
@@ -9610,7 +9742,8 @@ type CreateOrganizationGitHubAppConfigResponse struct {
 type CreateOrganizationInvitationsRequest struct {
 	Emails []openapi_types.Email `json:"emails"`
 
-	// Role The organization role an invitation gives. Nobody is invited as an owner.
+	// Role The organization role someone can be invited with. Only an instance admin
+	// invites an owner, when creating the organization.
 	Role OrganizationInvitationRole `json:"role"`
 
 	// TeamAssignments Teams every invitee joins on acceptance. Each team at most once.
@@ -11514,8 +11647,9 @@ type OrganizationInvitation struct {
 	InviterId      openapi_types.UUID `json:"inviter_id"`
 	OrganizationId openapi_types.UUID `json:"organization_id"`
 
-	// Role The organization role an invitation gives. Nobody is invited as an owner.
-	Role            OrganizationInvitationRole   `json:"role"`
+	// Role A user's role in the organization. It is separate from the role the user has
+	// in any of the organization's teams.
+	Role            OrganizationRole             `json:"role"`
 	Status          OrganizationInvitationStatus `json:"status"`
 	TeamAssignments []OrganizationTeamAssignment `json:"team_assignments"`
 
@@ -11536,7 +11670,8 @@ type OrganizationInvitationListResponse struct {
 	TotalPages  int                      `json:"total_pages"`
 }
 
-// OrganizationInvitationRole The organization role an invitation gives. Nobody is invited as an owner.
+// OrganizationInvitationRole The organization role someone can be invited with. Only an instance admin
+// invites an owner, when creating the organization.
 type OrganizationInvitationRole string
 
 // OrganizationListResponse defines model for OrganizationListResponse.
@@ -14257,6 +14392,15 @@ type GetAdminDashboardTimeseriesParams struct {
 // GetAdminDashboardTimeseriesParamsGranularity defines parameters for GetAdminDashboardTimeseries.
 type GetAdminDashboardTimeseriesParamsGranularity string
 
+// ListAdminOrganizationsParams defines parameters for ListAdminOrganizations.
+type ListAdminOrganizationsParams struct {
+	// Page 1-based page number
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Limit Items per page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // ListAdminProjectsParams defines parameters for ListAdminProjects.
 type ListAdminProjectsParams struct {
 	// Page 1-based page number
@@ -16177,6 +16321,12 @@ type SetAccountPasswordJSONRequestBody = AccountPasswordRequest
 
 // CreateActivityJSONRequestBody defines body for CreateActivity for application/json ContentType.
 type CreateActivityJSONRequestBody = CreateActivityRequest
+
+// CreateAdminOrganizationJSONRequestBody defines body for CreateAdminOrganization for application/json ContentType.
+type CreateAdminOrganizationJSONRequestBody = AdminOrganizationCreateRequest
+
+// UpdateAdminOrganizationJSONRequestBody defines body for UpdateAdminOrganization for application/json ContentType.
+type UpdateAdminOrganizationJSONRequestBody = AdminOrganizationUpdateRequest
 
 // ReplaceAdminSavedFiltersJSONRequestBody defines body for ReplaceAdminSavedFilters for application/json ContentType.
 type ReplaceAdminSavedFiltersJSONRequestBody = AdminSavedFiltersReplaceRequest
