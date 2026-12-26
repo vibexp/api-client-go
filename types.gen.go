@@ -1845,6 +1845,24 @@ func (e CredentialRequestType) Valid() bool {
 	}
 }
 
+// Defines values for CurrentUserOrganizationStatus.
+const (
+	CurrentUserOrganizationStatusActive    CurrentUserOrganizationStatus = "active"
+	CurrentUserOrganizationStatusSuspended CurrentUserOrganizationStatus = "suspended"
+)
+
+// Valid indicates whether the value is a known member of the CurrentUserOrganizationStatus enum.
+func (e CurrentUserOrganizationStatus) Valid() bool {
+	switch e {
+	case CurrentUserOrganizationStatusActive:
+		return true
+	case CurrentUserOrganizationStatusSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DefinitionSource.
 const (
 	DefinitionSourceOrganization DefinitionSource = "organization"
@@ -4676,19 +4694,19 @@ func (e GetTeamTopAccessedResourcesParamsSource) Valid() bool {
 
 // Defines values for ListAgentsParamsStatus.
 const (
-	ListAgentsParamsStatusActive ListAgentsParamsStatus = "active"
-	ListAgentsParamsStatusError  ListAgentsParamsStatus = "error"
-	ListAgentsParamsStatusPaused ListAgentsParamsStatus = "paused"
+	Active ListAgentsParamsStatus = "active"
+	Error  ListAgentsParamsStatus = "error"
+	Paused ListAgentsParamsStatus = "paused"
 )
 
 // Valid indicates whether the value is a known member of the ListAgentsParamsStatus enum.
 func (e ListAgentsParamsStatus) Valid() bool {
 	switch e {
-	case ListAgentsParamsStatusActive:
+	case Active:
 		return true
-	case ListAgentsParamsStatusError:
+	case Error:
 		return true
-	case ListAgentsParamsStatusPaused:
+	case Paused:
 		return true
 	default:
 		return false
@@ -9973,7 +9991,13 @@ type CurrentUserOrganization struct {
 	// in any of the organization's teams.
 	Role OrganizationRole `json:"role"`
 	Slug string           `json:"slug"`
+
+	// Status A suspended organization blocks access to all of its teams.
+	Status CurrentUserOrganizationStatus `json:"status"`
 }
+
+// CurrentUserOrganizationStatus A suspended organization blocks access to all of its teams.
+type CurrentUserOrganizationStatus string
 
 // DefinitionSource Who defined a status or a type a team can use: `system` for the ones built into VibeXP, `organization` for the ones the team's organization defines for all of its teams, `team` for the team's own. A team can only change its own.
 type DefinitionSource string
@@ -15564,6 +15588,11 @@ type ListTeamsParams struct {
 
 	// PageSize Items per page (defaults to 20, maximum 100)
 	PageSize *int `form:"page_size,omitempty" json:"page_size,omitempty"`
+
+	// OrganizationId Only the teams of this organization. The list is empty for an
+	// organization the user is not in, that does not exist, or that the API
+	// key or token is not bound to.
+	OrganizationId *openapi_types.UUID `form:"organization_id,omitempty" json:"organization_id,omitempty"`
 }
 
 // GetTeamFeedCreationMetricsParams defines parameters for GetTeamFeedCreationMetrics.
