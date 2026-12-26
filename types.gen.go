@@ -6046,7 +6046,9 @@ type AdminAuthPolicy struct {
 	// RegistrationMode Who may get an account on this instance. `open`: anyone the access
 	// allowlist admits gets an account by signing in through a provider (the
 	// behaviour before this setting existed). `invite_only`: only people invited
-	// to a team or created by an administrator, whatever sign-in method they use.
+	// to an organization or created by an administrator, whatever sign-in method
+	// they use. On an instance with several organizations a new account always
+	// needs an invitation, also with `open`.
 	RegistrationMode AdminAuthRegistrationMode `json:"registration_mode"`
 
 	// UpdatedAt When the policy was last saved; null when nothing is stored.
@@ -6087,7 +6089,9 @@ type AdminAuthPolicyUpdate struct {
 	// RegistrationMode Who may get an account on this instance. `open`: anyone the access
 	// allowlist admits gets an account by signing in through a provider (the
 	// behaviour before this setting existed). `invite_only`: only people invited
-	// to a team or created by an administrator, whatever sign-in method they use.
+	// to an organization or created by an administrator, whatever sign-in method
+	// they use. On an instance with several organizations a new account always
+	// needs an invitation, also with `open`.
 	RegistrationMode AdminAuthRegistrationMode `json:"registration_mode"`
 }
 
@@ -6324,7 +6328,9 @@ type AdminAuthProviderUpdate struct {
 // AdminAuthRegistrationMode Who may get an account on this instance. `open`: anyone the access
 // allowlist admits gets an account by signing in through a provider (the
 // behaviour before this setting existed). `invite_only`: only people invited
-// to a team or created by an administrator, whatever sign-in method they use.
+// to an organization or created by an administrator, whatever sign-in method
+// they use. On an instance with several organizations a new account always
+// needs an invitation, also with `open`.
 type AdminAuthRegistrationMode string
 
 // AdminAuthSettingsAuditSetting Which authentication setting's audit log to read.
