@@ -179,6 +179,11 @@ type ClientInterface interface {
 	// SuspendAdminOrganization request
 	SuspendAdminOrganization(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// MoveAdminOrganizationTeamWithBody request with any body
+	MoveAdminOrganizationTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	MoveAdminOrganizationTeam(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body MoveAdminOrganizationTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListAdminProjects request
 	ListAdminProjects(ctx context.Context, params *ListAdminProjectsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -2037,6 +2042,30 @@ func (c *Client) ReactivateAdminOrganization(ctx context.Context, organizationId
 
 func (c *Client) SuspendAdminOrganization(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSuspendAdminOrganizationRequest(c.Server, organizationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) MoveAdminOrganizationTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMoveAdminOrganizationTeamRequestWithBody(c.Server, organizationId, teamId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) MoveAdminOrganizationTeam(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body MoveAdminOrganizationTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMoveAdminOrganizationTeamRequest(c.Server, organizationId, teamId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -9811,6 +9840,60 @@ func NewSuspendAdminOrganizationRequest(server string, organizationId openapi_ty
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewMoveAdminOrganizationTeamRequest calls the generic MoveAdminOrganizationTeam builder with application/json body
+func NewMoveAdminOrganizationTeamRequest(server string, organizationId openapi_types.UUID, teamId openapi_types.UUID, body MoveAdminOrganizationTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMoveAdminOrganizationTeamRequestWithBody(server, organizationId, teamId, "application/json", bodyReader)
+}
+
+// NewMoveAdminOrganizationTeamRequestWithBody generates requests for MoveAdminOrganizationTeam with any type of body
+func NewMoveAdminOrganizationTeamRequestWithBody(server string, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/admin/organizations/%s/teams/%s/move", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -32935,6 +33018,11 @@ type ClientWithResponsesInterface interface {
 	// SuspendAdminOrganizationWithResponse request
 	SuspendAdminOrganizationWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*SuspendAdminOrganizationHTTPResponse, error)
 
+	// MoveAdminOrganizationTeamWithBodyWithResponse request with any body
+	MoveAdminOrganizationTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MoveAdminOrganizationTeamHTTPResponse, error)
+
+	MoveAdminOrganizationTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body MoveAdminOrganizationTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*MoveAdminOrganizationTeamHTTPResponse, error)
+
 	// ListAdminProjectsWithResponse request
 	ListAdminProjectsWithResponse(ctx context.Context, params *ListAdminProjectsParams, reqEditors ...RequestEditorFn) (*ListAdminProjectsHTTPResponse, error)
 
@@ -35242,6 +35330,40 @@ func (r SuspendAdminOrganizationHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SuspendAdminOrganizationHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MoveAdminOrganizationTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *AdminTeamMoveReport
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r MoveAdminOrganizationTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MoveAdminOrganizationTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MoveAdminOrganizationTeamHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -49502,6 +49624,23 @@ func (c *ClientWithResponses) SuspendAdminOrganizationWithResponse(ctx context.C
 	return ParseSuspendAdminOrganizationHTTPResponse(rsp)
 }
 
+// MoveAdminOrganizationTeamWithBodyWithResponse request with arbitrary body returning *MoveAdminOrganizationTeamHTTPResponse
+func (c *ClientWithResponses) MoveAdminOrganizationTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MoveAdminOrganizationTeamHTTPResponse, error) {
+	rsp, err := c.MoveAdminOrganizationTeamWithBody(ctx, organizationId, teamId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMoveAdminOrganizationTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) MoveAdminOrganizationTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body MoveAdminOrganizationTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*MoveAdminOrganizationTeamHTTPResponse, error) {
+	rsp, err := c.MoveAdminOrganizationTeam(ctx, organizationId, teamId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMoveAdminOrganizationTeamHTTPResponse(rsp)
+}
+
 // ListAdminProjectsWithResponse request returning *ListAdminProjectsHTTPResponse
 func (c *ClientWithResponses) ListAdminProjectsWithResponse(ctx context.Context, params *ListAdminProjectsParams, reqEditors ...RequestEditorFn) (*ListAdminProjectsHTTPResponse, error) {
 	rsp, err := c.ListAdminProjects(ctx, params, reqEditors...)
@@ -55360,6 +55499,60 @@ func ParseSuspendAdminOrganizationHTTPResponse(rsp *http.Response) (*SuspendAdmi
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AdminOrganization
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMoveAdminOrganizationTeamHTTPResponse parses an HTTP response from a MoveAdminOrganizationTeamWithResponse call
+func ParseMoveAdminOrganizationTeamHTTPResponse(rsp *http.Response) (*MoveAdminOrganizationTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MoveAdminOrganizationTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdminTeamMoveReport
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -159,6 +159,7 @@ const (
 	AdminAuditOperationAdminOrganizationReactivated         AdminAuditOperation = "admin.organization.reactivated"
 	AdminAuditOperationAdminOrganizationSuspended           AdminAuditOperation = "admin.organization.suspended"
 	AdminAuditOperationAdminOrganizationUpdated             AdminAuditOperation = "admin.organization.updated"
+	AdminAuditOperationAdminTeamMoved                       AdminAuditOperation = "admin.team.moved"
 	AdminAuditOperationAdminUserCreated                     AdminAuditOperation = "admin.user.created"
 	AdminAuditOperationAdminUserDeleted                     AdminAuditOperation = "admin.user.deleted"
 	AdminAuditOperationAdminUserSuspended                   AdminAuditOperation = "admin.user.suspended"
@@ -251,6 +252,8 @@ const (
 	AdminAuditOperationTeamMemberAdded                      AdminAuditOperation = "team.member.added"
 	AdminAuditOperationTeamMemberRemoved                    AdminAuditOperation = "team.member.removed"
 	AdminAuditOperationTeamMemberRoleChanged                AdminAuditOperation = "team.member.role_changed"
+	AdminAuditOperationTeamMovedIn                          AdminAuditOperation = "team.moved_in"
+	AdminAuditOperationTeamMovedOut                         AdminAuditOperation = "team.moved_out"
 	AdminAuditOperationTeamOwnershipTransferred             AdminAuditOperation = "team.ownership.transferred"
 	AdminAuditOperationTeamSettingsUpdated                  AdminAuditOperation = "team.settings.updated"
 	AdminAuditOperationTeamUpdated                          AdminAuditOperation = "team.updated"
@@ -272,6 +275,8 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationAdminOrganizationSuspended:
 		return true
 	case AdminAuditOperationAdminOrganizationUpdated:
+		return true
+	case AdminAuditOperationAdminTeamMoved:
 		return true
 	case AdminAuditOperationAdminUserCreated:
 		return true
@@ -456,6 +461,10 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationTeamMemberRemoved:
 		return true
 	case AdminAuditOperationTeamMemberRoleChanged:
+		return true
+	case AdminAuditOperationTeamMovedIn:
+		return true
+	case AdminAuditOperationTeamMovedOut:
 		return true
 	case AdminAuditOperationTeamOwnershipTransferred:
 		return true
@@ -900,6 +909,48 @@ func (e AdminTeamGitHubConfigSource) Valid() bool {
 	case AdminTeamGitHubConfigSourceOrganization:
 		return true
 	case AdminTeamGitHubConfigSourceTeam:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminTeamMovePersonRole.
+const (
+	AdminTeamMovePersonRoleAdmin  AdminTeamMovePersonRole = "admin"
+	AdminTeamMovePersonRoleMember AdminTeamMovePersonRole = "member"
+	AdminTeamMovePersonRoleOwner  AdminTeamMovePersonRole = "owner"
+)
+
+// Valid indicates whether the value is a known member of the AdminTeamMovePersonRole enum.
+func (e AdminTeamMovePersonRole) Valid() bool {
+	switch e {
+	case AdminTeamMovePersonRoleAdmin:
+		return true
+	case AdminTeamMovePersonRoleMember:
+		return true
+	case AdminTeamMovePersonRoleOwner:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminTeamMoveReportSearch.
+const (
+	AdminTeamMoveReportSearchKeywordOnly AdminTeamMoveReportSearch = "keyword_only"
+	AdminTeamMoveReportSearchReEmbedding AdminTeamMoveReportSearch = "re_embedding"
+	AdminTeamMoveReportSearchUnchanged   AdminTeamMoveReportSearch = "unchanged"
+)
+
+// Valid indicates whether the value is a known member of the AdminTeamMoveReportSearch enum.
+func (e AdminTeamMoveReportSearch) Valid() bool {
+	switch e {
+	case AdminTeamMoveReportSearchKeywordOnly:
+		return true
+	case AdminTeamMoveReportSearchReEmbedding:
+		return true
+	case AdminTeamMoveReportSearchUnchanged:
 		return true
 	default:
 		return false
@@ -7909,6 +7960,90 @@ type AdminTeamMembership struct {
 type AdminTeamModelProvidersConfig struct {
 	// Providers Serializes as `[]` when the team has none, never `null`.
 	Providers []AdminModelProvider `json:"providers"`
+}
+
+// AdminTeamMoveDefinition defines model for AdminTeamMoveDefinition.
+type AdminTeamMoveDefinition struct {
+	Name         string `json:"name"`
+	ResourceType string `json:"resource_type"`
+	Slug         string `json:"slug"`
+}
+
+// AdminTeamMovePerson defines model for AdminTeamMovePerson.
+type AdminTeamMovePerson struct {
+	Email openapi_types.Email `json:"email"`
+	Name  string              `json:"name"`
+
+	// Role The role in the team after the move, or the one that was lost.
+	Role   AdminTeamMovePersonRole `json:"role"`
+	UserId openapi_types.UUID      `json:"user_id"`
+}
+
+// AdminTeamMovePersonRole The role in the team after the move, or the one that was lost.
+type AdminTeamMovePersonRole string
+
+// AdminTeamMoveReport What a move did or, for a dry run, would do.
+type AdminTeamMoveReport struct {
+	// AiSummaryProviderCleared The team's AI summaries used a model provider of the old organization and need another one.
+	AiSummaryProviderCleared bool `json:"ai_summary_provider_cleared"`
+
+	// CopiedStatuses Custom statuses of the old organization that the team uses and the destination lacks.
+	CopiedStatuses []AdminTeamMoveDefinition `json:"copied_statuses"`
+
+	// CopiedTypes Custom types of the old organization that the team uses and the destination lacks.
+	CopiedTypes []AdminTeamMoveDefinition `json:"copied_types"`
+	DryRun      bool                      `json:"dry_run"`
+
+	// InactiveSettings Setting groups in which the team's own settings applied and the destination
+	// does not let teams override its settings. They are kept.
+	InactiveSettings []string `json:"inactive_settings"`
+
+	// InvitationsChanged Pending invitations to the old organization that no longer add anybody to the team.
+	InvitationsChanged int `json:"invitations_changed"`
+
+	// Members Everyone who stays in the team.
+	Members []AdminTeamMovePerson `json:"members"`
+
+	// MembersLosingAccess The members who are not in the destination. Their comments and what they
+	// wrote stay in the team.
+	MembersLosingAccess []AdminTeamMovePerson `json:"members_losing_access"`
+
+	// MembersNeedingNewCredentials How many members who stay hold an API key or an MCP connection of the old
+	// organization. Those do not reach the team any more.
+	MembersNeedingNewCredentials int `json:"members_needing_new_credentials"`
+
+	// OrganizationId The destination.
+	OrganizationId openapi_types.UUID `json:"organization_id"`
+	OwnerChanged   bool               `json:"owner_changed"`
+	OwnerUserId    openapi_types.UUID `json:"owner_user_id"`
+
+	// Search `re_embedding`: the destination uses another embedding model, search finds
+	// keywords only until the team is embedded again. `keyword_only`: the
+	// destination has no embedding provider.
+	Search   AdminTeamMoveReportSearch `json:"search"`
+	TeamId   openapi_types.UUID        `json:"team_id"`
+	TeamName string                    `json:"team_name"`
+	TeamSlug string                    `json:"team_slug"`
+}
+
+// AdminTeamMoveReportSearch `re_embedding`: the destination uses another embedding model, search finds
+// keywords only until the team is embedded again. `keyword_only`: the
+// destination has no embedding provider.
+type AdminTeamMoveReportSearch string
+
+// AdminTeamMoveRequest defines model for AdminTeamMoveRequest.
+type AdminTeamMoveRequest struct {
+	DestinationOrganizationId openapi_types.UUID `json:"destination_organization_id"`
+
+	// DryRun Reports what the move would do and changes nothing.
+	DryRun *bool `json:"dry_run,omitempty"`
+
+	// OwnerUserId The new owner, for a team whose owner is not in the destination. Has to be
+	// a member of the team who stays.
+	OwnerUserId *openapi_types.UUID `json:"owner_user_id,omitempty"`
+
+	// Slug Replaces the slug of the team, for one that is taken in the destination.
+	Slug *string `json:"slug,omitempty"`
 }
 
 // AdminTeamOwner A user shown as the responsible party for a resource: the owner of a team, or
@@ -16421,6 +16556,9 @@ type UpdateAdminOrganizationJSONRequestBody = AdminOrganizationUpdateRequest
 
 // AppointAdminOrganizationOwnerJSONRequestBody defines body for AppointAdminOrganizationOwner for application/json ContentType.
 type AppointAdminOrganizationOwnerJSONRequestBody = AdminOrganizationAppointOwnerRequest
+
+// MoveAdminOrganizationTeamJSONRequestBody defines body for MoveAdminOrganizationTeam for application/json ContentType.
+type MoveAdminOrganizationTeamJSONRequestBody = AdminTeamMoveRequest
 
 // ReplaceAdminSavedFiltersJSONRequestBody defines body for ReplaceAdminSavedFilters for application/json ContentType.
 type ReplaceAdminSavedFiltersJSONRequestBody = AdminSavedFiltersReplaceRequest
