@@ -153,6 +153,11 @@ func (e AdminAuditActorType) Valid() bool {
 // Defines values for AdminAuditOperation.
 const (
 	AdminAuditOperationAdminOrganizationCreated             AdminAuditOperation = "admin.organization.created"
+	AdminAuditOperationAdminOrganizationDeletionCancelled   AdminAuditOperation = "admin.organization.deletion_cancelled"
+	AdminAuditOperationAdminOrganizationDeletionScheduled   AdminAuditOperation = "admin.organization.deletion_scheduled"
+	AdminAuditOperationAdminOrganizationOwnerAppointed      AdminAuditOperation = "admin.organization.owner_appointed"
+	AdminAuditOperationAdminOrganizationReactivated         AdminAuditOperation = "admin.organization.reactivated"
+	AdminAuditOperationAdminOrganizationSuspended           AdminAuditOperation = "admin.organization.suspended"
 	AdminAuditOperationAdminOrganizationUpdated             AdminAuditOperation = "admin.organization.updated"
 	AdminAuditOperationAdminUserCreated                     AdminAuditOperation = "admin.user.created"
 	AdminAuditOperationAdminUserDeleted                     AdminAuditOperation = "admin.user.deleted"
@@ -203,12 +208,15 @@ const (
 	AdminAuditOperationFeedItemDelete                       AdminAuditOperation = "feed_item.delete"
 	AdminAuditOperationFeedItemUnarchive                    AdminAuditOperation = "feed_item.unarchive"
 	AdminAuditOperationFeedUpdate                           AdminAuditOperation = "feed.update"
+	AdminAuditOperationInstanceOrganizationPurged           AdminAuditOperation = "instance.organization.purged"
 	AdminAuditOperationInstanceSettingsUpdated              AdminAuditOperation = "instance.settings.updated"
 	AdminAuditOperationInstanceUserPurged                   AdminAuditOperation = "instance.user.purged"
 	AdminAuditOperationMemoryCreate                         AdminAuditOperation = "memory.create"
 	AdminAuditOperationMemoryDelete                         AdminAuditOperation = "memory.delete"
 	AdminAuditOperationMemoryMove                           AdminAuditOperation = "memory.move"
 	AdminAuditOperationMemoryUpdate                         AdminAuditOperation = "memory.update"
+	AdminAuditOperationOrganizationDeletionCancelled        AdminAuditOperation = "organization.deletion_cancelled"
+	AdminAuditOperationOrganizationDeletionScheduled        AdminAuditOperation = "organization.deletion_scheduled"
 	AdminAuditOperationOrganizationEmbeddingSwitchCompleted AdminAuditOperation = "organization.embedding_switch.completed"
 	AdminAuditOperationOrganizationEmbeddingSwitchFailed    AdminAuditOperation = "organization.embedding_switch.failed"
 	AdminAuditOperationOrganizationEmbeddingSwitchStarted   AdminAuditOperation = "organization.embedding_switch.started"
@@ -219,7 +227,9 @@ const (
 	AdminAuditOperationOrganizationMemberRemoved            AdminAuditOperation = "organization.member.removed"
 	AdminAuditOperationOrganizationMemberRestored           AdminAuditOperation = "organization.member.restored"
 	AdminAuditOperationOrganizationMemberRoleChanged        AdminAuditOperation = "organization.member.role_changed"
+	AdminAuditOperationOrganizationReactivated              AdminAuditOperation = "organization.reactivated"
 	AdminAuditOperationOrganizationSettingsUpdated          AdminAuditOperation = "organization.settings.updated"
+	AdminAuditOperationOrganizationSuspended                AdminAuditOperation = "organization.suspended"
 	AdminAuditOperationOrganizationWorkspacePurged          AdminAuditOperation = "organization.workspace.purged"
 	AdminAuditOperationOrganizationWorkspaceTransferred     AdminAuditOperation = "organization.workspace.transferred"
 	AdminAuditOperationProjectCreate                        AdminAuditOperation = "project.create"
@@ -250,6 +260,16 @@ const (
 func (e AdminAuditOperation) Valid() bool {
 	switch e {
 	case AdminAuditOperationAdminOrganizationCreated:
+		return true
+	case AdminAuditOperationAdminOrganizationDeletionCancelled:
+		return true
+	case AdminAuditOperationAdminOrganizationDeletionScheduled:
+		return true
+	case AdminAuditOperationAdminOrganizationOwnerAppointed:
+		return true
+	case AdminAuditOperationAdminOrganizationReactivated:
+		return true
+	case AdminAuditOperationAdminOrganizationSuspended:
 		return true
 	case AdminAuditOperationAdminOrganizationUpdated:
 		return true
@@ -351,6 +371,8 @@ func (e AdminAuditOperation) Valid() bool {
 		return true
 	case AdminAuditOperationFeedUpdate:
 		return true
+	case AdminAuditOperationInstanceOrganizationPurged:
+		return true
 	case AdminAuditOperationInstanceSettingsUpdated:
 		return true
 	case AdminAuditOperationInstanceUserPurged:
@@ -362,6 +384,10 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationMemoryMove:
 		return true
 	case AdminAuditOperationMemoryUpdate:
+		return true
+	case AdminAuditOperationOrganizationDeletionCancelled:
+		return true
+	case AdminAuditOperationOrganizationDeletionScheduled:
 		return true
 	case AdminAuditOperationOrganizationEmbeddingSwitchCompleted:
 		return true
@@ -383,7 +409,11 @@ func (e AdminAuditOperation) Valid() bool {
 		return true
 	case AdminAuditOperationOrganizationMemberRoleChanged:
 		return true
+	case AdminAuditOperationOrganizationReactivated:
+		return true
 	case AdminAuditOperationOrganizationSettingsUpdated:
+		return true
+	case AdminAuditOperationOrganizationSuspended:
 		return true
 	case AdminAuditOperationOrganizationWorkspacePurged:
 		return true
@@ -7055,16 +7085,31 @@ type AdminOrganization struct {
 	// PendingOwnerInvitations The owner invitations nobody has answered yet, oldest first. An expired
 	// one stays in the list; compare `expires_at` with the current time.
 	PendingOwnerInvitations []AdminOrganizationPendingOwnerInvitation `json:"pending_owner_invitations"`
-	Slug                    string                                    `json:"slug"`
-	Status                  AdminOrganizationStatus                   `json:"status"`
-	UpdatedAt               time.Time                                 `json:"updated_at"`
+
+	// PurgeAfter When the organization is deleted for good, with everything in it. Null
+	// when no deletion is scheduled.
+	PurgeAfter *time.Time `json:"purge_after"`
+	Slug       string     `json:"slug"`
+
+	// Status Nobody can use a suspended organization, whatever the credential.
+	Status    AdminOrganizationStatus `json:"status"`
+	UpdatedAt time.Time               `json:"updated_at"`
 
 	// Usage What an organization holds, as counts only.
 	Usage AdminOrganizationUsage `json:"usage"`
 }
 
-// AdminOrganizationStatus defines model for AdminOrganization.Status.
+// AdminOrganizationStatus Nobody can use a suspended organization, whatever the credential.
 type AdminOrganizationStatus string
+
+// AdminOrganizationAppointOwnerRequest defines model for AdminOrganizationAppointOwnerRequest.
+type AdminOrganizationAppointOwnerRequest struct {
+	// DemoteCurrentOwners Makes the current owners admins in the same step. Only possible when the
+	// address belongs to an active member, so that the organization always has
+	// an owner.
+	DemoteCurrentOwners *bool               `json:"demote_current_owners,omitempty"`
+	Email               openapi_types.Email `json:"email"`
+}
 
 // AdminOrganizationCreateRequest defines model for AdminOrganizationCreateRequest.
 type AdminOrganizationCreateRequest struct {
@@ -7083,7 +7128,7 @@ type AdminOrganizationCreated struct {
 	// Organization An organization of the instance, its owners and what it holds.
 	Organization AdminOrganization `json:"organization"`
 
-	// OwnerInvitation The invitation sent to the first owner.
+	// OwnerInvitation The invitation sent to a new owner.
 	OwnerInvitation AdminOrganizationOwnerInvitation `json:"owner_invitation"`
 }
 
@@ -7104,7 +7149,17 @@ type AdminOrganizationOwner struct {
 	UserId openapi_types.UUID  `json:"user_id"`
 }
 
-// AdminOrganizationOwnerInvitation The invitation sent to the first owner.
+// AdminOrganizationOwnerAppointed defines model for AdminOrganizationOwnerAppointed.
+type AdminOrganizationOwnerAppointed struct {
+	// Organization An organization of the instance, its owners and what it holds.
+	Organization AdminOrganization `json:"organization"`
+
+	// OwnerInvitation Present when the address was invited, absent when it belongs to a member,
+	// who is an owner now.
+	OwnerInvitation *AdminOrganizationOwnerInvitation `json:"owner_invitation,omitempty"`
+}
+
+// AdminOrganizationOwnerInvitation The invitation sent to a new owner.
 type AdminOrganizationOwnerInvitation struct {
 	ExpiresAt    time.Time           `json:"expires_at"`
 	Id           openapi_types.UUID  `json:"id"`
@@ -11678,8 +11733,9 @@ type OrganizationInvitation struct {
 	TeamAssignments []OrganizationTeamAssignment `json:"team_assignments"`
 
 	// Token The secret in the invitation link, `/invitations/accept/{token}`, so the
-	// link can be shared when the instance sends no email.
-	Token string `json:"token"`
+	// link can be shared when the instance sends no email. Absent for an owner
+	// invitation, which only instance administrators send.
+	Token *string `json:"token,omitempty"`
 }
 
 // OrganizationInvitationStatus defines model for OrganizationInvitation.Status.
@@ -16356,6 +16412,9 @@ type CreateAdminOrganizationJSONRequestBody = AdminOrganizationCreateRequest
 
 // UpdateAdminOrganizationJSONRequestBody defines body for UpdateAdminOrganization for application/json ContentType.
 type UpdateAdminOrganizationJSONRequestBody = AdminOrganizationUpdateRequest
+
+// AppointAdminOrganizationOwnerJSONRequestBody defines body for AppointAdminOrganizationOwner for application/json ContentType.
+type AppointAdminOrganizationOwnerJSONRequestBody = AdminOrganizationAppointOwnerRequest
 
 // ReplaceAdminSavedFiltersJSONRequestBody defines body for ReplaceAdminSavedFilters for application/json ContentType.
 type ReplaceAdminSavedFiltersJSONRequestBody = AdminSavedFiltersReplaceRequest
