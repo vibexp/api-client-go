@@ -2013,6 +2013,24 @@ func (e FreshnessMetricsRange) Valid() bool {
 	}
 }
 
+// Defines values for FreshnessRuleCopyWholeTeamTarget.
+const (
+	AllTeams   FreshnessRuleCopyWholeTeamTarget = "all_teams"
+	SourceTeam FreshnessRuleCopyWholeTeamTarget = "source_team"
+)
+
+// Valid indicates whether the value is a known member of the FreshnessRuleCopyWholeTeamTarget enum.
+func (e FreshnessRuleCopyWholeTeamTarget) Valid() bool {
+	switch e {
+	case AllTeams:
+		return true
+	case SourceTeam:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FreshnessRuleListResponseSource.
 const (
 	FreshnessRuleListResponseSourceInstance     FreshnessRuleListResponseSource = "instance"
@@ -8623,6 +8641,21 @@ type CopyOrganizationAISummarySettingsResponse struct {
 	SourceProviderName *string `json:"source_provider_name,omitempty"`
 }
 
+// CopyOrganizationFreshnessRulesRequest Request body for copying a shared team's freshness rules to its
+// organization (#1999). Project-scoped rules always keep their project (and
+// team) target. Whole-team rules target `source_team` by default, or
+// `all_teams` when requested.
+type CopyOrganizationFreshnessRulesRequest struct {
+	// RuleIds Optional subset of rule IDs owned by `source_team_id`. Omit or pass empty to copy all rules.
+	RuleIds *[]openapi_types.UUID `json:"rule_ids,omitempty"`
+
+	// SourceTeamId Shared team in this organization whose freshness rules are copied.
+	SourceTeamId openapi_types.UUID `json:"source_team_id"`
+
+	// WholeTeamTarget Target scope for copied team freshness rules that had no project filter (#1999).
+	WholeTeamTarget *FreshnessRuleCopyWholeTeamTarget `json:"whole_team_target,omitempty"`
+}
+
 // CopyOrganizationModelProvidersRequest Request body for copying one or more model providers (with their stored
 // keys) from a shared team to its organization (#1997). Private workspaces
 // and teams of other organizations are refused with 404.
@@ -8967,8 +9000,14 @@ type CreateOrganizationFreshnessRuleRequest struct {
 	// Mediums Omit or send an empty array to match any medium.
 	Mediums *[]FreshnessRuleMedium `json:"mediums,omitempty"`
 
+	// ProjectId Optional target project belonging to `team_id`. Requires `team_id`.
+	ProjectId *openapi_types.UUID `json:"project_id,omitempty"`
+
 	// ResourceTypes Resource types the rule applies to. Never empty.
 	ResourceTypes []FreshnessRuleResourceType `json:"resource_types"`
+
+	// TeamId Optional target shared team in this organization. Omit or pass null to target all teams.
+	TeamId *openapi_types.UUID `json:"team_id,omitempty"`
 
 	// ThresholdDays Days without a qualifying access after which a resource is stale.
 	ThresholdDays int32 `json:"threshold_days"`
@@ -9826,6 +9865,9 @@ type FreshnessRule struct {
 	ThresholdDays int32     `json:"threshold_days"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }
+
+// FreshnessRuleCopyWholeTeamTarget Target scope for copied team freshness rules that had no project filter (#1999).
+type FreshnessRuleCopyWholeTeamTarget string
 
 // FreshnessRuleImpact How many resources one rule currently marks. Rules have no name, so the defining fields travel with the count for the client to label the bar.
 type FreshnessRuleImpact struct {
@@ -10842,7 +10884,7 @@ type OrganizationEmbeddingProvider struct {
 	UpdatedAt             time.Time `json:"updated_at"`
 }
 
-// OrganizationFreshnessRule A freshness rule an organization's teams inherit. It covers every project of a team; only a team's own rule can name one project.
+// OrganizationFreshnessRule A freshness rule owned by an organization (#1761, #1999). When `team_id` and `project_id` are null/omitted, it applies to every project of every team. When `team_id` is set without `project_id`, it applies only to that shared team. When both `team_id` and `project_id` are set, it applies only to that project of that team.
 type OrganizationFreshnessRule struct {
 	CreatedAt time.Time `json:"created_at"`
 
@@ -10858,8 +10900,20 @@ type OrganizationFreshnessRule struct {
 	// OrganizationId Organization the rule belongs to.
 	OrganizationId openapi_types.UUID `json:"organization_id"`
 
+	// ProjectId Optional target project of `team_id`. Null means all projects in the target scope.
+	ProjectId *openapi_types.UUID `json:"project_id,omitempty"`
+
+	// ProjectName Display name of the target project, when `project_id` is set.
+	ProjectName *string `json:"project_name,omitempty"`
+
 	// ResourceTypes Resource types the rule applies to. Never empty.
 	ResourceTypes []FreshnessRuleResourceType `json:"resource_types"`
+
+	// TeamId Optional target shared team. Null means all teams in the organization.
+	TeamId *openapi_types.UUID `json:"team_id,omitempty"`
+
+	// TeamName Display name of the target shared team, when `team_id` is set.
+	TeamName *string `json:"team_name,omitempty"`
 
 	// ThresholdDays Days without a qualifying access after which a resource is stale.
 	ThresholdDays int32     `json:"threshold_days"`
@@ -13352,8 +13406,14 @@ type UpdateOrganizationFreshnessRuleRequest struct {
 	// Mediums An empty array matches any medium.
 	Mediums []FreshnessRuleMedium `json:"mediums"`
 
+	// ProjectId Optional target project belonging to `team_id`. Requires `team_id`.
+	ProjectId *openapi_types.UUID `json:"project_id,omitempty"`
+
 	// ResourceTypes Resource types the rule applies to. Never empty.
 	ResourceTypes []FreshnessRuleResourceType `json:"resource_types"`
+
+	// TeamId Optional target shared team in this organization. Omit or pass null to target all teams.
+	TeamId *openapi_types.UUID `json:"team_id,omitempty"`
 
 	// ThresholdDays Days without a qualifying access after which a resource is stale.
 	ThresholdDays int32 `json:"threshold_days"`
@@ -15139,6 +15199,9 @@ type CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody = CopyTeamSettingR
 
 // CreateOrganizationFreshnessRuleJSONRequestBody defines body for CreateOrganizationFreshnessRule for application/json ContentType.
 type CreateOrganizationFreshnessRuleJSONRequestBody = CreateOrganizationFreshnessRuleRequest
+
+// CopyOrganizationFreshnessRulesFromTeamJSONRequestBody defines body for CopyOrganizationFreshnessRulesFromTeam for application/json ContentType.
+type CopyOrganizationFreshnessRulesFromTeamJSONRequestBody = CopyOrganizationFreshnessRulesRequest
 
 // UpdateOrganizationFreshnessRuleJSONRequestBody defines body for UpdateOrganizationFreshnessRule for application/json ContentType.
 type UpdateOrganizationFreshnessRuleJSONRequestBody = UpdateOrganizationFreshnessRuleRequest

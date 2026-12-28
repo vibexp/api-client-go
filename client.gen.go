@@ -625,6 +625,11 @@ type ClientInterface interface {
 
 	CreateOrganizationFreshnessRule(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationFreshnessRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CopyOrganizationFreshnessRulesFromTeamWithBody request with any body
+	CopyOrganizationFreshnessRulesFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CopyOrganizationFreshnessRulesFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessRulesFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteOrganizationFreshnessRule request
 	DeleteOrganizationFreshnessRule(ctx context.Context, organizationId openapi_types.UUID, ruleId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -3958,6 +3963,30 @@ func (c *Client) CreateOrganizationFreshnessRuleWithBody(ctx context.Context, or
 
 func (c *Client) CreateOrganizationFreshnessRule(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationFreshnessRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateOrganizationFreshnessRuleRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationFreshnessRulesFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationFreshnessRulesFromTeamRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationFreshnessRulesFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessRulesFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationFreshnessRulesFromTeamRequest(c.Server, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -15228,6 +15257,53 @@ func NewCreateOrganizationFreshnessRuleRequestWithBody(server string, organizati
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/freshness/rules", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCopyOrganizationFreshnessRulesFromTeamRequest calls the generic CopyOrganizationFreshnessRulesFromTeam builder with application/json body
+func NewCopyOrganizationFreshnessRulesFromTeamRequest(server string, organizationId openapi_types.UUID, body CopyOrganizationFreshnessRulesFromTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCopyOrganizationFreshnessRulesFromTeamRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewCopyOrganizationFreshnessRulesFromTeamRequestWithBody generates requests for CopyOrganizationFreshnessRulesFromTeam with any type of body
+func NewCopyOrganizationFreshnessRulesFromTeamRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/freshness/rules/copy-from-team", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -29959,6 +30035,11 @@ type ClientWithResponsesInterface interface {
 
 	CreateOrganizationFreshnessRuleWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationFreshnessRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateOrganizationFreshnessRuleHTTPResponse, error)
 
+	// CopyOrganizationFreshnessRulesFromTeamWithBodyWithResponse request with any body
+	CopyOrganizationFreshnessRulesFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessRulesFromTeamHTTPResponse, error)
+
+	CopyOrganizationFreshnessRulesFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessRulesFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessRulesFromTeamHTTPResponse, error)
+
 	// DeleteOrganizationFreshnessRuleWithResponse request
 	DeleteOrganizationFreshnessRuleWithResponse(ctx context.Context, organizationId openapi_types.UUID, ruleId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteOrganizationFreshnessRuleHTTPResponse, error)
 
@@ -35851,6 +35932,41 @@ func (r CreateOrganizationFreshnessRuleHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateOrganizationFreshnessRuleHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CopyOrganizationFreshnessRulesFromTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationFreshnessRuleListResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r CopyOrganizationFreshnessRulesFromTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CopyOrganizationFreshnessRulesFromTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CopyOrganizationFreshnessRulesFromTeamHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46934,6 +47050,23 @@ func (c *ClientWithResponses) CreateOrganizationFreshnessRuleWithResponse(ctx co
 	return ParseCreateOrganizationFreshnessRuleHTTPResponse(rsp)
 }
 
+// CopyOrganizationFreshnessRulesFromTeamWithBodyWithResponse request with arbitrary body returning *CopyOrganizationFreshnessRulesFromTeamHTTPResponse
+func (c *ClientWithResponses) CopyOrganizationFreshnessRulesFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessRulesFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationFreshnessRulesFromTeamWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationFreshnessRulesFromTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) CopyOrganizationFreshnessRulesFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessRulesFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessRulesFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationFreshnessRulesFromTeam(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationFreshnessRulesFromTeamHTTPResponse(rsp)
+}
+
 // DeleteOrganizationFreshnessRuleWithResponse request returning *DeleteOrganizationFreshnessRuleHTTPResponse
 func (c *ClientWithResponses) DeleteOrganizationFreshnessRuleWithResponse(ctx context.Context, organizationId openapi_types.UUID, ruleId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteOrganizationFreshnessRuleHTTPResponse, error) {
 	rsp, err := c.DeleteOrganizationFreshnessRule(ctx, organizationId, ruleId, reqEditors...)
@@ -57658,6 +57791,67 @@ func ParseCreateOrganizationFreshnessRuleHTTPResponse(rsp *http.Response) (*Crea
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCopyOrganizationFreshnessRulesFromTeamHTTPResponse parses an HTTP response from a CopyOrganizationFreshnessRulesFromTeamWithResponse call
+func ParseCopyOrganizationFreshnessRulesFromTeamHTTPResponse(rsp *http.Response) (*CopyOrganizationFreshnessRulesFromTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CopyOrganizationFreshnessRulesFromTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationFreshnessRuleListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest ErrorResponse
