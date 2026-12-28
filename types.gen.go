@@ -3171,6 +3171,21 @@ func (e SharedPromptResponseShareType) Valid() bool {
 	}
 }
 
+// Defines values for SkippedModelProviderCopyReason.
+const (
+	AlreadyExists SkippedModelProviderCopyReason = "already_exists"
+)
+
+// Valid indicates whether the value is a known member of the SkippedModelProviderCopyReason enum.
+func (e SkippedModelProviderCopyReason) Valid() bool {
+	switch e {
+	case AlreadyExists:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StatusResourceType.
 const (
 	StatusResourceTypeArtifact  StatusResourceType = "artifact"
@@ -8608,6 +8623,32 @@ type CopyOrganizationAISummarySettingsResponse struct {
 	SourceProviderName *string `json:"source_provider_name,omitempty"`
 }
 
+// CopyOrganizationModelProvidersRequest Request body for copying one or more model providers (with their stored
+// keys) from a shared team to its organization (#1997). Private workspaces
+// and teams of other organizations are refused with 404.
+type CopyOrganizationModelProvidersRequest struct {
+	// ProviderIds Optional subset of model provider IDs belonging to `source_team_id`. Omit or pass empty to copy all of the team's model providers.
+	ProviderIds *[]openapi_types.UUID `json:"provider_ids,omitempty"`
+
+	// Replace Must be true to overwrite an existing organization provider with the same name.
+	Replace *bool `json:"replace,omitempty"`
+
+	// SourceTeamId Shared team in this organization to copy model providers from.
+	SourceTeamId openapi_types.UUID `json:"source_team_id"`
+}
+
+// CopyOrganizationModelProvidersResponse Outcome of copying model providers from a shared team to its organization (#1997). API keys are never returned.
+type CopyOrganizationModelProvidersResponse struct {
+	// Copied Newly created organization model providers.
+	Copied []ModelProviderResponse `json:"copied"`
+
+	// Replaced Existing organization model providers updated in place when `replace` is true.
+	Replaced []ModelProviderResponse `json:"replaced"`
+
+	// Skipped Team model providers the organization already had (same type, URL, and name) that were reported instead of duplicated.
+	Skipped []SkippedModelProviderCopy `json:"skipped"`
+}
+
 // CopyTeamSettingRequest Common request body for copying a team-level setting to the organization
 // (#1995). Private workspaces and teams of other organizations are refused
 // with 404. An existing organization value is only overwritten when `replace`
@@ -12349,6 +12390,17 @@ type SiteInfoResponse struct {
 	Website *string `json:"website"`
 }
 
+// SkippedModelProviderCopy A team model provider that was not duplicated because the organization already has a provider with the same type, normalized base URL, and name (#1997).
+type SkippedModelProviderCopy struct {
+	ExistingProviderId openapi_types.UUID             `json:"existing_provider_id"`
+	Name               string                         `json:"name"`
+	Reason             SkippedModelProviderCopyReason `json:"reason"`
+	SourceProviderId   openapi_types.UUID             `json:"source_provider_id"`
+}
+
+// SkippedModelProviderCopyReason defines model for SkippedModelProviderCopy.Reason.
+type SkippedModelProviderCopyReason string
+
 // SkippedType A source type that was not copied because the destination already has a type with the same slug for that resource. A skip is a normal outcome, never an error.
 type SkippedType struct {
 	// ResourceType Resource the skipped type applies to
@@ -14987,6 +15039,9 @@ type CopyOrganizationAISummarySettingsFromTeamJSONRequestBody = CopyTeamSettingR
 // UpsertOrganizationEmailProviderJSONRequestBody defines body for UpsertOrganizationEmailProvider for application/json ContentType.
 type UpsertOrganizationEmailProviderJSONRequestBody = UpsertTeamEmailProviderRequest
 
+// CopyOrganizationEmailProviderFromTeamJSONRequestBody defines body for CopyOrganizationEmailProviderFromTeam for application/json ContentType.
+type CopyOrganizationEmailProviderFromTeamJSONRequestBody = CopyTeamSettingRequest
+
 // TestOrganizationEmailProviderJSONRequestBody defines body for TestOrganizationEmailProvider for application/json ContentType.
 type TestOrganizationEmailProviderJSONRequestBody = UpsertTeamEmailProviderRequest
 
@@ -15022,6 +15077,9 @@ type HandleOrganizationGitHubCallbackJSONRequestBody = OrganizationGitHubCallbac
 
 // CreateOrganizationModelProviderJSONRequestBody defines body for CreateOrganizationModelProvider for application/json ContentType.
 type CreateOrganizationModelProviderJSONRequestBody = CreateModelProviderRequest
+
+// CopyOrganizationModelProvidersFromTeamJSONRequestBody defines body for CopyOrganizationModelProvidersFromTeam for application/json ContentType.
+type CopyOrganizationModelProvidersFromTeamJSONRequestBody = CopyOrganizationModelProvidersRequest
 
 // ListOrganizationProviderModelsJSONRequestBody defines body for ListOrganizationProviderModels for application/json ContentType.
 type ListOrganizationProviderModelsJSONRequestBody = ListProviderModelsRequest

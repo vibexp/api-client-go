@@ -567,6 +567,11 @@ type ClientInterface interface {
 
 	UpsertOrganizationEmailProvider(ctx context.Context, organizationId openapi_types.UUID, body UpsertOrganizationEmailProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CopyOrganizationEmailProviderFromTeamWithBody request with any body
+	CopyOrganizationEmailProviderFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CopyOrganizationEmailProviderFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationEmailProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// TestOrganizationEmailProviderWithBody request with any body
 	TestOrganizationEmailProviderWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -671,6 +676,11 @@ type ClientInterface interface {
 	CreateOrganizationModelProviderWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	CreateOrganizationModelProvider(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationModelProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CopyOrganizationModelProvidersFromTeamWithBody request with any body
+	CopyOrganizationModelProvidersFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CopyOrganizationModelProvidersFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationModelProvidersFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListOrganizationProviderModelsWithBody request with any body
 	ListOrganizationProviderModelsWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3686,6 +3696,30 @@ func (c *Client) UpsertOrganizationEmailProvider(ctx context.Context, organizati
 	return c.Client.Do(req)
 }
 
+func (c *Client) CopyOrganizationEmailProviderFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationEmailProviderFromTeamRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationEmailProviderFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationEmailProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationEmailProviderFromTeamRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) TestOrganizationEmailProviderWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTestOrganizationEmailProviderRequestWithBody(c.Server, organizationId, contentType, body)
 	if err != nil {
@@ -4144,6 +4178,30 @@ func (c *Client) CreateOrganizationModelProviderWithBody(ctx context.Context, or
 
 func (c *Client) CreateOrganizationModelProvider(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationModelProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateOrganizationModelProviderRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationModelProvidersFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationModelProvidersFromTeamRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationModelProvidersFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationModelProvidersFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationModelProvidersFromTeamRequest(c.Server, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -14565,6 +14623,53 @@ func NewUpsertOrganizationEmailProviderRequestWithBody(server string, organizati
 	return req, nil
 }
 
+// NewCopyOrganizationEmailProviderFromTeamRequest calls the generic CopyOrganizationEmailProviderFromTeam builder with application/json body
+func NewCopyOrganizationEmailProviderFromTeamRequest(server string, organizationId openapi_types.UUID, body CopyOrganizationEmailProviderFromTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCopyOrganizationEmailProviderFromTeamRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewCopyOrganizationEmailProviderFromTeamRequestWithBody generates requests for CopyOrganizationEmailProviderFromTeam with any type of body
+func NewCopyOrganizationEmailProviderFromTeamRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/email-provider/copy-from-team", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewTestOrganizationEmailProviderRequest calls the generic TestOrganizationEmailProvider builder with application/json body
 func NewTestOrganizationEmailProviderRequest(server string, organizationId openapi_types.UUID, body TestOrganizationEmailProviderJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -15634,6 +15739,53 @@ func NewCreateOrganizationModelProviderRequestWithBody(server string, organizati
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/model-providers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCopyOrganizationModelProvidersFromTeamRequest calls the generic CopyOrganizationModelProvidersFromTeam builder with application/json body
+func NewCopyOrganizationModelProvidersFromTeamRequest(server string, organizationId openapi_types.UUID, body CopyOrganizationModelProvidersFromTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCopyOrganizationModelProvidersFromTeamRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewCopyOrganizationModelProvidersFromTeamRequestWithBody generates requests for CopyOrganizationModelProvidersFromTeam with any type of body
+func NewCopyOrganizationModelProvidersFromTeamRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/model-providers/copy-from-team", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -29597,6 +29749,11 @@ type ClientWithResponsesInterface interface {
 
 	UpsertOrganizationEmailProviderWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpsertOrganizationEmailProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpsertOrganizationEmailProviderHTTPResponse, error)
 
+	// CopyOrganizationEmailProviderFromTeamWithBodyWithResponse request with any body
+	CopyOrganizationEmailProviderFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationEmailProviderFromTeamHTTPResponse, error)
+
+	CopyOrganizationEmailProviderFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationEmailProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationEmailProviderFromTeamHTTPResponse, error)
+
 	// TestOrganizationEmailProviderWithBodyWithResponse request with any body
 	TestOrganizationEmailProviderWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TestOrganizationEmailProviderHTTPResponse, error)
 
@@ -29701,6 +29858,11 @@ type ClientWithResponsesInterface interface {
 	CreateOrganizationModelProviderWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateOrganizationModelProviderHTTPResponse, error)
 
 	CreateOrganizationModelProviderWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationModelProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateOrganizationModelProviderHTTPResponse, error)
+
+	// CopyOrganizationModelProvidersFromTeamWithBodyWithResponse request with any body
+	CopyOrganizationModelProvidersFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationModelProvidersFromTeamHTTPResponse, error)
+
+	CopyOrganizationModelProvidersFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationModelProvidersFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationModelProvidersFromTeamHTTPResponse, error)
 
 	// ListOrganizationProviderModelsWithBodyWithResponse request with any body
 	ListOrganizationProviderModelsWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ListOrganizationProviderModelsHTTPResponse, error)
@@ -35046,6 +35208,42 @@ func (r UpsertOrganizationEmailProviderHTTPResponse) ContentType() string {
 	return ""
 }
 
+type CopyOrganizationEmailProviderFromTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationEmailProviderResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r CopyOrganizationEmailProviderFromTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CopyOrganizationEmailProviderFromTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CopyOrganizationEmailProviderFromTeamHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type TestOrganizationEmailProviderHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -35990,6 +36188,42 @@ func (r CreateOrganizationModelProviderHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateOrganizationModelProviderHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CopyOrganizationModelProvidersFromTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *CopyOrganizationModelProvidersResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r CopyOrganizationModelProvidersFromTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CopyOrganizationModelProvidersFromTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CopyOrganizationModelProvidersFromTeamHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46279,6 +46513,23 @@ func (c *ClientWithResponses) UpsertOrganizationEmailProviderWithResponse(ctx co
 	return ParseUpsertOrganizationEmailProviderHTTPResponse(rsp)
 }
 
+// CopyOrganizationEmailProviderFromTeamWithBodyWithResponse request with arbitrary body returning *CopyOrganizationEmailProviderFromTeamHTTPResponse
+func (c *ClientWithResponses) CopyOrganizationEmailProviderFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationEmailProviderFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationEmailProviderFromTeamWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationEmailProviderFromTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) CopyOrganizationEmailProviderFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationEmailProviderFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationEmailProviderFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationEmailProviderFromTeam(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationEmailProviderFromTeamHTTPResponse(rsp)
+}
+
 // TestOrganizationEmailProviderWithBodyWithResponse request with arbitrary body returning *TestOrganizationEmailProviderHTTPResponse
 func (c *ClientWithResponses) TestOrganizationEmailProviderWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TestOrganizationEmailProviderHTTPResponse, error) {
 	rsp, err := c.TestOrganizationEmailProviderWithBody(ctx, organizationId, contentType, body, reqEditors...)
@@ -46616,6 +46867,23 @@ func (c *ClientWithResponses) CreateOrganizationModelProviderWithResponse(ctx co
 		return nil, err
 	}
 	return ParseCreateOrganizationModelProviderHTTPResponse(rsp)
+}
+
+// CopyOrganizationModelProvidersFromTeamWithBodyWithResponse request with arbitrary body returning *CopyOrganizationModelProvidersFromTeamHTTPResponse
+func (c *ClientWithResponses) CopyOrganizationModelProvidersFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationModelProvidersFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationModelProvidersFromTeamWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationModelProvidersFromTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) CopyOrganizationModelProvidersFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationModelProvidersFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationModelProvidersFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationModelProvidersFromTeam(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationModelProvidersFromTeamHTTPResponse(rsp)
 }
 
 // ListOrganizationProviderModelsWithBodyWithResponse request with arbitrary body returning *ListOrganizationProviderModelsHTTPResponse
@@ -56327,6 +56595,74 @@ func ParseUpsertOrganizationEmailProviderHTTPResponse(rsp *http.Response) (*Upse
 	return response, nil
 }
 
+// ParseCopyOrganizationEmailProviderFromTeamHTTPResponse parses an HTTP response from a CopyOrganizationEmailProviderFromTeamWithResponse call
+func ParseCopyOrganizationEmailProviderFromTeamHTTPResponse(rsp *http.Response) (*CopyOrganizationEmailProviderFromTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CopyOrganizationEmailProviderFromTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationEmailProviderResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseTestOrganizationEmailProviderHTTPResponse parses an HTTP response from a TestOrganizationEmailProviderWithResponse call
 func ParseTestOrganizationEmailProviderHTTPResponse(rsp *http.Response) (*TestOrganizationEmailProviderHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -57961,6 +58297,74 @@ func ParseCreateOrganizationModelProviderHTTPResponse(rsp *http.Response) (*Crea
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCopyOrganizationModelProvidersFromTeamHTTPResponse parses an HTTP response from a CopyOrganizationModelProvidersFromTeamWithResponse call
+func ParseCopyOrganizationModelProvidersFromTeamHTTPResponse(rsp *http.Response) (*CopyOrganizationModelProvidersFromTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CopyOrganizationModelProvidersFromTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CopyOrganizationModelProvidersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest ErrorResponse
