@@ -715,6 +715,9 @@ type ClientInterface interface {
 
 	UpdateOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, body UpdateOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetOrganizationSettingsTeamUsage request
+	GetOrganizationSettingsTeamUsage(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListOrganizationTypes request
 	ListOrganizationTypes(ctx context.Context, organizationId openapi_types.UUID, params *ListOrganizationTypesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -4318,6 +4321,18 @@ func (c *Client) UpdateOrganizationStatusWithBody(ctx context.Context, organizat
 
 func (c *Client) UpdateOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, body UpdateOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateOrganizationStatusRequest(c.Server, organizationId, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetOrganizationSettingsTeamUsage(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetOrganizationSettingsTeamUsageRequest(c.Server, organizationId)
 	if err != nil {
 		return nil, err
 	}
@@ -16037,6 +16052,40 @@ func NewUpdateOrganizationStatusRequestWithBody(server string, organizationId op
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetOrganizationSettingsTeamUsageRequest generates requests for GetOrganizationSettingsTeamUsage
+func NewGetOrganizationSettingsTeamUsageRequest(server string, organizationId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/team-usage", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -29468,6 +29517,9 @@ type ClientWithResponsesInterface interface {
 
 	UpdateOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, body UpdateOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationStatusHTTPResponse, error)
 
+	// GetOrganizationSettingsTeamUsageWithResponse request
+	GetOrganizationSettingsTeamUsageWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationSettingsTeamUsageHTTPResponse, error)
+
 	// ListOrganizationTypesWithResponse request
 	ListOrganizationTypesWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *ListOrganizationTypesParams, reqEditors ...RequestEditorFn) (*ListOrganizationTypesHTTPResponse, error)
 
@@ -36080,6 +36132,41 @@ func (r UpdateOrganizationStatusHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateOrganizationStatusHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetOrganizationSettingsTeamUsageHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationSettingsTeamUsage
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetOrganizationSettingsTeamUsageHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetOrganizationSettingsTeamUsageHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetOrganizationSettingsTeamUsageHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46317,6 +46404,15 @@ func (c *ClientWithResponses) UpdateOrganizationStatusWithResponse(ctx context.C
 		return nil, err
 	}
 	return ParseUpdateOrganizationStatusHTTPResponse(rsp)
+}
+
+// GetOrganizationSettingsTeamUsageWithResponse request returning *GetOrganizationSettingsTeamUsageHTTPResponse
+func (c *ClientWithResponses) GetOrganizationSettingsTeamUsageWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationSettingsTeamUsageHTTPResponse, error) {
+	rsp, err := c.GetOrganizationSettingsTeamUsage(ctx, organizationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetOrganizationSettingsTeamUsageHTTPResponse(rsp)
 }
 
 // ListOrganizationTypesWithResponse request returning *ListOrganizationTypesHTTPResponse
@@ -58137,6 +58233,67 @@ func ParseUpdateOrganizationStatusHTTPResponse(rsp *http.Response) (*UpdateOrgan
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest StatusDefinition
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetOrganizationSettingsTeamUsageHTTPResponse parses an HTTP response from a GetOrganizationSettingsTeamUsageWithResponse call
+func ParseGetOrganizationSettingsTeamUsageHTTPResponse(rsp *http.Response) (*GetOrganizationSettingsTeamUsageHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetOrganizationSettingsTeamUsageHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationSettingsTeamUsage
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
