@@ -11643,6 +11643,69 @@ type ProjectSummary struct {
 	Slug string `json:"slug"`
 }
 
+// PromoteDefinitionAffectedTeam One shared team whose legacy status or artifact type will be promoted to the organization (#2000). Private workspaces never appear here.
+type PromoteDefinitionAffectedTeam struct {
+	CurrentName   string             `json:"current_name"`
+	DefinitionId  openapi_types.UUID `json:"definition_id"`
+	ResourceCount int                `json:"resource_count"`
+	TeamId        openapi_types.UUID `json:"team_id"`
+	TeamName      string             `json:"team_name"`
+}
+
+// PromoteOrganizationDefinitionPreview Impact summary of promoting a legacy team status or artifact type slug to the organization (#2000).
+type PromoteOrganizationDefinitionPreview struct {
+	// AffectedTeams Shared teams whose rows will be taken over by the organization. Never null.
+	AffectedTeams []PromoteDefinitionAffectedTeam `json:"affected_teams"`
+
+	// DistinctNames Distinct display names used by affected shared teams. Never null.
+	DistinctNames []string `json:"distinct_names"`
+
+	// HasNameConflict True when affected shared teams use more than one display name for this slug.
+	HasNameConflict bool   `json:"has_name_conflict"`
+	ResourceType    string `json:"resource_type"`
+	Slug            string `json:"slug"`
+	SuggestedName   string `json:"suggested_name"`
+
+	// TotalResourceCount Total resources across affected shared teams currently using this slug.
+	TotalResourceCount int `json:"total_resource_count"`
+}
+
+// PromoteOrganizationStatusRequest Request body for promoting a legacy team status to the organization (#2000).
+type PromoteOrganizationStatusRequest struct {
+	// Name Display name for the organization status. Optional when all affected shared teams share the same name; required when their names differ.
+	Name *string `json:"name,omitempty"`
+
+	// ResourceType A resource type that carries a status. Singular, as in the comment and relation APIs.
+	ResourceType StatusResourceType `json:"resource_type"`
+	Slug         string             `json:"slug"`
+}
+
+// PromoteOrganizationStatusResponse Result of promoting a legacy team status to the organization (#2000).
+type PromoteOrganizationStatusResponse struct {
+	AffectedResourceCount int `json:"affected_resource_count"`
+	PromotedTeamsCount    int `json:"promoted_teams_count"`
+
+	// Status One status a team may give a resource of `resource_type`. A system status (`is_system: true`) is built in, identical for every team and cannot be renamed or deleted; it has no `id` and no timestamps. A custom status belongs to the team, or to its organization, whose teams all inherit it. `source` says which.
+	Status StatusDefinition `json:"status"`
+}
+
+// PromoteOrganizationTypeRequest Request body for promoting a legacy team artifact type to the organization (#2000).
+type PromoteOrganizationTypeRequest struct {
+	// Name Display name for the organization type. Optional when all affected shared teams share the same name; required when their names differ.
+	Name         *string `json:"name,omitempty"`
+	ResourceType string  `json:"resource_type"`
+	Slug         string  `json:"slug"`
+}
+
+// PromoteOrganizationTypeResponse Result of promoting a legacy team artifact type to the organization (#2000).
+type PromoteOrganizationTypeResponse struct {
+	AffectedResourceCount int `json:"affected_resource_count"`
+	PromotedTeamsCount    int `json:"promoted_teams_count"`
+
+	// Type A resource category. System defaults are global and read-only (is_system true); a custom type belongs to a team, or to an organization, whose teams all inherit it. `source` says which.
+	Type Type `json:"type"`
+}
+
 // Prompt defines model for Prompt.
 type Prompt struct {
 	Body        string    `json:"body"`
@@ -14241,10 +14304,28 @@ type ListOrganizationStatusesParams struct {
 	ResourceType StatusResourceType `form:"resource_type" json:"resource_type"`
 }
 
+// PreviewPromoteOrganizationStatusParams defines parameters for PreviewPromoteOrganizationStatus.
+type PreviewPromoteOrganizationStatusParams struct {
+	// ResourceType Resource type of the legacy status
+	ResourceType StatusResourceType `form:"resource_type" json:"resource_type"`
+
+	// Slug Slug of the legacy status to promote
+	Slug string `form:"slug" json:"slug"`
+}
+
 // ListOrganizationTypesParams defines parameters for ListOrganizationTypes.
 type ListOrganizationTypesParams struct {
 	// ResourceType Resource whose types to list (currently only "artifacts")
 	ResourceType string `form:"resource_type" json:"resource_type"`
+}
+
+// PreviewPromoteOrganizationTypeParams defines parameters for PreviewPromoteOrganizationType.
+type PreviewPromoteOrganizationTypeParams struct {
+	// ResourceType Resource type of the legacy type (currently "artifacts")
+	ResourceType string `form:"resource_type" json:"resource_type"`
+
+	// Slug Slug of the legacy type to promote
+	Slug string `form:"slug" json:"slug"`
 }
 
 // ListOrganizationTeamsParams defines parameters for ListOrganizationTeams.
@@ -15245,11 +15326,17 @@ type CopyOrganizationSearchSettingsFromTeamJSONRequestBody = CopyTeamSettingRequ
 // CreateOrganizationStatusJSONRequestBody defines body for CreateOrganizationStatus for application/json ContentType.
 type CreateOrganizationStatusJSONRequestBody = CreateStatusRequest
 
+// PromoteOrganizationStatusJSONRequestBody defines body for PromoteOrganizationStatus for application/json ContentType.
+type PromoteOrganizationStatusJSONRequestBody = PromoteOrganizationStatusRequest
+
 // UpdateOrganizationStatusJSONRequestBody defines body for UpdateOrganizationStatus for application/json ContentType.
 type UpdateOrganizationStatusJSONRequestBody = UpdateStatusRequest
 
 // CreateOrganizationTypeJSONRequestBody defines body for CreateOrganizationType for application/json ContentType.
 type CreateOrganizationTypeJSONRequestBody = CreateTypeRequest
+
+// PromoteOrganizationTypeJSONRequestBody defines body for PromoteOrganizationType for application/json ContentType.
+type PromoteOrganizationTypeJSONRequestBody = PromoteOrganizationTypeRequest
 
 // TransferOrganizationOwnershipJSONRequestBody defines body for TransferOrganizationOwnership for application/json ContentType.
 type TransferOrganizationOwnershipJSONRequestBody = TransferOrganizationOwnershipRequest

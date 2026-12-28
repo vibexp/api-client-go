@@ -745,6 +745,14 @@ type ClientInterface interface {
 
 	CreateOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PromoteOrganizationStatusWithBody request with any body
+	PromoteOrganizationStatusWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PromoteOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PreviewPromoteOrganizationStatus request
+	PreviewPromoteOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteOrganizationStatus request
 	DeleteOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -763,6 +771,14 @@ type ClientInterface interface {
 	CreateOrganizationTypeWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	CreateOrganizationType(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PromoteOrganizationTypeWithBody request with any body
+	PromoteOrganizationTypeWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PromoteOrganizationType(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PreviewPromoteOrganizationType request
+	PreviewPromoteOrganizationType(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationTypeParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteOrganizationType request
 	DeleteOrganizationType(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4513,6 +4529,42 @@ func (c *Client) CreateOrganizationStatus(ctx context.Context, organizationId op
 	return c.Client.Do(req)
 }
 
+func (c *Client) PromoteOrganizationStatusWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPromoteOrganizationStatusRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PromoteOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPromoteOrganizationStatusRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PreviewPromoteOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationStatusParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewPromoteOrganizationStatusRequest(c.Server, organizationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) DeleteOrganizationStatus(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteOrganizationStatusRequest(c.Server, organizationId, id)
 	if err != nil {
@@ -4587,6 +4639,42 @@ func (c *Client) CreateOrganizationTypeWithBody(ctx context.Context, organizatio
 
 func (c *Client) CreateOrganizationType(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateOrganizationTypeRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PromoteOrganizationTypeWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPromoteOrganizationTypeRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PromoteOrganizationType(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPromoteOrganizationTypeRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PreviewPromoteOrganizationType(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationTypeParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewPromoteOrganizationTypeRequest(c.Server, organizationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -16569,6 +16657,118 @@ func NewCreateOrganizationStatusRequestWithBody(server string, organizationId op
 	return req, nil
 }
 
+// NewPromoteOrganizationStatusRequest calls the generic PromoteOrganizationStatus builder with application/json body
+func NewPromoteOrganizationStatusRequest(server string, organizationId openapi_types.UUID, body PromoteOrganizationStatusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPromoteOrganizationStatusRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewPromoteOrganizationStatusRequestWithBody generates requests for PromoteOrganizationStatus with any type of body
+func NewPromoteOrganizationStatusRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/statuses/promote", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPreviewPromoteOrganizationStatusRequest generates requests for PreviewPromoteOrganizationStatus
+func NewPreviewPromoteOrganizationStatusRequest(server string, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationStatusParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/statuses/promote-preview", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "resource_type", params.ResourceType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "slug", params.Slug, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewDeleteOrganizationStatusRequest generates requests for DeleteOrganizationStatus
 func NewDeleteOrganizationStatusRequest(server string, organizationId openapi_types.UUID, id openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -16798,6 +16998,118 @@ func NewCreateOrganizationTypeRequestWithBody(server string, organizationId open
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPromoteOrganizationTypeRequest calls the generic PromoteOrganizationType builder with application/json body
+func NewPromoteOrganizationTypeRequest(server string, organizationId openapi_types.UUID, body PromoteOrganizationTypeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPromoteOrganizationTypeRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewPromoteOrganizationTypeRequestWithBody generates requests for PromoteOrganizationType with any type of body
+func NewPromoteOrganizationTypeRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/types/promote", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPreviewPromoteOrganizationTypeRequest generates requests for PreviewPromoteOrganizationType
+func NewPreviewPromoteOrganizationTypeRequest(server string, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationTypeParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/types/promote-preview", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "resource_type", params.ResourceType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "slug", params.Slug, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -30155,6 +30467,14 @@ type ClientWithResponsesInterface interface {
 
 	CreateOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateOrganizationStatusHTTPResponse, error)
 
+	// PromoteOrganizationStatusWithBodyWithResponse request with any body
+	PromoteOrganizationStatusWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PromoteOrganizationStatusHTTPResponse, error)
+
+	PromoteOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*PromoteOrganizationStatusHTTPResponse, error)
+
+	// PreviewPromoteOrganizationStatusWithResponse request
+	PreviewPromoteOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationStatusParams, reqEditors ...RequestEditorFn) (*PreviewPromoteOrganizationStatusHTTPResponse, error)
+
 	// DeleteOrganizationStatusWithResponse request
 	DeleteOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteOrganizationStatusHTTPResponse, error)
 
@@ -30173,6 +30493,14 @@ type ClientWithResponsesInterface interface {
 	CreateOrganizationTypeWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateOrganizationTypeHTTPResponse, error)
 
 	CreateOrganizationTypeWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CreateOrganizationTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateOrganizationTypeHTTPResponse, error)
+
+	// PromoteOrganizationTypeWithBodyWithResponse request with any body
+	PromoteOrganizationTypeWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PromoteOrganizationTypeHTTPResponse, error)
+
+	PromoteOrganizationTypeWithResponse(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*PromoteOrganizationTypeHTTPResponse, error)
+
+	// PreviewPromoteOrganizationTypeWithResponse request
+	PreviewPromoteOrganizationTypeWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationTypeParams, reqEditors ...RequestEditorFn) (*PreviewPromoteOrganizationTypeHTTPResponse, error)
 
 	// DeleteOrganizationTypeWithResponse request
 	DeleteOrganizationTypeWithResponse(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteOrganizationTypeHTTPResponse, error)
@@ -36999,6 +37327,78 @@ func (r CreateOrganizationStatusHTTPResponse) ContentType() string {
 	return ""
 }
 
+type PromoteOrganizationStatusHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *PromoteOrganizationStatusResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r PromoteOrganizationStatusHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PromoteOrganizationStatusHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PromoteOrganizationStatusHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PreviewPromoteOrganizationStatusHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *PromoteOrganizationDefinitionPreview
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r PreviewPromoteOrganizationStatusHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PreviewPromoteOrganizationStatusHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PreviewPromoteOrganizationStatusHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type DeleteOrganizationStatusHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -37170,6 +37570,78 @@ func (r CreateOrganizationTypeHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateOrganizationTypeHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PromoteOrganizationTypeHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *PromoteOrganizationTypeResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r PromoteOrganizationTypeHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PromoteOrganizationTypeHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PromoteOrganizationTypeHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PreviewPromoteOrganizationTypeHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *PromoteOrganizationDefinitionPreview
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r PreviewPromoteOrganizationTypeHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PreviewPromoteOrganizationTypeHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PreviewPromoteOrganizationTypeHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -47440,6 +47912,32 @@ func (c *ClientWithResponses) CreateOrganizationStatusWithResponse(ctx context.C
 	return ParseCreateOrganizationStatusHTTPResponse(rsp)
 }
 
+// PromoteOrganizationStatusWithBodyWithResponse request with arbitrary body returning *PromoteOrganizationStatusHTTPResponse
+func (c *ClientWithResponses) PromoteOrganizationStatusWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PromoteOrganizationStatusHTTPResponse, error) {
+	rsp, err := c.PromoteOrganizationStatusWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePromoteOrganizationStatusHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) PromoteOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*PromoteOrganizationStatusHTTPResponse, error) {
+	rsp, err := c.PromoteOrganizationStatus(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePromoteOrganizationStatusHTTPResponse(rsp)
+}
+
+// PreviewPromoteOrganizationStatusWithResponse request returning *PreviewPromoteOrganizationStatusHTTPResponse
+func (c *ClientWithResponses) PreviewPromoteOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationStatusParams, reqEditors ...RequestEditorFn) (*PreviewPromoteOrganizationStatusHTTPResponse, error) {
+	rsp, err := c.PreviewPromoteOrganizationStatus(ctx, organizationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePreviewPromoteOrganizationStatusHTTPResponse(rsp)
+}
+
 // DeleteOrganizationStatusWithResponse request returning *DeleteOrganizationStatusHTTPResponse
 func (c *ClientWithResponses) DeleteOrganizationStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, id openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteOrganizationStatusHTTPResponse, error) {
 	rsp, err := c.DeleteOrganizationStatus(ctx, organizationId, id, reqEditors...)
@@ -47499,6 +47997,32 @@ func (c *ClientWithResponses) CreateOrganizationTypeWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseCreateOrganizationTypeHTTPResponse(rsp)
+}
+
+// PromoteOrganizationTypeWithBodyWithResponse request with arbitrary body returning *PromoteOrganizationTypeHTTPResponse
+func (c *ClientWithResponses) PromoteOrganizationTypeWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PromoteOrganizationTypeHTTPResponse, error) {
+	rsp, err := c.PromoteOrganizationTypeWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePromoteOrganizationTypeHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) PromoteOrganizationTypeWithResponse(ctx context.Context, organizationId openapi_types.UUID, body PromoteOrganizationTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*PromoteOrganizationTypeHTTPResponse, error) {
+	rsp, err := c.PromoteOrganizationType(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePromoteOrganizationTypeHTTPResponse(rsp)
+}
+
+// PreviewPromoteOrganizationTypeWithResponse request returning *PreviewPromoteOrganizationTypeHTTPResponse
+func (c *ClientWithResponses) PreviewPromoteOrganizationTypeWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *PreviewPromoteOrganizationTypeParams, reqEditors ...RequestEditorFn) (*PreviewPromoteOrganizationTypeHTTPResponse, error) {
+	rsp, err := c.PreviewPromoteOrganizationType(ctx, organizationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePreviewPromoteOrganizationTypeHTTPResponse(rsp)
 }
 
 // DeleteOrganizationTypeWithResponse request returning *DeleteOrganizationTypeHTTPResponse
@@ -59739,6 +60263,142 @@ func ParseCreateOrganizationStatusHTTPResponse(rsp *http.Response) (*CreateOrgan
 	return response, nil
 }
 
+// ParsePromoteOrganizationStatusHTTPResponse parses an HTTP response from a PromoteOrganizationStatusWithResponse call
+func ParsePromoteOrganizationStatusHTTPResponse(rsp *http.Response) (*PromoteOrganizationStatusHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PromoteOrganizationStatusHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest PromoteOrganizationStatusResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePreviewPromoteOrganizationStatusHTTPResponse parses an HTTP response from a PreviewPromoteOrganizationStatusWithResponse call
+func ParsePreviewPromoteOrganizationStatusHTTPResponse(rsp *http.Response) (*PreviewPromoteOrganizationStatusHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PreviewPromoteOrganizationStatusHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PromoteOrganizationDefinitionPreview
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseDeleteOrganizationStatusHTTPResponse parses an HTTP response from a DeleteOrganizationStatusWithResponse call
 func ParseDeleteOrganizationStatusHTTPResponse(rsp *http.Response) (*DeleteOrganizationStatusHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -60010,6 +60670,142 @@ func ParseCreateOrganizationTypeHTTPResponse(rsp *http.Response) (*CreateOrganiz
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePromoteOrganizationTypeHTTPResponse parses an HTTP response from a PromoteOrganizationTypeWithResponse call
+func ParsePromoteOrganizationTypeHTTPResponse(rsp *http.Response) (*PromoteOrganizationTypeHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PromoteOrganizationTypeHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest PromoteOrganizationTypeResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePreviewPromoteOrganizationTypeHTTPResponse parses an HTTP response from a PreviewPromoteOrganizationTypeWithResponse call
+func ParsePreviewPromoteOrganizationTypeHTTPResponse(rsp *http.Response) (*PreviewPromoteOrganizationTypeHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PreviewPromoteOrganizationTypeHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PromoteOrganizationDefinitionPreview
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest ErrorResponse
