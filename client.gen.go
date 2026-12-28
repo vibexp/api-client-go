@@ -649,6 +649,11 @@ type ClientInterface interface {
 
 	UpdateOrganizationGitHubApp(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationGitHubAppJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// MoveOrganizationGitHubAppFromTeamWithBody request with any body
+	MoveOrganizationGitHubAppFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	MoveOrganizationGitHubAppFromTeam(ctx context.Context, organizationId openapi_types.UUID, body MoveOrganizationGitHubAppFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RotateOrganizationGitHubAppWebhookToken request
 	RotateOrganizationGitHubAppWebhookToken(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -665,6 +670,9 @@ type ClientInterface interface {
 
 	// GetOrganizationGitHubInstallURL request
 	GetOrganizationGitHubInstallURL(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetOrganizationGitHubMigrationPreview request
+	GetOrganizationGitHubMigrationPreview(ctx context.Context, organizationId openapi_types.UUID, params *GetOrganizationGitHubMigrationPreviewParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetOrganizationGitHubStatus request
 	GetOrganizationGitHubStatus(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4068,6 +4076,30 @@ func (c *Client) UpdateOrganizationGitHubApp(ctx context.Context, organizationId
 	return c.Client.Do(req)
 }
 
+func (c *Client) MoveOrganizationGitHubAppFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMoveOrganizationGitHubAppFromTeamRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) MoveOrganizationGitHubAppFromTeam(ctx context.Context, organizationId openapi_types.UUID, body MoveOrganizationGitHubAppFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMoveOrganizationGitHubAppFromTeamRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) RotateOrganizationGitHubAppWebhookToken(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRotateOrganizationGitHubAppWebhookTokenRequest(c.Server, organizationId)
 	if err != nil {
@@ -4130,6 +4162,18 @@ func (c *Client) DisconnectOrganizationGitHub(ctx context.Context, organizationI
 
 func (c *Client) GetOrganizationGitHubInstallURL(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetOrganizationGitHubInstallURLRequest(c.Server, organizationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetOrganizationGitHubMigrationPreview(ctx context.Context, organizationId openapi_types.UUID, params *GetOrganizationGitHubMigrationPreviewParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetOrganizationGitHubMigrationPreviewRequest(c.Server, organizationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -15460,6 +15504,53 @@ func NewUpdateOrganizationGitHubAppRequestWithBody(server string, organizationId
 	return req, nil
 }
 
+// NewMoveOrganizationGitHubAppFromTeamRequest calls the generic MoveOrganizationGitHubAppFromTeam builder with application/json body
+func NewMoveOrganizationGitHubAppFromTeamRequest(server string, organizationId openapi_types.UUID, body MoveOrganizationGitHubAppFromTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMoveOrganizationGitHubAppFromTeamRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewMoveOrganizationGitHubAppFromTeamRequestWithBody generates requests for MoveOrganizationGitHubAppFromTeam with any type of body
+func NewMoveOrganizationGitHubAppFromTeamRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/integrations/github/app/move-from-team", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewRotateOrganizationGitHubAppWebhookTokenRequest generates requests for RotateOrganizationGitHubAppWebhookToken
 func NewRotateOrganizationGitHubAppWebhookTokenRequest(server string, organizationId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -15633,6 +15724,67 @@ func NewGetOrganizationGitHubInstallURLRequest(server string, organizationId ope
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetOrganizationGitHubMigrationPreviewRequest generates requests for GetOrganizationGitHubMigrationPreview
+func NewGetOrganizationGitHubMigrationPreviewRequest(server string, organizationId openapi_types.UUID, params *GetOrganizationGitHubMigrationPreviewParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/integrations/github/migration-preview", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.SourceTeamId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source_team_id", *params.SourceTeamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -29831,6 +29983,11 @@ type ClientWithResponsesInterface interface {
 
 	UpdateOrganizationGitHubAppWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationGitHubAppJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationGitHubAppHTTPResponse, error)
 
+	// MoveOrganizationGitHubAppFromTeamWithBodyWithResponse request with any body
+	MoveOrganizationGitHubAppFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MoveOrganizationGitHubAppFromTeamHTTPResponse, error)
+
+	MoveOrganizationGitHubAppFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body MoveOrganizationGitHubAppFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*MoveOrganizationGitHubAppFromTeamHTTPResponse, error)
+
 	// RotateOrganizationGitHubAppWebhookTokenWithResponse request
 	RotateOrganizationGitHubAppWebhookTokenWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RotateOrganizationGitHubAppWebhookTokenHTTPResponse, error)
 
@@ -29847,6 +30004,9 @@ type ClientWithResponsesInterface interface {
 
 	// GetOrganizationGitHubInstallURLWithResponse request
 	GetOrganizationGitHubInstallURLWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationGitHubInstallURLHTTPResponse, error)
+
+	// GetOrganizationGitHubMigrationPreviewWithResponse request
+	GetOrganizationGitHubMigrationPreviewWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *GetOrganizationGitHubMigrationPreviewParams, reqEditors ...RequestEditorFn) (*GetOrganizationGitHubMigrationPreviewHTTPResponse, error)
 
 	// GetOrganizationGitHubStatusWithResponse request
 	GetOrganizationGitHubStatusWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationGitHubStatusHTTPResponse, error)
@@ -35909,6 +36069,42 @@ func (r UpdateOrganizationGitHubAppHTTPResponse) ContentType() string {
 	return ""
 }
 
+type MoveOrganizationGitHubAppFromTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *MoveOrganizationGitHubAppResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r MoveOrganizationGitHubAppFromTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MoveOrganizationGitHubAppFromTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MoveOrganizationGitHubAppFromTeamHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type RotateOrganizationGitHubAppWebhookTokenHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -36082,6 +36278,41 @@ func (r GetOrganizationGitHubInstallURLHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetOrganizationGitHubInstallURLHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetOrganizationGitHubMigrationPreviewHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationGitHubMigrationPreview
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetOrganizationGitHubMigrationPreviewHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetOrganizationGitHubMigrationPreviewHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetOrganizationGitHubMigrationPreviewHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46781,6 +47012,23 @@ func (c *ClientWithResponses) UpdateOrganizationGitHubAppWithResponse(ctx contex
 	return ParseUpdateOrganizationGitHubAppHTTPResponse(rsp)
 }
 
+// MoveOrganizationGitHubAppFromTeamWithBodyWithResponse request with arbitrary body returning *MoveOrganizationGitHubAppFromTeamHTTPResponse
+func (c *ClientWithResponses) MoveOrganizationGitHubAppFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MoveOrganizationGitHubAppFromTeamHTTPResponse, error) {
+	rsp, err := c.MoveOrganizationGitHubAppFromTeamWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMoveOrganizationGitHubAppFromTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) MoveOrganizationGitHubAppFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body MoveOrganizationGitHubAppFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*MoveOrganizationGitHubAppFromTeamHTTPResponse, error) {
+	rsp, err := c.MoveOrganizationGitHubAppFromTeam(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMoveOrganizationGitHubAppFromTeamHTTPResponse(rsp)
+}
+
 // RotateOrganizationGitHubAppWebhookTokenWithResponse request returning *RotateOrganizationGitHubAppWebhookTokenHTTPResponse
 func (c *ClientWithResponses) RotateOrganizationGitHubAppWebhookTokenWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*RotateOrganizationGitHubAppWebhookTokenHTTPResponse, error) {
 	rsp, err := c.RotateOrganizationGitHubAppWebhookToken(ctx, organizationId, reqEditors...)
@@ -46832,6 +47080,15 @@ func (c *ClientWithResponses) GetOrganizationGitHubInstallURLWithResponse(ctx co
 		return nil, err
 	}
 	return ParseGetOrganizationGitHubInstallURLHTTPResponse(rsp)
+}
+
+// GetOrganizationGitHubMigrationPreviewWithResponse request returning *GetOrganizationGitHubMigrationPreviewHTTPResponse
+func (c *ClientWithResponses) GetOrganizationGitHubMigrationPreviewWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *GetOrganizationGitHubMigrationPreviewParams, reqEditors ...RequestEditorFn) (*GetOrganizationGitHubMigrationPreviewHTTPResponse, error) {
+	rsp, err := c.GetOrganizationGitHubMigrationPreview(ctx, organizationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetOrganizationGitHubMigrationPreviewHTTPResponse(rsp)
 }
 
 // GetOrganizationGitHubStatusWithResponse request returning *GetOrganizationGitHubStatusHTTPResponse
@@ -57822,6 +58079,74 @@ func ParseUpdateOrganizationGitHubAppHTTPResponse(rsp *http.Response) (*UpdateOr
 	return response, nil
 }
 
+// ParseMoveOrganizationGitHubAppFromTeamHTTPResponse parses an HTTP response from a MoveOrganizationGitHubAppFromTeamWithResponse call
+func ParseMoveOrganizationGitHubAppFromTeamHTTPResponse(rsp *http.Response) (*MoveOrganizationGitHubAppFromTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MoveOrganizationGitHubAppFromTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest MoveOrganizationGitHubAppResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseRotateOrganizationGitHubAppWebhookTokenHTTPResponse parses an HTTP response from a RotateOrganizationGitHubAppWebhookTokenWithResponse call
 func ParseRotateOrganizationGitHubAppWebhookTokenHTTPResponse(rsp *http.Response) (*RotateOrganizationGitHubAppWebhookTokenHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -58142,6 +58467,67 @@ func ParseGetOrganizationGitHubInstallURLHTTPResponse(rsp *http.Response) (*GetO
 			return nil, err
 		}
 		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetOrganizationGitHubMigrationPreviewHTTPResponse parses an HTTP response from a GetOrganizationGitHubMigrationPreviewWithResponse call
+func ParseGetOrganizationGitHubMigrationPreviewHTTPResponse(rsp *http.Response) (*GetOrganizationGitHubMigrationPreviewHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetOrganizationGitHubMigrationPreviewHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationGitHubMigrationPreview
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse

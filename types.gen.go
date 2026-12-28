@@ -9992,6 +9992,25 @@ type GitHubInstallationStatus struct {
 // GitHubInstallationStatusSource Whose GitHub App the team uses. `null` when it has none to use: neither its own nor one inherited from its organization.
 type GitHubInstallationStatusSource string
 
+// GitHubMigrationAffectedProject A project on another shared team linked through that team's own GitHub App, which will stop applying when the organization switches to organization-level GitHub settings (#1998).
+type GitHubMigrationAffectedProject struct {
+	GitUrl      string             `json:"git_url"`
+	ProjectId   openapi_types.UUID `json:"project_id"`
+	ProjectName string             `json:"project_name"`
+	ProjectSlug string             `json:"project_slug"`
+	TeamId      openapi_types.UUID `json:"team_id"`
+	TeamName    string             `json:"team_name"`
+}
+
+// GitHubMigrationRepository A repository accessible through the GitHub App installation that becomes available to every shared team in the organization (#1998).
+type GitHubMigrationRepository struct {
+	FullName string `json:"full_name"`
+	HtmlUrl  string `json:"html_url"`
+	Id       int64  `json:"id"`
+	Name     string `json:"name"`
+	Private  bool   `json:"private"`
+}
+
 // GitHubRepositoriesResponse Paginated list of GitHub repositories accessible by the installation
 type GitHubRepositoriesResponse struct {
 	// Page Current page number (1-based)
@@ -10606,6 +10625,24 @@ type ModelProviderResponse struct {
 // ModelProviderResponseList defines model for ModelProviderResponseList.
 type ModelProviderResponseList = []ModelProviderResponse
 
+// MoveOrganizationGitHubAppResponse Result of moving a shared team's GitHub App and installation to its organization (#1998). Secrets are never returned.
+type MoveOrganizationGitHubAppResponse struct {
+	// App The GitHub App registration of an organization. Never carries secret values.
+	App OrganizationGitHubAppConfig `json:"app"`
+
+	// Installation Status of the installation of an organization's GitHub App
+	Installation OrganizationGitHubInstallationStatus `json:"installation"`
+}
+
+// MoveTeamGitHubAppRequest Request body for moving a shared team's GitHub App (and its installation,
+// if connected) to the organization (#1998). Refused with 409 if the
+// organization already has a GitHub App configured. Private workspaces and
+// teams of other organizations are refused with 404.
+type MoveTeamGitHubAppRequest struct {
+	// SourceTeamId Shared team in this organization whose GitHub App is moved to the organization.
+	SourceTeamId openapi_types.UUID `json:"source_team_id"`
+}
+
 // Notification An in-app notification delivered to a user
 type Notification struct {
 	// ActionUrl Optional deep-link URL for the notification action (omitted when empty)
@@ -10904,6 +10941,40 @@ type OrganizationGitHubInstallationStatus struct {
 
 	// Suspended Whether the installation is currently suspended
 	Suspended *bool `json:"suspended,omitempty"`
+}
+
+// OrganizationGitHubMigrationPreview Preview of moving a team's GitHub App to the organization and/or switching
+// all shared teams onto the organization's GitHub App (#1998). Lists the
+// repositories that become available to every shared team and the projects on
+// other shared teams linked through a team-level GitHub App that will stop
+// applying at the switch.
+type OrganizationGitHubMigrationPreview struct {
+	// AccountLogin GitHub account or organization where the previewed App is installed.
+	AccountLogin *string `json:"account_login,omitempty"`
+
+	// AffectedProjects Projects linked through another shared team's GitHub App that stops applying at the switch.
+	AffectedProjects []GitHubMigrationAffectedProject `json:"affected_projects"`
+
+	// AppId GitHub App ID of the previewed App (source team's App when `source_team_id` is passed, else organization's App).
+	AppId *string `json:"app_id,omitempty"`
+
+	// AppSlug GitHub App slug of the previewed App.
+	AppSlug *string `json:"app_slug,omitempty"`
+
+	// Installed Whether the previewed App has an active GitHub installation.
+	Installed bool `json:"installed"`
+
+	// OrganizationHasApp Whether the organization already owns a GitHub App registration.
+	OrganizationHasApp bool `json:"organization_has_app"`
+
+	// Repositories Repositories accessible through the previewed installation that become available to every shared team.
+	Repositories []GitHubMigrationRepository `json:"repositories"`
+
+	// RepositoriesUnavailable True when an installation exists but its repositories could not be listed right now (for example, GitHub is unreachable or the installation is suspended).
+	RepositoriesUnavailable bool `json:"repositories_unavailable"`
+
+	// SharedTeamsCount Number of shared teams in this organization that will share access to the organization's GitHub App.
+	SharedTeamsCount int `json:"shared_teams_count"`
 }
 
 // OrganizationInvitation defines model for OrganizationInvitation.
@@ -14098,6 +14169,12 @@ type GetOrganizationProjectResourceCreationMetricsParams struct {
 // GetOrganizationProjectResourceCreationMetricsParamsGranularity defines parameters for GetOrganizationProjectResourceCreationMetrics.
 type GetOrganizationProjectResourceCreationMetricsParamsGranularity string
 
+// GetOrganizationGitHubMigrationPreviewParams defines parameters for GetOrganizationGitHubMigrationPreview.
+type GetOrganizationGitHubMigrationPreviewParams struct {
+	// SourceTeamId Optional shared team in this organization whose GitHub App is being previewed for moving.
+	SourceTeamId *openapi_types.UUID `form:"source_team_id,omitempty" json:"source_team_id,omitempty"`
+}
+
 // ListOrganizationStatusesParams defines parameters for ListOrganizationStatuses.
 type ListOrganizationStatusesParams struct {
 	// ResourceType Resource type whose statuses to list
@@ -15071,6 +15148,9 @@ type CreateOrganizationGitHubAppJSONRequestBody = CreateGitHubAppConfigRequest
 
 // UpdateOrganizationGitHubAppJSONRequestBody defines body for UpdateOrganizationGitHubApp for application/json ContentType.
 type UpdateOrganizationGitHubAppJSONRequestBody = UpdateGitHubAppConfigRequest
+
+// MoveOrganizationGitHubAppFromTeamJSONRequestBody defines body for MoveOrganizationGitHubAppFromTeam for application/json ContentType.
+type MoveOrganizationGitHubAppFromTeamJSONRequestBody = MoveTeamGitHubAppRequest
 
 // HandleOrganizationGitHubCallbackJSONRequestBody defines body for HandleOrganizationGitHubCallback for application/json ContentType.
 type HandleOrganizationGitHubCallbackJSONRequestBody = OrganizationGitHubCallbackRequest
