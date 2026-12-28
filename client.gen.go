@@ -551,6 +551,11 @@ type ClientInterface interface {
 
 	UpdateOrganizationAISummarySettings(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationAISummarySettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CopyOrganizationAISummarySettingsFromTeamWithBody request with any body
+	CopyOrganizationAISummarySettingsFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CopyOrganizationAISummarySettingsFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationAISummarySettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteOrganizationEmailProvider request
 	DeleteOrganizationEmailProvider(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -601,6 +606,11 @@ type ClientInterface interface {
 	UpdateOrganizationFreshnessSettingsWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	UpdateOrganizationFreshnessSettings(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationFreshnessSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CopyOrganizationFreshnessSettingsFromTeamWithBody request with any body
+	CopyOrganizationFreshnessSettingsFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CopyOrganizationFreshnessSettingsFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListOrganizationFreshnessRules request
 	ListOrganizationFreshnessRules(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -698,6 +708,11 @@ type ClientInterface interface {
 	UpdateOrganizationSearchSettingsWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	UpdateOrganizationSearchSettings(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationSearchSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CopyOrganizationSearchSettingsFromTeamWithBody request with any body
+	CopyOrganizationSearchSettingsFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CopyOrganizationSearchSettingsFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationSearchSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListOrganizationStatuses request
 	ListOrganizationStatuses(ctx context.Context, organizationId openapi_types.UUID, params *ListOrganizationStatusesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3599,6 +3614,30 @@ func (c *Client) UpdateOrganizationAISummarySettings(ctx context.Context, organi
 	return c.Client.Do(req)
 }
 
+func (c *Client) CopyOrganizationAISummarySettingsFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationAISummarySettingsFromTeamRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationAISummarySettingsFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationAISummarySettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationAISummarySettingsFromTeamRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) DeleteOrganizationEmailProvider(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteOrganizationEmailProviderRequest(c.Server, organizationId)
 	if err != nil {
@@ -3817,6 +3856,30 @@ func (c *Client) UpdateOrganizationFreshnessSettingsWithBody(ctx context.Context
 
 func (c *Client) UpdateOrganizationFreshnessSettings(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationFreshnessSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateOrganizationFreshnessSettingsRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationFreshnessSettingsFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationFreshnessSettingsFromTeamRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationFreshnessSettingsFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationFreshnessSettingsFromTeamRequest(c.Server, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4249,6 +4312,30 @@ func (c *Client) UpdateOrganizationSearchSettingsWithBody(ctx context.Context, o
 
 func (c *Client) UpdateOrganizationSearchSettings(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationSearchSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateOrganizationSearchSettingsRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationSearchSettingsFromTeamWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationSearchSettingsFromTeamRequestWithBody(c.Server, organizationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CopyOrganizationSearchSettingsFromTeam(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationSearchSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCopyOrganizationSearchSettingsFromTeamRequest(c.Server, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -14316,6 +14403,53 @@ func NewUpdateOrganizationAISummarySettingsRequestWithBody(server string, organi
 	return req, nil
 }
 
+// NewCopyOrganizationAISummarySettingsFromTeamRequest calls the generic CopyOrganizationAISummarySettingsFromTeam builder with application/json body
+func NewCopyOrganizationAISummarySettingsFromTeamRequest(server string, organizationId openapi_types.UUID, body CopyOrganizationAISummarySettingsFromTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCopyOrganizationAISummarySettingsFromTeamRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewCopyOrganizationAISummarySettingsFromTeamRequestWithBody generates requests for CopyOrganizationAISummarySettingsFromTeam with any type of body
+func NewCopyOrganizationAISummarySettingsFromTeamRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/ai-summary/copy-from-team", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewDeleteOrganizationEmailProviderRequest generates requests for DeleteOrganizationEmailProvider
 func NewDeleteOrganizationEmailProviderRequest(server string, organizationId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -14827,6 +14961,53 @@ func NewUpdateOrganizationFreshnessSettingsRequestWithBody(server string, organi
 	}
 
 	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCopyOrganizationFreshnessSettingsFromTeamRequest calls the generic CopyOrganizationFreshnessSettingsFromTeam builder with application/json body
+func NewCopyOrganizationFreshnessSettingsFromTeamRequest(server string, organizationId openapi_types.UUID, body CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCopyOrganizationFreshnessSettingsFromTeamRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewCopyOrganizationFreshnessSettingsFromTeamRequestWithBody generates requests for CopyOrganizationFreshnessSettingsFromTeam with any type of body
+func NewCopyOrganizationFreshnessSettingsFromTeamRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/freshness/copy-from-team", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -15848,6 +16029,53 @@ func NewUpdateOrganizationSearchSettingsRequestWithBody(server string, organizat
 	}
 
 	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCopyOrganizationSearchSettingsFromTeamRequest calls the generic CopyOrganizationSearchSettingsFromTeam builder with application/json body
+func NewCopyOrganizationSearchSettingsFromTeamRequest(server string, organizationId openapi_types.UUID, body CopyOrganizationSearchSettingsFromTeamJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCopyOrganizationSearchSettingsFromTeamRequestWithBody(server, organizationId, "application/json", bodyReader)
+}
+
+// NewCopyOrganizationSearchSettingsFromTeamRequestWithBody generates requests for CopyOrganizationSearchSettingsFromTeam with any type of body
+func NewCopyOrganizationSearchSettingsFromTeamRequestWithBody(server string, organizationId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/settings/search/copy-from-team", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -29353,6 +29581,11 @@ type ClientWithResponsesInterface interface {
 
 	UpdateOrganizationAISummarySettingsWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationAISummarySettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationAISummarySettingsHTTPResponse, error)
 
+	// CopyOrganizationAISummarySettingsFromTeamWithBodyWithResponse request with any body
+	CopyOrganizationAISummarySettingsFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationAISummarySettingsFromTeamHTTPResponse, error)
+
+	CopyOrganizationAISummarySettingsFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationAISummarySettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationAISummarySettingsFromTeamHTTPResponse, error)
+
 	// DeleteOrganizationEmailProviderWithResponse request
 	DeleteOrganizationEmailProviderWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteOrganizationEmailProviderHTTPResponse, error)
 
@@ -29403,6 +29636,11 @@ type ClientWithResponsesInterface interface {
 	UpdateOrganizationFreshnessSettingsWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationFreshnessSettingsHTTPResponse, error)
 
 	UpdateOrganizationFreshnessSettingsWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationFreshnessSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationFreshnessSettingsHTTPResponse, error)
+
+	// CopyOrganizationFreshnessSettingsFromTeamWithBodyWithResponse request with any body
+	CopyOrganizationFreshnessSettingsFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessSettingsFromTeamHTTPResponse, error)
+
+	CopyOrganizationFreshnessSettingsFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessSettingsFromTeamHTTPResponse, error)
 
 	// ListOrganizationFreshnessRulesWithResponse request
 	ListOrganizationFreshnessRulesWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListOrganizationFreshnessRulesHTTPResponse, error)
@@ -29500,6 +29738,11 @@ type ClientWithResponsesInterface interface {
 	UpdateOrganizationSearchSettingsWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationSearchSettingsHTTPResponse, error)
 
 	UpdateOrganizationSearchSettingsWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateOrganizationSearchSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationSearchSettingsHTTPResponse, error)
+
+	// CopyOrganizationSearchSettingsFromTeamWithBodyWithResponse request with any body
+	CopyOrganizationSearchSettingsFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationSearchSettingsFromTeamHTTPResponse, error)
+
+	CopyOrganizationSearchSettingsFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationSearchSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationSearchSettingsFromTeamHTTPResponse, error)
 
 	// ListOrganizationStatusesWithResponse request
 	ListOrganizationStatusesWithResponse(ctx context.Context, organizationId openapi_types.UUID, params *ListOrganizationStatusesParams, reqEditors ...RequestEditorFn) (*ListOrganizationStatusesHTTPResponse, error)
@@ -34663,6 +34906,42 @@ func (r UpdateOrganizationAISummarySettingsHTTPResponse) ContentType() string {
 	return ""
 }
 
+type CopyOrganizationAISummarySettingsFromTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *CopyOrganizationAISummarySettingsResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r CopyOrganizationAISummarySettingsFromTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CopyOrganizationAISummarySettingsFromTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CopyOrganizationAISummarySettingsFromTeamHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type DeleteOrganizationEmailProviderHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -35108,6 +35387,42 @@ func (r UpdateOrganizationFreshnessSettingsHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateOrganizationFreshnessSettingsHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CopyOrganizationFreshnessSettingsFromTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationFreshnessSettings
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r CopyOrganizationFreshnessSettingsFromTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CopyOrganizationFreshnessSettingsFromTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CopyOrganizationFreshnessSettingsFromTeamHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -35990,6 +36305,42 @@ func (r UpdateOrganizationSearchSettingsHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateOrganizationSearchSettingsHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CopyOrganizationSearchSettingsFromTeamHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationSearchSettings
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r CopyOrganizationSearchSettingsFromTeamHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CopyOrganizationSearchSettingsFromTeamHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CopyOrganizationSearchSettingsFromTeamHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -45876,6 +46227,23 @@ func (c *ClientWithResponses) UpdateOrganizationAISummarySettingsWithResponse(ct
 	return ParseUpdateOrganizationAISummarySettingsHTTPResponse(rsp)
 }
 
+// CopyOrganizationAISummarySettingsFromTeamWithBodyWithResponse request with arbitrary body returning *CopyOrganizationAISummarySettingsFromTeamHTTPResponse
+func (c *ClientWithResponses) CopyOrganizationAISummarySettingsFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationAISummarySettingsFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationAISummarySettingsFromTeamWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationAISummarySettingsFromTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) CopyOrganizationAISummarySettingsFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationAISummarySettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationAISummarySettingsFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationAISummarySettingsFromTeam(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationAISummarySettingsFromTeamHTTPResponse(rsp)
+}
+
 // DeleteOrganizationEmailProviderWithResponse request returning *DeleteOrganizationEmailProviderHTTPResponse
 func (c *ClientWithResponses) DeleteOrganizationEmailProviderWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteOrganizationEmailProviderHTTPResponse, error) {
 	rsp, err := c.DeleteOrganizationEmailProvider(ctx, organizationId, reqEditors...)
@@ -46039,6 +46407,23 @@ func (c *ClientWithResponses) UpdateOrganizationFreshnessSettingsWithResponse(ct
 		return nil, err
 	}
 	return ParseUpdateOrganizationFreshnessSettingsHTTPResponse(rsp)
+}
+
+// CopyOrganizationFreshnessSettingsFromTeamWithBodyWithResponse request with arbitrary body returning *CopyOrganizationFreshnessSettingsFromTeamHTTPResponse
+func (c *ClientWithResponses) CopyOrganizationFreshnessSettingsFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessSettingsFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationFreshnessSettingsFromTeamWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationFreshnessSettingsFromTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) CopyOrganizationFreshnessSettingsFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationFreshnessSettingsFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationFreshnessSettingsFromTeam(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationFreshnessSettingsFromTeamHTTPResponse(rsp)
 }
 
 // ListOrganizationFreshnessRulesWithResponse request returning *ListOrganizationFreshnessRulesHTTPResponse
@@ -46352,6 +46737,23 @@ func (c *ClientWithResponses) UpdateOrganizationSearchSettingsWithResponse(ctx c
 		return nil, err
 	}
 	return ParseUpdateOrganizationSearchSettingsHTTPResponse(rsp)
+}
+
+// CopyOrganizationSearchSettingsFromTeamWithBodyWithResponse request with arbitrary body returning *CopyOrganizationSearchSettingsFromTeamHTTPResponse
+func (c *ClientWithResponses) CopyOrganizationSearchSettingsFromTeamWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CopyOrganizationSearchSettingsFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationSearchSettingsFromTeamWithBody(ctx, organizationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationSearchSettingsFromTeamHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) CopyOrganizationSearchSettingsFromTeamWithResponse(ctx context.Context, organizationId openapi_types.UUID, body CopyOrganizationSearchSettingsFromTeamJSONRequestBody, reqEditors ...RequestEditorFn) (*CopyOrganizationSearchSettingsFromTeamHTTPResponse, error) {
+	rsp, err := c.CopyOrganizationSearchSettingsFromTeam(ctx, organizationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCopyOrganizationSearchSettingsFromTeamHTTPResponse(rsp)
 }
 
 // ListOrganizationStatusesWithResponse request returning *ListOrganizationStatusesHTTPResponse
@@ -55681,6 +56083,74 @@ func ParseUpdateOrganizationAISummarySettingsHTTPResponse(rsp *http.Response) (*
 	return response, nil
 }
 
+// ParseCopyOrganizationAISummarySettingsFromTeamHTTPResponse parses an HTTP response from a CopyOrganizationAISummarySettingsFromTeamWithResponse call
+func ParseCopyOrganizationAISummarySettingsFromTeamHTTPResponse(rsp *http.Response) (*CopyOrganizationAISummarySettingsFromTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CopyOrganizationAISummarySettingsFromTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CopyOrganizationAISummarySettingsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseDeleteOrganizationEmailProviderHTTPResponse parses an HTTP response from a DeleteOrganizationEmailProviderWithResponse call
 func ParseDeleteOrganizationEmailProviderHTTPResponse(rsp *http.Response) (*DeleteOrganizationEmailProviderHTTPResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -56433,6 +56903,74 @@ func ParseUpdateOrganizationFreshnessSettingsHTTPResponse(rsp *http.Response) (*
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCopyOrganizationFreshnessSettingsFromTeamHTTPResponse parses an HTTP response from a CopyOrganizationFreshnessSettingsFromTeamWithResponse call
+func ParseCopyOrganizationFreshnessSettingsFromTeamHTTPResponse(rsp *http.Response) (*CopyOrganizationFreshnessSettingsFromTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CopyOrganizationFreshnessSettingsFromTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationFreshnessSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
@@ -58007,6 +58545,74 @@ func ParseUpdateOrganizationSearchSettingsHTTPResponse(rsp *http.Response) (*Upd
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCopyOrganizationSearchSettingsFromTeamHTTPResponse parses an HTTP response from a CopyOrganizationSearchSettingsFromTeamWithResponse call
+func ParseCopyOrganizationSearchSettingsFromTeamHTTPResponse(rsp *http.Response) (*CopyOrganizationSearchSettingsFromTeamHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CopyOrganizationSearchSettingsFromTeamHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationSearchSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse

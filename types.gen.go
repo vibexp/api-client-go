@@ -18,6 +18,27 @@ const (
 	CookieAuthScopes     cookieAuthContextKey     = "CookieAuth.Scopes"
 )
 
+// Defines values for AISummaryProviderMapping.
+const (
+	FellBackToDefault AISummaryProviderMapping = "fell_back_to_default"
+	Mapped            AISummaryProviderMapping = "mapped"
+	Unchanged         AISummaryProviderMapping = "unchanged"
+)
+
+// Valid indicates whether the value is a known member of the AISummaryProviderMapping enum.
+func (e AISummaryProviderMapping) Valid() bool {
+	switch e {
+	case FellBackToDefault:
+		return true
+	case Mapped:
+		return true
+	case Unchanged:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for APIKeyIntegrations.
 const (
 	APIKeyIntegrationsCli       APIKeyIntegrations = "cli"
@@ -4812,6 +4833,10 @@ func (e GetResourceAccessMetricsParamsRange) Valid() bool {
 	}
 }
 
+// AISummaryProviderMapping How a copied team AI summary setting's model provider was resolved for the
+// organization (#1996).
+type AISummaryProviderMapping string
+
 // APIKey defines model for APIKey.
 type APIKey struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -8564,6 +8589,36 @@ type ConversationSummary struct {
 	LastStatus     string    `json:"last_status"`
 	MessageCount   int       `json:"message_count"`
 	StartedAt      time.Time `json:"started_at"`
+}
+
+// CopyOrganizationAISummarySettingsResponse Result of copying a team's AI summary settings to its organization (#1996).
+// The stored organization settings never point at a team-owned model provider.
+type CopyOrganizationAISummarySettingsResponse struct {
+	// MappedProviderId ID of the organization model provider matched when `provider_mapping` is `mapped`.
+	MappedProviderId *openapi_types.UUID `json:"mapped_provider_id,omitempty"`
+
+	// ProviderMapping How a copied team AI summary setting's model provider was resolved for the
+	// organization (#1996).
+	ProviderMapping AISummaryProviderMapping `json:"provider_mapping"`
+
+	// Settings The AI summary settings an organization's teams inherit.
+	Settings OrganizationAISummarySettings `json:"settings"`
+
+	// SourceProviderName Display name of the provider the source team referenced, when applicable.
+	SourceProviderName *string `json:"source_provider_name,omitempty"`
+}
+
+// CopyTeamSettingRequest Common request body for copying a team-level setting to the organization
+// (#1995). Private workspaces and teams of other organizations are refused
+// with 404. An existing organization value is only overwritten when `replace`
+// is `true`; otherwise the request is refused with 409
+// (`ORGANIZATION_SETTING_ALREADY_EXISTS`).
+type CopyTeamSettingRequest struct {
+	// Replace Must be true to overwrite an existing organization-level value.
+	Replace *bool `json:"replace,omitempty"`
+
+	// SourceTeamId Shared team in this organization to copy the setting from.
+	SourceTeamId openapi_types.UUID `json:"source_team_id"`
 }
 
 // CopyTypesRequest Request body for copying another team's custom types into this one. The destination is the `{team_id}` path parameter; only the source is carried here.
@@ -14926,6 +14981,9 @@ type TransferOrganizationMemberWorkspaceJSONRequestBody = TransferOrganizationMe
 // UpdateOrganizationAISummarySettingsJSONRequestBody defines body for UpdateOrganizationAISummarySettings for application/json ContentType.
 type UpdateOrganizationAISummarySettingsJSONRequestBody = UpdateTeamAISummarySettingsRequest
 
+// CopyOrganizationAISummarySettingsFromTeamJSONRequestBody defines body for CopyOrganizationAISummarySettingsFromTeam for application/json ContentType.
+type CopyOrganizationAISummarySettingsFromTeamJSONRequestBody = CopyTeamSettingRequest
+
 // UpsertOrganizationEmailProviderJSONRequestBody defines body for UpsertOrganizationEmailProvider for application/json ContentType.
 type UpsertOrganizationEmailProviderJSONRequestBody = UpsertTeamEmailProviderRequest
 
@@ -14943,6 +15001,9 @@ type ValidateOrganizationEmbeddingProviderJSONRequestBody = ValidateEmbeddingPro
 
 // UpdateOrganizationFreshnessSettingsJSONRequestBody defines body for UpdateOrganizationFreshnessSettings for application/json ContentType.
 type UpdateOrganizationFreshnessSettingsJSONRequestBody = UpdateTeamFreshnessSettingsRequest
+
+// CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody defines body for CopyOrganizationFreshnessSettingsFromTeam for application/json ContentType.
+type CopyOrganizationFreshnessSettingsFromTeamJSONRequestBody = CopyTeamSettingRequest
 
 // CreateOrganizationFreshnessRuleJSONRequestBody defines body for CreateOrganizationFreshnessRule for application/json ContentType.
 type CreateOrganizationFreshnessRuleJSONRequestBody = CreateOrganizationFreshnessRuleRequest
@@ -14976,6 +15037,9 @@ type UpdateOrganizationTeamOverridePolicyJSONRequestBody = OrganizationTeamOverr
 
 // UpdateOrganizationSearchSettingsJSONRequestBody defines body for UpdateOrganizationSearchSettings for application/json ContentType.
 type UpdateOrganizationSearchSettingsJSONRequestBody = UpdateTeamSearchSettingsRequest
+
+// CopyOrganizationSearchSettingsFromTeamJSONRequestBody defines body for CopyOrganizationSearchSettingsFromTeam for application/json ContentType.
+type CopyOrganizationSearchSettingsFromTeamJSONRequestBody = CopyTeamSettingRequest
 
 // CreateOrganizationStatusJSONRequestBody defines body for CreateOrganizationStatus for application/json ContentType.
 type CreateOrganizationStatusJSONRequestBody = CreateStatusRequest
