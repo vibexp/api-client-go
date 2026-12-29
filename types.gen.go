@@ -174,6 +174,7 @@ func (e AdminAuditActorType) Valid() bool {
 // Defines values for AdminAuditOperation.
 const (
 	AdminAuditOperationAdminOrganizationCreated             AdminAuditOperation = "admin.organization.created"
+	AdminAuditOperationAdminOrganizationDefaultChanged      AdminAuditOperation = "admin.organization.default_changed"
 	AdminAuditOperationAdminOrganizationDeletionCancelled   AdminAuditOperation = "admin.organization.deletion_cancelled"
 	AdminAuditOperationAdminOrganizationDeletionScheduled   AdminAuditOperation = "admin.organization.deletion_scheduled"
 	AdminAuditOperationAdminOrganizationOwnerAppointed      AdminAuditOperation = "admin.organization.owner_appointed"
@@ -252,6 +253,7 @@ const (
 	AdminAuditOperationOrganizationReactivated              AdminAuditOperation = "organization.reactivated"
 	AdminAuditOperationOrganizationSettingsUpdated          AdminAuditOperation = "organization.settings.updated"
 	AdminAuditOperationOrganizationSuspended                AdminAuditOperation = "organization.suspended"
+	AdminAuditOperationOrganizationUpdated                  AdminAuditOperation = "organization.updated"
 	AdminAuditOperationOrganizationWorkspacePurged          AdminAuditOperation = "organization.workspace.purged"
 	AdminAuditOperationOrganizationWorkspaceTransferred     AdminAuditOperation = "organization.workspace.transferred"
 	AdminAuditOperationProjectCreate                        AdminAuditOperation = "project.create"
@@ -284,6 +286,8 @@ const (
 func (e AdminAuditOperation) Valid() bool {
 	switch e {
 	case AdminAuditOperationAdminOrganizationCreated:
+		return true
+	case AdminAuditOperationAdminOrganizationDefaultChanged:
 		return true
 	case AdminAuditOperationAdminOrganizationDeletionCancelled:
 		return true
@@ -440,6 +444,8 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationOrganizationSettingsUpdated:
 		return true
 	case AdminAuditOperationOrganizationSuspended:
+		return true
+	case AdminAuditOperationOrganizationUpdated:
 		return true
 	case AdminAuditOperationOrganizationWorkspacePurged:
 		return true
@@ -6524,7 +6530,9 @@ type AdminOrganization struct {
 	CreatedAt time.Time          `json:"created_at"`
 	Id        openapi_types.UUID `json:"id"`
 
-	// IsDefault Whether this is the organization the instance started with.
+	// IsDefault Whether this is the instance's default organization, which cannot be
+	// suspended or deleted. It is the one the instance started with until an
+	// instance admin makes another organization the default.
 	IsDefault bool   `json:"is_default"`
 	Name      string `json:"name"`
 
@@ -6569,7 +6577,7 @@ type AdminOrganizationCreateRequest struct {
 	OwnerEmail openapi_types.Email `json:"owner_email"`
 
 	// Slug Unique across the instance: lowercase letters, digits and single hyphens
-	// between them. It cannot be changed later.
+	// between them. An instance admin can change it later.
 	Slug string `json:"slug"`
 }
 
@@ -6627,9 +6635,13 @@ type AdminOrganizationPendingOwnerInvitation struct {
 	ExpiresAt time.Time           `json:"expires_at"`
 }
 
-// AdminOrganizationUpdateRequest defines model for AdminOrganizationUpdateRequest.
+// AdminOrganizationUpdateRequest At least one of the fields. A field that is left out keeps its value.
 type AdminOrganizationUpdateRequest struct {
-	Name string `json:"name"`
+	Name *string `json:"name,omitempty"`
+
+	// Slug Unique across the instance: lowercase letters, digits and single hyphens
+	// between them, as for a new organization.
+	Slug *string `json:"slug,omitempty"`
 }
 
 // AdminOrganizationUsage What an organization holds, as counts only.

@@ -162,6 +162,9 @@ type ClientInterface interface {
 
 	UpdateAdminOrganization(ctx context.Context, organizationId openapi_types.UUID, body UpdateAdminOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SetAdminOrganizationDefault request
+	SetAdminOrganizationDefault(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CancelAdminOrganizationDeletion request
 	CancelAdminOrganizationDeletion(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -1951,6 +1954,18 @@ func (c *Client) UpdateAdminOrganizationWithBody(ctx context.Context, organizati
 
 func (c *Client) UpdateAdminOrganization(ctx context.Context, organizationId openapi_types.UUID, body UpdateAdminOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAdminOrganizationRequest(c.Server, organizationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetAdminOrganizationDefault(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAdminOrganizationDefaultRequest(c.Server, organizationId)
 	if err != nil {
 		return nil, err
 	}
@@ -9602,6 +9617,40 @@ func NewUpdateAdminOrganizationRequestWithBody(server string, organizationId ope
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSetAdminOrganizationDefaultRequest generates requests for SetAdminOrganizationDefault
+func NewSetAdminOrganizationDefaultRequest(server string, organizationId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/admin/organizations/%s/default", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -29884,6 +29933,9 @@ type ClientWithResponsesInterface interface {
 
 	UpdateAdminOrganizationWithResponse(ctx context.Context, organizationId openapi_types.UUID, body UpdateAdminOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdminOrganizationHTTPResponse, error)
 
+	// SetAdminOrganizationDefaultWithResponse request
+	SetAdminOrganizationDefaultWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*SetAdminOrganizationDefaultHTTPResponse, error)
+
 	// CancelAdminOrganizationDeletionWithResponse request
 	CancelAdminOrganizationDeletionWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*CancelAdminOrganizationDeletionHTTPResponse, error)
 
@@ -32003,6 +32055,7 @@ type UpdateAdminOrganizationHTTPResponse struct {
 	JSON200                   *AdminOrganization
 	ApplicationproblemJSON400 *ErrorResponse
 	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
 	ApplicationproblemJSON500 *ErrorResponse
 }
 
@@ -32024,6 +32077,40 @@ func (r UpdateAdminOrganizationHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateAdminOrganizationHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetAdminOrganizationDefaultHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *AdminOrganization
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r SetAdminOrganizationDefaultHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetAdminOrganizationDefaultHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetAdminOrganizationDefaultHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46045,6 +46132,15 @@ func (c *ClientWithResponses) UpdateAdminOrganizationWithResponse(ctx context.Co
 	return ParseUpdateAdminOrganizationHTTPResponse(rsp)
 }
 
+// SetAdminOrganizationDefaultWithResponse request returning *SetAdminOrganizationDefaultHTTPResponse
+func (c *ClientWithResponses) SetAdminOrganizationDefaultWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*SetAdminOrganizationDefaultHTTPResponse, error) {
+	rsp, err := c.SetAdminOrganizationDefault(ctx, organizationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAdminOrganizationDefaultHTTPResponse(rsp)
+}
+
 // CancelAdminOrganizationDeletionWithResponse request returning *CancelAdminOrganizationDeletionHTTPResponse
 func (c *ClientWithResponses) CancelAdminOrganizationDeletionWithResponse(ctx context.Context, organizationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*CancelAdminOrganizationDeletionHTTPResponse, error) {
 	rsp, err := c.CancelAdminOrganizationDeletion(ctx, organizationId, reqEditors...)
@@ -51691,6 +51787,67 @@ func ParseUpdateAdminOrganizationHTTPResponse(rsp *http.Response) (*UpdateAdminO
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetAdminOrganizationDefaultHTTPResponse parses an HTTP response from a SetAdminOrganizationDefaultWithResponse call
+func ParseSetAdminOrganizationDefaultHTTPResponse(rsp *http.Response) (*SetAdminOrganizationDefaultHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetAdminOrganizationDefaultHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdminOrganization
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
