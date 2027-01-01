@@ -12416,13 +12416,16 @@ type SearchAISummaryAvailability struct {
 
 // SearchRequest defines model for SearchRequest.
 type SearchRequest struct {
+	// IncludeShared Whether to also search teams shared with the searching team in the same organization. Defaults to true when omitted; set to false to search only the searching team. Ignored when searching directly inside a team where the caller only has read-only share access (no transitive chaining).
+	IncludeShared *bool `json:"include_shared,omitempty"`
+
 	// Page Page number
 	Page *int `json:"page,omitempty"`
 
 	// PerPage Number of items per page
 	PerPage *int `json:"per_page,omitempty"`
 
-	// ProjectId Optional project UUID. When set, results are restricted to this project across every type. Omit to search across all projects.
+	// ProjectId Optional project UUID. When set, results from the searching team are restricted to this project across every type; teams shared with the searching team are still searched in full so project-scoped retrieval retains organization-wide knowledge. Omit to search across all projects.
 	ProjectId *openapi_types.UUID `json:"project_id,omitempty"`
 
 	// Query Free-text query to embed and search semantically
@@ -12455,8 +12458,20 @@ type SearchResultItem struct {
 	// Score Relevance score (1 - cosine distance), clamped to [0,1]
 	Score float64 `json:"score"`
 
+	// Shared True when the matched resource comes from a team shared with the searching team rather than from the searching team itself.
+	Shared bool `json:"shared"`
+
 	// Slug Slug of the source resource, used to build slug-based detail-page links. Empty for memories, which are routed by id.
 	Slug string `json:"slug"`
+
+	// TeamId UUID of the team that owns the matched resource
+	TeamId openapi_types.UUID `json:"team_id"`
+
+	// TeamName Human-readable name of the team that owns the matched resource
+	TeamName string `json:"team_name"`
+
+	// TeamSlug Slug of the team that owns the matched resource
+	TeamSlug string `json:"team_slug"`
 
 	// Title Title of the source resource
 	Title string `json:"title"`
@@ -12494,7 +12509,10 @@ type SearchResultsResponse struct {
 
 // SearchSummaryRequest defines model for SearchSummaryRequest.
 type SearchSummaryRequest struct {
-	// ProjectId Optional project UUID. When set, only documents in this project are used.
+	// IncludeShared Whether to include documents from teams shared with the searching team in the same organization. Defaults to true when omitted; set to false to summarize only the searching team's documents.
+	IncludeShared *bool `json:"include_shared,omitempty"`
+
+	// ProjectId Optional project UUID. When set, documents from the searching team are restricted to this project; teams shared with the searching team are still searched in full.
 	ProjectId *openapi_types.UUID `json:"project_id,omitempty"`
 
 	// Query The question to answer. It is run through the team's search, and the top matching documents are what the answer is grounded in.
@@ -12542,8 +12560,20 @@ type SearchSummarySource struct {
 	// ProjectName Human-readable name of the document's project
 	ProjectName string `json:"project_name"`
 
+	// Shared True when the document comes from a team shared with the searching team rather than from the searching team itself.
+	Shared bool `json:"shared"`
+
 	// Slug Slug of the document, used to build slug-based detail-page links. Empty for memories, which are routed by id.
 	Slug string `json:"slug"`
+
+	// TeamId UUID of the team that owns the document
+	TeamId openapi_types.UUID `json:"team_id"`
+
+	// TeamName Human-readable name of the team that owns the document
+	TeamName string `json:"team_name"`
+
+	// TeamSlug Slug of the team that owns the document
+	TeamSlug string `json:"team_slug"`
 
 	// Title Title of the document
 	Title string `json:"title"`
