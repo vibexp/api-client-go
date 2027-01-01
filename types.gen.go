@@ -253,6 +253,7 @@ const (
 	AdminAuditOperationOrganizationReactivated              AdminAuditOperation = "organization.reactivated"
 	AdminAuditOperationOrganizationSettingsUpdated          AdminAuditOperation = "organization.settings.updated"
 	AdminAuditOperationOrganizationSuspended                AdminAuditOperation = "organization.suspended"
+	AdminAuditOperationOrganizationTeamSharingUpdated       AdminAuditOperation = "organization.team.sharing_updated"
 	AdminAuditOperationOrganizationUpdated                  AdminAuditOperation = "organization.updated"
 	AdminAuditOperationOrganizationWorkspacePurged          AdminAuditOperation = "organization.workspace.purged"
 	AdminAuditOperationOrganizationWorkspaceTransferred     AdminAuditOperation = "organization.workspace.transferred"
@@ -444,6 +445,8 @@ func (e AdminAuditOperation) Valid() bool {
 	case AdminAuditOperationOrganizationSettingsUpdated:
 		return true
 	case AdminAuditOperationOrganizationSuspended:
+		return true
+	case AdminAuditOperationOrganizationTeamSharingUpdated:
 		return true
 	case AdminAuditOperationOrganizationUpdated:
 		return true
@@ -3618,6 +3621,27 @@ func (e TeamSettingsAuditSurface) Valid() bool {
 	case TeamSettingsAuditSurfaceEmbeddingProvider:
 		return true
 	case TeamSettingsAuditSurfaceModelProvider:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TeamSharingMode.
+const (
+	TeamSharingModeAll      TeamSharingMode = "all"
+	TeamSharingModeOff      TeamSharingMode = "off"
+	TeamSharingModeSelected TeamSharingMode = "selected"
+)
+
+// Valid indicates whether the value is a known member of the TeamSharingMode enum.
+func (e TeamSharingMode) Valid() bool {
+	switch e {
+	case TeamSharingModeAll:
+		return true
+	case TeamSharingModeOff:
+		return true
+	case TeamSharingModeSelected:
 		return true
 	default:
 		return false
@@ -11433,6 +11457,22 @@ type OrganizationTeamOwner struct {
 	UserId openapi_types.UUID  `json:"user_id"`
 }
 
+// OrganizationTeamSharing A team's intra-organization read-only sharing configuration (#1705).
+type OrganizationTeamSharing struct {
+	// Mode Who a team is shared with inside its organization (#1705):
+	// * `off`: not shared with any other team.
+	// * `all`: shared read-only with every team in the organization (including members' private workspaces).
+	// * `selected`: shared read-only with the teams listed in `target_team_ids`.
+	Mode TeamSharingMode `json:"mode"`
+
+	// TargetTeamIds Target team identifiers when `mode` is `selected`. Always present;
+	// empty when `mode` is `off` or `all`.
+	TargetTeamIds []openapi_types.UUID `json:"target_team_ids"`
+
+	// TeamId Shared source team identifier
+	TeamId openapi_types.UUID `json:"team_id"`
+}
+
 // PasswordLogin Whether this instance offers email and password sign-in, and how a
 // forgotten password is reset. The login screen uses it to decide whether to
 // show the password form and what the "Forgot password?" link leads to.
@@ -13138,6 +13178,12 @@ type TeamSettingsAuditListResponse struct {
 // TeamSettingsAuditSurface Which settings surface the entry is about. `embedding_provider`, `model_provider` and `custom_types` record a copy from another team; `custom_statuses` records a custom status being created, renamed or deleted in this team.
 type TeamSettingsAuditSurface string
 
+// TeamSharingMode Who a team is shared with inside its organization (#1705):
+// * `off`: not shared with any other team.
+// * `all`: shared read-only with every team in the organization (including members' private workspaces).
+// * `selected`: shared read-only with the teams listed in `target_team_ids`.
+type TeamSharingMode string
+
 // TeamStatsResponse defines model for TeamStatsResponse.
 type TeamStatsResponse struct {
 	// TotalArtifacts Total number of artifacts belonging to this team
@@ -13499,6 +13545,20 @@ type UpdateOrganizationMemberRoleRequest struct {
 	// Role A user's role in the organization. It is separate from the role the user has
 	// in any of the organization's teams.
 	Role OrganizationRole `json:"role"`
+}
+
+// UpdateOrganizationTeamSharingRequest Replaces who a team is shared with inside its organization (#1705).
+type UpdateOrganizationTeamSharingRequest struct {
+	// Mode Who a team is shared with inside its organization (#1705):
+	// * `off`: not shared with any other team.
+	// * `all`: shared read-only with every team in the organization (including members' private workspaces).
+	// * `selected`: shared read-only with the teams listed in `target_team_ids`.
+	Mode TeamSharingMode `json:"mode"`
+
+	// TargetTeamIds Target teams in the same organization when `mode` is `selected`
+	// (non-empty, non-personal, excluding the source team). Must be
+	// omitted or empty when `mode` is `off` or `all`.
+	TargetTeamIds *[]openapi_types.UUID `json:"target_team_ids,omitempty"`
 }
 
 // UpdatePreferencesRequest defines model for UpdatePreferencesRequest.
@@ -15349,6 +15409,9 @@ type CreateOrganizationTypeJSONRequestBody = CreateTypeRequest
 
 // PromoteOrganizationTypeJSONRequestBody defines body for PromoteOrganizationType for application/json ContentType.
 type PromoteOrganizationTypeJSONRequestBody = PromoteOrganizationTypeRequest
+
+// UpdateOrganizationTeamSharingJSONRequestBody defines body for UpdateOrganizationTeamSharing for application/json ContentType.
+type UpdateOrganizationTeamSharingJSONRequestBody = UpdateOrganizationTeamSharingRequest
 
 // TransferOrganizationOwnershipJSONRequestBody defines body for TransferOrganizationOwnership for application/json ContentType.
 type TransferOrganizationOwnershipJSONRequestBody = TransferOrganizationOwnershipRequest

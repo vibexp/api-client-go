@@ -816,6 +816,14 @@ type ClientInterface interface {
 	// ListOrganizationTeamSettingsAudit request
 	ListOrganizationTeamSettingsAudit(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, params *ListOrganizationTeamSettingsAuditParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetOrganizationTeamSharing request
+	GetOrganizationTeamSharing(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateOrganizationTeamSharingWithBody request with any body
+	UpdateOrganizationTeamSharingWithBody(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateOrganizationTeamSharing(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body UpdateOrganizationTeamSharingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// TransferOrganizationOwnershipWithBody request with any body
 	TransferOrganizationOwnershipWithBody(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -4822,6 +4830,42 @@ func (c *Client) GetOrganizationTeamSearchConfig(ctx context.Context, organizati
 
 func (c *Client) ListOrganizationTeamSettingsAudit(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, params *ListOrganizationTeamSettingsAuditParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListOrganizationTeamSettingsAuditRequest(c.Server, organizationId, teamId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetOrganizationTeamSharing(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetOrganizationTeamSharingRequest(c.Server, organizationId, teamId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateOrganizationTeamSharingWithBody(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateOrganizationTeamSharingRequestWithBody(c.Server, organizationId, teamId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateOrganizationTeamSharing(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body UpdateOrganizationTeamSharingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateOrganizationTeamSharingRequest(c.Server, organizationId, teamId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -17693,6 +17737,101 @@ func NewListOrganizationTeamSettingsAuditRequest(server string, organizationId o
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewGetOrganizationTeamSharingRequest generates requests for GetOrganizationTeamSharing
+func NewGetOrganizationTeamSharingRequest(server string, organizationId openapi_types.UUID, teamId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/teams/%s/sharing", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateOrganizationTeamSharingRequest calls the generic UpdateOrganizationTeamSharing builder with application/json body
+func NewUpdateOrganizationTeamSharingRequest(server string, organizationId openapi_types.UUID, teamId openapi_types.UUID, body UpdateOrganizationTeamSharingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateOrganizationTeamSharingRequestWithBody(server, organizationId, teamId, "application/json", bodyReader)
+}
+
+// NewUpdateOrganizationTeamSharingRequestWithBody generates requests for UpdateOrganizationTeamSharing with any type of body
+func NewUpdateOrganizationTeamSharingRequestWithBody(server string, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "organization_id", organizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/organizations/%s/teams/%s/sharing", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -30587,6 +30726,14 @@ type ClientWithResponsesInterface interface {
 	// ListOrganizationTeamSettingsAuditWithResponse request
 	ListOrganizationTeamSettingsAuditWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, params *ListOrganizationTeamSettingsAuditParams, reqEditors ...RequestEditorFn) (*ListOrganizationTeamSettingsAuditHTTPResponse, error)
 
+	// GetOrganizationTeamSharingWithResponse request
+	GetOrganizationTeamSharingWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationTeamSharingHTTPResponse, error)
+
+	// UpdateOrganizationTeamSharingWithBodyWithResponse request with any body
+	UpdateOrganizationTeamSharingWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamSharingHTTPResponse, error)
+
+	UpdateOrganizationTeamSharingWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body UpdateOrganizationTeamSharingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamSharingHTTPResponse, error)
+
 	// TransferOrganizationOwnershipWithBodyWithResponse request with any body
 	TransferOrganizationOwnershipWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TransferOrganizationOwnershipHTTPResponse, error)
 
@@ -38114,6 +38261,76 @@ func (r ListOrganizationTeamSettingsAuditHTTPResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListOrganizationTeamSettingsAuditHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetOrganizationTeamSharingHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationTeamSharing
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r GetOrganizationTeamSharingHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetOrganizationTeamSharingHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetOrganizationTeamSharingHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateOrganizationTeamSharingHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *OrganizationTeamSharing
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateOrganizationTeamSharingHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateOrganizationTeamSharingHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateOrganizationTeamSharingHTTPResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -48218,6 +48435,32 @@ func (c *ClientWithResponses) ListOrganizationTeamSettingsAuditWithResponse(ctx 
 		return nil, err
 	}
 	return ParseListOrganizationTeamSettingsAuditHTTPResponse(rsp)
+}
+
+// GetOrganizationTeamSharingWithResponse request returning *GetOrganizationTeamSharingHTTPResponse
+func (c *ClientWithResponses) GetOrganizationTeamSharingWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetOrganizationTeamSharingHTTPResponse, error) {
+	rsp, err := c.GetOrganizationTeamSharing(ctx, organizationId, teamId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetOrganizationTeamSharingHTTPResponse(rsp)
+}
+
+// UpdateOrganizationTeamSharingWithBodyWithResponse request with arbitrary body returning *UpdateOrganizationTeamSharingHTTPResponse
+func (c *ClientWithResponses) UpdateOrganizationTeamSharingWithBodyWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamSharingHTTPResponse, error) {
+	rsp, err := c.UpdateOrganizationTeamSharingWithBody(ctx, organizationId, teamId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateOrganizationTeamSharingHTTPResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateOrganizationTeamSharingWithResponse(ctx context.Context, organizationId openapi_types.UUID, teamId openapi_types.UUID, body UpdateOrganizationTeamSharingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationTeamSharingHTTPResponse, error) {
+	rsp, err := c.UpdateOrganizationTeamSharing(ctx, organizationId, teamId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateOrganizationTeamSharingHTTPResponse(rsp)
 }
 
 // TransferOrganizationOwnershipWithBodyWithResponse request with arbitrary body returning *TransferOrganizationOwnershipHTTPResponse
@@ -61637,6 +61880,128 @@ func ParseListOrganizationTeamSettingsAuditHTTPResponse(rsp *http.Response) (*Li
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AdminTeamSettingsAuditListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetOrganizationTeamSharingHTTPResponse parses an HTTP response from a GetOrganizationTeamSharingWithResponse call
+func ParseGetOrganizationTeamSharingHTTPResponse(rsp *http.Response) (*GetOrganizationTeamSharingHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetOrganizationTeamSharingHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationTeamSharing
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateOrganizationTeamSharingHTTPResponse parses an HTTP response from a UpdateOrganizationTeamSharingWithResponse call
+func ParseUpdateOrganizationTeamSharingHTTPResponse(rsp *http.Response) (*UpdateOrganizationTeamSharingHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateOrganizationTeamSharingHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OrganizationTeamSharing
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
