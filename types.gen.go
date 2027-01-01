@@ -9173,6 +9173,9 @@ type CreateRelationRequest struct {
 	// RelationType The edge's intent. The object type is constrained per relation type: governed-by -> blueprint, built-from -> prompt, explained-by -> memory, supersedes -> same type as the subject.
 	RelationType CreateRelationRequestRelationType `json:"relation_type"`
 
+	// TargetTeamId Optional team identifier of the object (to) resource when linking to a resource in a team actively shared with the path team within the same organization. Omit (or match the path team_id) for a same-team relation.
+	TargetTeamId *openapi_types.UUID `json:"target_team_id,omitempty"`
+
 	// ToId Object resource identifier
 	ToId openapi_types.UUID `json:"to_id"`
 
@@ -12025,14 +12028,23 @@ type RelatedResource struct {
 	// ResourceType Type of the related (other) resource
 	ResourceType string `json:"resource_type"`
 
-	// Slug Related resource slug for the detail link (absent for memories)
+	// Slug Related resource slug for the detail link (absent for memories or unavailable targets)
 	Slug *string `json:"slug,omitempty"`
 
 	// Status Tiered-trust lifecycle state
 	Status RelatedResourceStatus `json:"status"`
 
+	// TargetTeamId Owning team identifier of the related resource when it lives in a shared team (absent for same-team relations or when the target is unavailable).
+	TargetTeamId *openapi_types.UUID `json:"target_team_id,omitempty"`
+
+	// TargetTeamName Display name of the shared team owning the related resource (absent for same-team relations or when the share has been removed).
+	TargetTeamName *string `json:"target_team_name,omitempty"`
+
 	// Title Resolved display title of the related resource
 	Title string `json:"title"`
+
+	// Unavailable True when the related resource can no longer be read (for example, its team share was removed or the target resource was deleted). When true, title is empty and slug/project_id/content are omitted.
+	Unavailable *bool `json:"unavailable,omitempty"`
 }
 
 // RelatedResourceDirection Whether the queried resource is the subject (outgoing) or object (incoming) of the edge
@@ -12079,6 +12091,9 @@ type Relation struct {
 	// Status Tiered-trust lifecycle state
 	Status RelationStatus `json:"status"`
 
+	// TargetTeamId Owning team of the object (to) resource when linking to a resource in a shared team within the same organization. Absent for same-team relations.
+	TargetTeamId *openapi_types.UUID `json:"target_team_id,omitempty"`
+
 	// TeamId Owning team
 	TeamId openapi_types.UUID `json:"team_id"`
 
@@ -12117,6 +12132,24 @@ type RelationListResponse struct {
 
 	// TotalPages Total number of pages
 	TotalPages int `json:"total_pages"`
+}
+
+// RelationSharedTeam A team actively shared with the requesting team in the same organization that can be targeted by cross-team relations (#1711).
+type RelationSharedTeam struct {
+	// Id Shared team identifier
+	Id openapi_types.UUID `json:"id"`
+
+	// Name Shared team display name
+	Name string `json:"name"`
+
+	// Slug Shared team slug
+	Slug string `json:"slug"`
+}
+
+// RelationSharedTeamsResponse Teams actively shared with the requesting team within the same organization.
+type RelationSharedTeamsResponse struct {
+	// SharedTeams Shared teams eligible as cross-team relation targets, ordered by name
+	SharedTeams []RelationSharedTeam `json:"shared_teams"`
 }
 
 // RenderPromptRequest defines model for RenderPromptRequest.

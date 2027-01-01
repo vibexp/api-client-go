@@ -1478,6 +1478,9 @@ type ClientInterface interface {
 	// SeedRelations request
 	SeedRelations(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListRelationSharedTeams request
+	ListRelationSharedTeams(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteRelation request
 	DeleteRelation(ctx context.Context, teamId openapi_types.UUID, relationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -7698,6 +7701,18 @@ func (c *Client) CreateRelation(ctx context.Context, teamId openapi_types.UUID, 
 
 func (c *Client) SeedRelations(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSeedRelationsRequest(c.Server, teamId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListRelationSharedTeams(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListRelationSharedTeamsRequest(c.Server, teamId)
 	if err != nil {
 		return nil, err
 	}
@@ -27854,6 +27869,40 @@ func NewSeedRelationsRequest(server string, teamId openapi_types.UUID) (*http.Re
 	return req, nil
 }
 
+// NewListRelationSharedTeamsRequest generates requests for ListRelationSharedTeams
+func NewListRelationSharedTeamsRequest(server string, teamId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/%s/relations/shared-teams", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewDeleteRelationRequest generates requests for DeleteRelation
 func NewDeleteRelationRequest(server string, teamId openapi_types.UUID, relationId openapi_types.UUID) (*http.Request, error) {
 	var err error
@@ -31387,6 +31436,9 @@ type ClientWithResponsesInterface interface {
 
 	// SeedRelationsWithResponse request
 	SeedRelationsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*SeedRelationsHTTPResponse, error)
+
+	// ListRelationSharedTeamsWithResponse request
+	ListRelationSharedTeamsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListRelationSharedTeamsHTTPResponse, error)
 
 	// DeleteRelationWithResponse request
 	DeleteRelationWithResponse(ctx context.Context, teamId openapi_types.UUID, relationId openapi_types.UUID, reqEditors ...RequestEditorFn) (*DeleteRelationHTTPResponse, error)
@@ -44477,6 +44529,40 @@ func (r SeedRelationsHTTPResponse) ContentType() string {
 	return ""
 }
 
+type ListRelationSharedTeamsHTTPResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *RelationSharedTeamsResponse
+	ApplicationproblemJSON400 *ErrorResponse
+	ApplicationproblemJSON401 *ErrorResponse
+	ApplicationproblemJSON403 *ErrorResponse
+	ApplicationproblemJSON500 *ErrorResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r ListRelationSharedTeamsHTTPResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListRelationSharedTeamsHTTPResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListRelationSharedTeamsHTTPResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type DeleteRelationHTTPResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -50531,6 +50617,15 @@ func (c *ClientWithResponses) SeedRelationsWithResponse(ctx context.Context, tea
 		return nil, err
 	}
 	return ParseSeedRelationsHTTPResponse(rsp)
+}
+
+// ListRelationSharedTeamsWithResponse request returning *ListRelationSharedTeamsHTTPResponse
+func (c *ClientWithResponses) ListRelationSharedTeamsWithResponse(ctx context.Context, teamId openapi_types.UUID, reqEditors ...RequestEditorFn) (*ListRelationSharedTeamsHTTPResponse, error) {
+	rsp, err := c.ListRelationSharedTeams(ctx, teamId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListRelationSharedTeamsHTTPResponse(rsp)
 }
 
 // DeleteRelationWithResponse request returning *DeleteRelationHTTPResponse
@@ -71513,6 +71608,60 @@ func ParseSeedRelationsHTTPResponse(rsp *http.Response) (*SeedRelationsHTTPRespo
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListRelationSharedTeamsHTTPResponse parses an HTTP response from a ListRelationSharedTeamsWithResponse call
+func ParseListRelationSharedTeamsHTTPResponse(rsp *http.Response) (*ListRelationSharedTeamsHTTPResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListRelationSharedTeamsHTTPResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RelationSharedTeamsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
