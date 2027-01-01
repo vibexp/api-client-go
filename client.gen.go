@@ -44300,6 +44300,7 @@ type CreatePromptShareHTTPResponse struct {
 	ApplicationproblemJSON401 *ErrorResponse
 	ApplicationproblemJSON403 *ErrorResponse
 	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -44401,6 +44402,7 @@ type RestorePromptVersionHTTPResponse struct {
 	ApplicationproblemJSON401 *ErrorResponse
 	ApplicationproblemJSON403 *ErrorResponse
 	ApplicationproblemJSON404 *ErrorResponse
+	ApplicationproblemJSON409 *ErrorResponse
 }
 
 // Status returns HTTPResponse.Status
@@ -71312,6 +71314,13 @@ func ParseCreatePromptShareHTTPResponse(rsp *http.Response) (*CreatePromptShareH
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
 	}
 
 	return response, nil
@@ -71466,6 +71475,13 @@ func ParseRestorePromptVersionHTTPResponse(rsp *http.Response) (*RestorePromptVe
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	}
 
