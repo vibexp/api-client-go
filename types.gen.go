@@ -13060,7 +13060,7 @@ type TeamFreshnessSettings struct {
 // TeamFreshnessSettingsSource Where the effective values come from: `team` is the team's own settings, `organization` those of its organization, and `instance` the built-in defaults. Stored team settings are ignored while `team_override_allowed` is false.
 type TeamFreshnessSettingsSource string
 
-// TeamListResponse Paginated list of teams the user belongs to
+// TeamListResponse Paginated list of teams the user belongs to or has read-only share access to within the scoped organization (`access` distinguishes `member` from `shared`).
 type TeamListResponse struct {
 	Page       int    `json:"page"`
 	PageSize   int    `json:"page_size"`
